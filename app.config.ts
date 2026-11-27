@@ -68,6 +68,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
 			...previousExtra,
 			appVariant,
 			storeId,
+			// Optional QA/region simulation. Embedded into app.config so release
+			// bundles honor EXPO_PUBLIC_PRIVACY_REGION even when Metro does not
+			// inline process.env for indirect readers.
+			privacyRegion:
+				process.env.EXPO_PUBLIC_PRIVACY_REGION?.trim() || undefined,
 			qaApplicationId: isQa
 				? 'com.calculatorplatform.shiftcalendar.qa'
 				: undefined,

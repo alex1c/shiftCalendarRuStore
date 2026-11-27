@@ -1,0 +1,25 @@
+﻿
+11-27 20:17:07.092 E/MSP-LOG-APP-DRS-RemoteTrackApiImplFactory(28109): DrsCore initialized for failover support
+11-27 20:17:07.102 E/MSP-LOG-APP-DRS-RemoteTrackApiImplFactory(28109): IPCServerManager initialized
+11-27 20:17:07.266 E/MSP-LOG-APP-DRS-TrackApiBootstrapper(28109): onAppInitialized appId=20158, flush done
+11-27 20:17:07.760 I/VkpnsPushProvider(27439): Host SDK is initialized. Version: 7.6.0
+11-27 20:17:07.986 I/MSP-LOG-SDK-MspSdk(25837): Sdk has initialized! version:2.0.1.17
+11-27 20:17:07.987 I/MSP-LOG-SDK-MspSdk(25837): Sdk has initialized! version:2.0.1.17
+11-27 20:17:08.296 I/UiAutomation(28320): Initialized for user 0 on display 0
+11-27 20:17:08.343 E/OplusDisplayModeManager( 4349): has been initialized.
+11-27 20:17:10.968 D/Grym/FeatureConfig/FeatureConfigImpl(28373): Feature 'AuthTokenRefreshEnabled' initialized with va
+lue: false
+11-27 20:17:11.229 I/FA      (28366): App measurement initialized, version: 196007
+11-27 20:17:12.009 W/SoLoader(28507): SoLoader initialized: 2
+11-27 20:17:12.102 W/FbSoLoader(28507): Initialized FBSoLoader
+11-27 20:17:15.843 W/VkpnsClientSdk(28373): Sdk was not initialized in 5000 ms
+11-27 20:17:15.844 W/VkpnsMessagingService(28373): Client SDK not initialized within timeout, stopping service
+11-27 20:17:15.890 W/VkpnsClientSdk(28373): Sdk was not initialized in 5000 ms
+11-27 20:17:17.230 E/android.hardware.thermal@2.0-service.qti-v2( 1947): ThermalHAL not initialized properly.
+11-27 20:17:17.230 E/ThermalHalWrapper( 2911): Couldn't get temperatures because of HAL error: ThermalHAL not initializ
+ed properly.
+11-27 20:17:20.365 W/soloader.ApplicationInfoProvider(28507): initialized: getApplicationInfo: yes; myUserId: yes
+11-27 20:17:21.861 E/OplusDisplayModeManager( 4349): has been initialized.
+11-27 20:17:22.958 I/UiAutomation(28950): Initialized for user 0 on display 0
+
+

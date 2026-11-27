@@ -1,0 +1,6 @@
+﻿
+11-27 19:53:02.654 W/unknown:ViewManagerPropertyUpdater(13608): Could not find generated setter for class com.yandexmob
+ileads.banner.YandexBannerViewManager
+11-27 19:53:02.973 I/ReactNativeJS(13608): Running "main"
+
+

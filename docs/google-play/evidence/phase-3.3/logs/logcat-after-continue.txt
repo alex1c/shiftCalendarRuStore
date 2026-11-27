@@ -1,0 +1,42 @@
+﻿
+11-27 19:53:11.555 I/MSP-LOG-SDK-MspSdk(13638): Sdk has initialized! version:2.0.1.14
+11-27 19:53:11.583 I/MSP-LOG-SDK-MspSdk(13638): Sdk has initialized! version:2.0.1.14
+11-27 19:53:12.125 I/UiAutomation(14360): Initialized for user 0 on display 0
+11-27 19:53:14.229 I/MSP-LOG-SDK-MspSdk(11893): Sdk has initialized! version:2.0.1.17
+11-27 19:53:15.293 I/DRS_LOG_DbConnectionProvider[obus-sdk-init](14423): DbConnectionProvider initialized
+11-27 19:53:15.545 I/DRS_LOG_CapacityGovernor[obus-sdk-init](14423): CapacityGovernor initialized
+11-27 19:53:15.591 I/DRS_LOG_DrsCore[obus-sdk-init](14423): RT workers initialized
+11-27 19:53:15.676 I/DRS_LOG_DrsCore[obus-sdk-init](14423): DrsCore.init() COMPLETE - DRS Core initialized
+11-27 19:53:15.677 E/MSP-LOG-APP-DRS-RemoteTrackApiImplFactory(14423): DrsCore initialized for failover support
+11-27 19:53:15.681 E/MSP-LOG-APP-DRS-RemoteTrackApiImplFactory(14423): IPCServerManager initialized
+11-27 19:53:15.745 I/FA      (14473): App measurement initialized, version: 196007
+11-27 19:53:15.843 E/MSP-LOG-APP-DRS-TrackApiBootstrapper(14423): onAppInitialized appId=20158, flush done
+11-27 19:53:16.726 D/PushSdkInitializer(14473): PushSdk initialized
+11-27 19:53:16.846 D/DesktopModeFlags(14473): Toggle override initialized to: OVERRIDE_UNSET
+11-27 19:53:17.214 E/android.hardware.thermal@2.0-service.qti-v2( 1947): ThermalHAL not initialized properly.
+11-27 19:53:17.215 E/ThermalHalWrapper( 2911): Couldn't get temperatures because of HAL error: ThermalHAL not initializ
+ed properly.
+11-27 19:53:17.288 I/YandexAds(14473): [Integration] Yandex Mobile Ads 8.5.0 initialized successfully
+11-27 19:53:19.514 W/System.err(14774): java.lang.IllegalStateException: Default FirebaseApp is not initialized in this
+ process com.apkpure.aegon:beta. Make sure to call FirebaseApp.initializeApp(Context) first.
+11-27 19:53:19.526 W/System.err(14774): java.lang.IllegalStateException: Default FirebaseApp is not initialized in this
+ process com.apkpure.aegon:beta. Make sure to call FirebaseApp.initializeApp(Context) first.
+11-27 19:53:19.531 W/System.err(14774): java.lang.IllegalStateException: Default FirebaseApp is not initialized in this
+ process com.apkpure.aegon:beta. Make sure to call FirebaseApp.initializeApp(Context) first.
+11-27 19:53:19.536 W/System.err(14774): java.lang.IllegalStateException: Default FirebaseApp is not initialized in this
+ process com.apkpure.aegon:beta. Make sure to call FirebaseApp.initializeApp(Context) first.
+11-27 19:53:19.546 W/System.err(14774): java.lang.IllegalStateException: Default FirebaseApp is not initialized in this
+ process com.apkpure.aegon:beta. Make sure to call FirebaseApp.initializeApp(Context) first.
+11-27 19:53:19.553 W/System.err(14774): java.lang.IllegalStateException: Default FirebaseApp is not initialized in this
+ process com.apkpure.aegon:beta. Make sure to call FirebaseApp.initializeApp(Context) first.
+11-27 19:53:19.562 W/System.err(14774): java.lang.IllegalStateException: Default FirebaseApp is not initialized in this
+ process com.apkpure.aegon:beta. Make sure to call FirebaseApp.initializeApp(Context) first.
+11-27 19:53:22.915 E/OplusDisplayModeManager( 4349): has been initialized.
+11-27 19:53:40.274 I/YandexAds(13608): [Integration] Yandex Mobile Ads 8.7.0 initialized successfully
+11-27 19:53:42.188 I/UiAutomation(14873): Initialized for user 0 on display 0
+11-27 19:53:47.217 E/android.hardware.thermal@2.0-service.qti-v2( 1947): ThermalHAL not initialized properly.
+11-27 19:53:47.218 E/ThermalHalWrapper( 2911): Couldn't get temperatures because of HAL error: ThermalHAL not initializ
+ed properly.
+11-27 19:53:49.113 I/UiAutomation(14912): Initialized for user 0 on display 0
+
+

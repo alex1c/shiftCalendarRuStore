@@ -1,0 +1,39 @@
+﻿
+11-27 20:01:09.745 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.common.EventEmitter.receiveEvent(Ev
+entEmitter.kt:26)
+11-27 20:01:09.745 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.banner.YandexBannerView$AdEventList
+ener.onAdLoaded(YandexBannerView.kt:138)
+11-27 20:01:32.781 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.common.EventEmitter.receiveEvent(Ev
+entEmitter.kt:26)
+11-27 20:01:32.781 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.banner.YandexBannerView$AdEventList
+ener.onAdLoaded(YandexBannerView.kt:138)
+11-27 20:01:35.897 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.common.EventEmitter.receiveEvent(Ev
+entEmitter.kt:26)
+11-27 20:01:35.897 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.banner.YandexBannerView$AdEventList
+ener.onAdLoaded(YandexBannerView.kt:138)
+11-27 20:01:40.048 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.common.EventEmitter.receiveEvent(Ev
+entEmitter.kt:26)
+11-27 20:01:40.048 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.banner.YandexBannerView$AdEventList
+ener.onAdLoaded(YandexBannerView.kt:138)
+11-27 20:01:42.956 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.common.EventEmitter.receiveEvent(Ev
+entEmitter.kt:26)
+11-27 20:01:42.956 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.banner.YandexBannerView$AdEventList
+ener.onAdLoaded(YandexBannerView.kt:138)
+11-27 20:01:46.862 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.common.EventEmitter.receiveEvent(Ev
+entEmitter.kt:26)
+11-27 20:01:46.862 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.banner.YandexBannerView$AdEventList
+ener.onAdLoaded(YandexBannerView.kt:138)
+11-27 20:01:49.757 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.common.EventEmitter.receiveEvent(Ev
+entEmitter.kt:26)
+11-27 20:01:49.757 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.banner.YandexBannerView$AdEventList
+ener.onAdLoaded(YandexBannerView.kt:138)
+11-27 20:01:53.648 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.common.EventEmitter.receiveEvent(Ev
+entEmitter.kt:26)
+11-27 20:01:53.648 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.banner.YandexBannerView$AdEventList
+ener.onAdLoaded(YandexBannerView.kt:138)
+11-27 20:01:56.512 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.common.EventEmitter.receiveEvent(Ev
+entEmitter.kt:26)
+11-27 20:01:56.512 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.banner.YandexBannerView$AdEventList
+ener.onAdLoaded(YandexBannerView.kt:138)
+
+

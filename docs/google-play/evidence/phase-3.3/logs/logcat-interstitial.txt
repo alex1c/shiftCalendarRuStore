@@ -1,0 +1,5 @@
+﻿
+11-27 19:56:28.616 I/YandexAds(18272): [Integration] Yandex Mobile Ads 8.7.0 initialized successfully
+11-27 19:56:29.233 I/YandexAds(18272): [Integration] Ad type banner was integrated successfully
+
+

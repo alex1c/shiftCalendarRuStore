@@ -1,0 +1,20 @@
+﻿
+11-27 19:57:41.818 I/YandexAds(18946): [Integration] Ad type banner was integrated successfully
+11-27 19:57:41.834 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.common.EventEmitter.receiveEvent(Ev
+entEmitter.kt:26)
+11-27 19:57:41.834 E/unknown:BridgelessReactContext(18946): 	at com.yandexmobileads.banner.YandexBannerView$AdEventList
+ener.onAdLoaded(YandexBannerView.kt:138)
+11-27 19:57:41.834 E/unknown:BridgelessReactContext(18946): 	at yads.cc6.onAdLoaded(SourceFile:1)
+11-27 19:57:45.191 I/SystemUi--Keyguard( 4349): ChargingAnimationImpl-->onAdditionalBatteryStateChanged mLastTipKey=Зар
+ядка %s,tipKey=Зарядка %s,lastUiState=UNLOCK
+11-27 19:57:50.960 I/SystemUi--Keyguard( 4349): ChargingAnimationImpl-->onAdditionalBatteryStateChanged mLastTipKey=Зар
+ядка %s,tipKey=,lastUiState=UNLOCK
+11-27 19:57:50.965 I/SystemUi--Keyguard( 4349): ChargingAnimationImpl-->onAdditionalBatteryStateChanged:OplusAddBattery
+Status(plugged = 2, status = 3, batteryCharging = true, chargerTechnology = 0, chargerWattage = 0, chargerWattageOrigin
+ = 2, isWirelessCharging = false, isWirelessChargingReverse = false, isHeatStateActive = false, notifyCode = 0, realCha
+rging = false, keyguardCharging = false, level = 80, lowLevelChange = false, supportSingleSmartCharge = false)
+11-27 19:57:55.850 I/SystemUi--Keyguard( 4349): ChargingAnimationImpl-->onAdditionalBatteryStateChanged mLastTipKey=,ti
+pKey=,lastUiState=UNLOCK
+11-27 19:58:05.090 I/YandexAds(18946): [Integration] Ad type interstitial was integrated successfully
+
+

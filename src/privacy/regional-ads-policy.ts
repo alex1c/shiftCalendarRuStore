@@ -140,11 +140,40 @@ export function parsePrivacyRegionCode (
 /**
  * Read compile-time / env region override.
  * Empty → null (use store heuristic).
+ *
+ * Resolution order:
+ * 1. Optional `env` argument (Jest isolation).
+ * 2. Direct `process.env.EXPO_PUBLIC_PRIVACY_REGION` (Metro may inline).
+ * 3. Embedded `expo.extra.privacyRegion` from app.config.ts (reliable in
+ *    release APKs — app.config is regenerated with the build-time env).
+ *
+ * Reading only through a defaulted `env = process.env` parameter is unsafe:
+ * Metro does not inline `env.EXPO_PUBLIC_*`, so RuStore QA builds would
+ * silently stay on STANDARD when EEA/UNKNOWN simulation was requested.
  */
 export function readExplicitPrivacyRegionFromEnv (
-	env: NodeJS.ProcessEnv = process.env,
+	env?: NodeJS.ProcessEnv,
 ): PrivacyRegionCode | null {
-	return parsePrivacyRegionCode(env.EXPO_PUBLIC_PRIVACY_REGION)
+	if (env) {
+		return parsePrivacyRegionCode(env.EXPO_PUBLIC_PRIVACY_REGION)
+	}
+	const fromProcess = parsePrivacyRegionCode(
+		process.env.EXPO_PUBLIC_PRIVACY_REGION,
+	)
+	if (fromProcess) {
+		return fromProcess
+	}
+	try {
+		// Lazy require avoids coupling policy pure functions to Expo at import
+		// time in Node/Jest (Constants may be unavailable there).
+		// eslint-disable-next-line @typescript-eslint/no-require-imports
+		const Constants = require('expo-constants').default as {
+			expoConfig?: { extra?: { privacyRegion?: string } }
+		}
+		return parsePrivacyRegionCode(Constants.expoConfig?.extra?.privacyRegion)
+	} catch {
+		return null
+	}
 }
 
 /**
@@ -282,6 +311,25 @@ export function resolveRegionalAdsPolicy (
 	}
 
 	const preferred = preferredModeForRegion(region)
+
+	// STANDARD_AD_SUPPORTED is RuStore-edition only. An accidental
+	// EXPO_PUBLIC_PRIVACY_REGION=RU on a Google Play build must NOT strip
+	// consent-required serving gates.
+	if (
+		preferred === 'STANDARD_AD_SUPPORTED' &&
+		input.storeId !== 'rustore'
+	) {
+		return decisionForVerifiedMode({
+			mode: 'CONSENT_REQUIRED',
+			region,
+			storeId: input.storeId,
+			implementationStatus: 'conservative_fallback',
+			notes:
+				`${signalNotes} STANDARD_AD_SUPPORTED refused on store=${input.storeId}; ` +
+				`RuStore distribution heuristic is not Play jurisdiction proof. ` +
+				`Effective mode CONSENT_REQUIRED.`,
+		})
+	}
 
 	if (!isRegionalModeVerifiedForRuntime(preferred)) {
 		// Scaffolded modes fall back to consent-required serving gates.

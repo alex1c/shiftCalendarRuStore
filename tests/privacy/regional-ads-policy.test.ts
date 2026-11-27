@@ -58,6 +58,25 @@ describe('regional ads policy engine', () => {
 		expect(decision.adsServingRequiresExplicitGrant).toBe(true)
 	})
 
+	it('reads EXPO_PUBLIC_PRIVACY_REGION from process.env when no env arg is passed', () => {
+		process.env.EXPO_PUBLIC_PRIVACY_REGION = 'EEA'
+		const decision = resolveRegionalAdsPolicy({ storeId: 'rustore' })
+		expect(decision.region).toBe('EEA_UK_CH')
+		expect(decision.mode).toBe('CONSENT_REQUIRED')
+	})
+
+	it('refuses STANDARD on Google Play even with explicit RU override', () => {
+		const decision = resolveRegionalAdsPolicy({
+			storeId: 'googleplay',
+			explicitRegion: 'RU',
+		})
+		expect(decision.region).toBe('RU')
+		expect(decision.mode).toBe('CONSENT_REQUIRED')
+		expect(decision.adsServingRequiresExplicitGrant).toBe(true)
+		expect(decision.showAdsAvailabilityToggle).toBe(true)
+		expect(decision.implementationStatus).toBe('conservative_fallback')
+	})
+
 	it('does not activate unverified US opt-out mode for serving gates', () => {
 		expect(preferredModeForRegion('US')).toBe('REGIONAL_OPT_OUT_REQUIRED')
 		expect(isRegionalModeVerifiedForRuntime('REGIONAL_OPT_OUT_REQUIRED')).toBe(

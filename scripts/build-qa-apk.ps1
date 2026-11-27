@@ -23,8 +23,10 @@ param(
 	[switch]$SkipPrebuild,
 	[switch]$SkipInstall,
 	[string]$DeviceSerial = '',
-	[int]$LaunchThreshold = 2,
-	[int]$InterstitialCooldownMs = 5000
+	# 0 = omit QA override (production 10–15 / 120s policy remains in bundle)
+	[int]$LaunchThreshold = 0,
+	[int]$InterstitialCooldownMs = -1,
+	[string]$PrivacyRegion = ''
 )
 
 Set-StrictMode -Version Latest
@@ -47,8 +49,23 @@ $env:APP_VARIANT = 'qa'
 $env:APP_STORE = $Store
 $env:EXPO_PUBLIC_APP_VARIANT = 'qa'
 $env:EXPO_PUBLIC_QA_DEMO_ADS = '1'
-$env:EXPO_PUBLIC_QA_LAUNCH_THRESHOLD = [string]$LaunchThreshold
-$env:EXPO_PUBLIC_QA_INTERSTITIAL_COOLDOWN_MS = [string]$InterstitialCooldownMs
+if ($LaunchThreshold -gt 0) {
+	$env:EXPO_PUBLIC_QA_LAUNCH_THRESHOLD = [string]$LaunchThreshold
+} else {
+	Remove-Item Env:EXPO_PUBLIC_QA_LAUNCH_THRESHOLD -ErrorAction SilentlyContinue
+}
+if ($InterstitialCooldownMs -ge 0) {
+	$env:EXPO_PUBLIC_QA_INTERSTITIAL_COOLDOWN_MS = [string]$InterstitialCooldownMs
+} else {
+	Remove-Item Env:EXPO_PUBLIC_QA_INTERSTITIAL_COOLDOWN_MS -ErrorAction SilentlyContinue
+}
+if ($PrivacyRegion) {
+	# Embedded into app.config extra.privacyRegion at bundle time so release
+	# APKs honor EEA/UNKNOWN simulation (Metro alone is not reliable here).
+	$env:EXPO_PUBLIC_PRIVACY_REGION = $PrivacyRegion
+} else {
+	Remove-Item Env:EXPO_PUBLIC_PRIVACY_REGION -ErrorAction SilentlyContinue
+}
 # Keep production AppMetrica key out of noisy QA — empty disables custom events path.
 $env:EXPO_PUBLIC_APPMETRICA_API_KEY = ''
 
@@ -56,8 +73,8 @@ $QaPackage = 'com.calculatorplatform.shiftcalendar.qa'
 $OutDir = Join-Path $Root 'release-artifacts\qa'
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
-Write-Host "=== Phase 3.1 QA APK build ==="
-Write-Host "Store=$Store  package=$QaPackage  SDK=yandex-mobile-ads@8.7.0"
+Write-Host "=== Phase 3.3 QA APK build ==="
+Write-Host "Store=$Store  package=$QaPackage  SDK=yandex-mobile-ads@8.7.0  PrivacyRegion=$PrivacyRegion"
 
 if (-not $SkipPrebuild) {
 	Write-Host 'Running expo prebuild --clean (android)...'
