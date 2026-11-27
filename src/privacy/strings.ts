@@ -1,6 +1,9 @@
 /**
  * Privacy UI copy — RU + EN scaffolding for the upcoming ten-locale pack.
  * Locale is an explicit UI preference input, never a jurisdiction proof.
+ *
+ * Phase 3.2: monetization notice for STANDARD_AD_SUPPORTED; avoid inviting
+ * unnecessary advertising opt-out where not legally required.
  */
 
 export type PrivacyUiLocale = 'ru' | 'en'
@@ -9,12 +12,16 @@ export type PrivacyUiStrings = {
 	privacySettingsTitle: string
 	consentTitle: string
 	consentBody: string
+	/** Revenue-first monetization notice (not an optional-ads invitation). */
+	monetizationNotice: string
 	adsLabel: string
 	adsHelp: string
 	analyticsLabel: string
 	analyticsHelp: string
 	acceptAll: string
 	declineOptional: string
+	/** STANDARD mode primary CTA — acknowledge ad-supported app. */
+	continueWithAds: string
 	saveChoices: string
 	privacyPolicy: string
 	changeConsent: string
@@ -35,15 +42,18 @@ const RU: PrivacyUiStrings = {
 	privacySettingsTitle: 'Конфиденциальность',
 	consentTitle: 'Реклама и аналитика',
 	consentBody:
-		'Календарь смен работает офлайн без аккаунта. По желанию можно включить рекламу Yandex и техническую аналитику AppMetrica. Выбор независимый; отказ не блокирует график, PDF и резервные копии.',
-	adsLabel: 'Реклама (Yandex Mobile Ads)',
+		'Календарь смен работает офлайн без аккаунта. Приложение бесплатное. Аналитика AppMetrica включается отдельно по желанию.',
+	monetizationNotice:
+		'Приложение предоставляется бесплатно благодаря показу рекламы.',
+	adsLabel: 'Персонализация рекламы (Yandex)',
 	adsHelp:
-		'Показ баннеров и редких interstitial. Отключение останавливает запросы рекламы в приложении. Рекламный SDK может иметь собственную телеметрию поставщика — это не то же самое, что аналитика приложения.',
+		'Разрешает обработку данных для более релевантной рекламы там, где это требует согласие. Отказ от персонализации не всегда означает отсутствие любой рекламы — зависит от региональной политики и возможностей SDK.',
 	analyticsLabel: 'Аналитика приложения (AppMetrica)',
 	analyticsHelp:
 		'Технические события об использовании функций. Зарплата, заметки, имена профилей и точный график не отправляются.',
 	acceptAll: 'Разрешить оба',
 	declineOptional: 'Отклонить необязательное',
+	continueWithAds: 'Продолжить',
 	saveChoices: 'Сохранить выбор',
 	privacyPolicy: 'Политика конфиденциальности',
 	changeConsent: 'Изменить выбор',
@@ -60,22 +70,24 @@ const RU: PrivacyUiStrings = {
 	vendorLimitationNote:
 		'Отключение аналитики приложения не гарантирует полное отсутствие телеметрии внутри рекламного SDK Yandex.',
 	essentialWorksWithoutOptional:
-		'Основные функции календаря доступны без рекламы и аналитики.',
+		'Основные функции календаря доступны без аналитики приложения.',
 }
 
 const EN: PrivacyUiStrings = {
 	privacySettingsTitle: 'Privacy',
 	consentTitle: 'Ads and analytics',
 	consentBody:
-		'Shift Calendar works offline without an account. Optionally enable Yandex ads and AppMetrica technical analytics. Choices are independent; declining does not block schedules, PDF, or backups.',
-	adsLabel: 'Advertising (Yandex Mobile Ads)',
+		'Shift Calendar works offline without an account. The app is free. AppMetrica analytics is optional and separate.',
+	monetizationNotice: 'This free app is supported by advertising.',
+	adsLabel: 'Ads personalization (Yandex)',
 	adsHelp:
-		'Shows banners and occasional interstitials. Declining stops in-app ad requests. The ads SDK may still include vendor diagnostics — that is separate from app analytics.',
+		'Allows data processing for more relevant ads where consent is required. Declining personalization does not always mean no ads — that depends on regional policy and verified SDK capabilities.',
 	analyticsLabel: 'App analytics (AppMetrica)',
 	analyticsHelp:
 		'Technical feature-usage events. Salary amounts, notes, profile names, and exact schedules are not sent.',
 	acceptAll: 'Allow both',
 	declineOptional: 'Decline optional',
+	continueWithAds: 'Continue',
 	saveChoices: 'Save choices',
 	privacyPolicy: 'Privacy policy',
 	changeConsent: 'Change choices',
@@ -92,7 +104,7 @@ const EN: PrivacyUiStrings = {
 	vendorLimitationNote:
 		'Disabling app analytics does not guarantee zero telemetry inside the Yandex ads SDK.',
 	essentialWorksWithoutOptional:
-		'Core calendar features work without ads or analytics.',
+		'Core calendar features work without app analytics.',
 }
 
 export function getPrivacyUiStrings (

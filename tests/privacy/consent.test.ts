@@ -263,15 +263,20 @@ describe('consent policy', () => {
 		expect(play.requiresExplicitConsent).toBe(true)
 		expect(play.restoresPersistedConsentOnColdStart).toBe(true)
 		expect(play.isFirstPartyGateOnly).toBe(true)
+		expect(play.regional.effectiveMode).toBe('UNKNOWN_REGION_RESTRICTED')
+		expect(play.regional.adsServingRequiresExplicitGrant).toBe(true)
 
 		const ru = resolveConsentRequirement({
 			storeId: 'rustore',
 			isProductionRuntime: true,
 		})
 		expect(ru.restoresPersistedConsentOnColdStart).toBe(true)
+		expect(ru.regional.mode).toBe('STANDARD_AD_SUPPORTED')
+		expect(ru.regional.showAdsAvailabilityToggle).toBe(false)
+		expect(ru.regional.adsServingRequiresExplicitGrant).toBe(false)
 	})
 
-	it('treats unanswered purposes as pending', () => {
+	it('treats unanswered purposes as pending on consent-required Play', () => {
 		const req = resolveConsentRequirement({
 			storeId: 'googleplay',
 			isProductionRuntime: true,
@@ -287,6 +292,22 @@ describe('consent policy', () => {
 		).toBe(false)
 		expect(canEnableAds('denied', req)).toBe(false)
 		expect(canEnableAnalytics('granted', req)).toBe(true)
+	})
+
+	it('RuStore STANDARD only requires monetization notice ack for ads serving', () => {
+		const req = resolveConsentRequirement({
+			storeId: 'rustore',
+			isProductionRuntime: true,
+		})
+		expect(isConsentPending({ analytics: null, ads: null }, req)).toBe(
+			true,
+		)
+		expect(
+			isConsentPending({ analytics: null, ads: 'granted' }, req),
+		).toBe(false)
+		expect(canEnableAds(null, req)).toBe(false)
+		expect(canEnableAds('granted', req)).toBe(true)
+		expect(canEnableAnalytics(null, req)).toBe(false)
 	})
 })
 

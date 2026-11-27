@@ -1,11 +1,18 @@
 /**
  * Applies purpose consent to Yandex Mobile Ads privacy APIs.
  *
- * Per Yandex GDPR docs, setUserConsent must be passed on every cold launch.
+ * Official Yandex Android SDK 8 GDPR docs:
+ * https://ads.yandex.com/helpcenter/en/dev/android/gdpr
+ * - setUserConsent must be passed on every cold launch.
+ * - "Data collected from users in GDPR countries is only processed with the
+ *   user's consent."
+ * Official docs do NOT state that setUserConsent(false) disables all ad
+ * requests, nor do they document a separate guaranteed NPA product mode.
+ *
  * Undecided / pending / null is treated as false (never as permission).
  * Location consent is always forced false (ZERO LOCATION).
  *
- * Verified against installed yandex-mobile-ads@8.4.0:
+ * Verified API surface against yandex-mobile-ads@8.7.0 RN wrapper:
  * MobileAds.setUserConsent / setLocationConsent / initialize.
  *
  * Does not call MobileAds.initialize() — AdsProvider owns init after gates.

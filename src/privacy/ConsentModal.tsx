@@ -1,7 +1,9 @@
 /**
  * First-run / pending consent dialog — no ads on this surface.
- * Equal accept / decline paths; independent purpose toggles before Save.
- * Protected from interstitials while visible.
+ *
+ * Phase 3.2:
+ * - STANDARD_AD_SUPPORTED: monetization notice + optional analytics (no ads opt-in).
+ * - CONSENT_REQUIRED / UNKNOWN: independent ads personalization + analytics choices.
  */
 
 import { useEffect, useState } from 'react'
@@ -45,20 +47,21 @@ export function ConsentModal ({ locale = 'ru' }: ConsentModalProps) {
 		retryPersist,
 	} = usePrivacyConsent()
 
-	// Local drafts for the open dialog — start unchecked (equal decline path).
+	const standardMode = !requirement.regional.adsServingRequiresExplicitGrant
+	const showAdsToggle = requirement.regional.showAdsAvailabilityToggle
+		|| requirement.regional.firstRunShowsAdsOptIn
+
+	// Local drafts — STANDARD starts with analytics off; ads notice is separate.
 	const [adsDraft, setAdsDraft] = useState(false)
 	const [analyticsDraft, setAnalyticsDraft] = useState(false)
-
-	// Bound the scroll region explicitly — maxHeight on the card alone does not
-	// constrain ScrollView, so actions were clipped on tall ColorOS devices.
-	const scrollMaxHeight = Math.round(windowHeight * 0.82)
 
 	const visible =
 		ready &&
 		requirement.requiresExplicitConsent &&
 		(pending || persistError != null)
 
-	// Hold interstitial protection for the entire consent surface lifetime.
+	const scrollMaxHeight = Math.round(windowHeight * 0.82)
+
 	useEffect(() => {
 		if (!visible) {
 			return
@@ -76,6 +79,14 @@ export function ConsentModal ({ locale = 'ru' }: ConsentModalProps) {
 	const toDecision = (enabled: boolean): PurposeDecision =>
 		enabled ? 'granted' : 'denied'
 
+	const handleContinueStandard = () => {
+		// Monetization notice acknowledgment enables ads serving; analytics optional.
+		void savePurposes({
+			ads: 'granted',
+			analytics: toDecision(analyticsDraft),
+		})
+	}
+
 	return (
 		<Modal
 			visible
@@ -83,7 +94,14 @@ export function ConsentModal ({ locale = 'ru' }: ConsentModalProps) {
 			transparent
 			statusBarTranslucent
 			onRequestClose={() => {
-				// Decline is always available — never trap the user.
+				if (standardMode) {
+					// Still acknowledge ad-supported app; decline only analytics.
+					void savePurposes({
+						ads: 'granted',
+						analytics: 'denied',
+					})
+					return
+				}
 				void declineOptional()
 			}}
 		>
@@ -97,8 +115,7 @@ export function ConsentModal ({ locale = 'ru' }: ConsentModalProps) {
 				>
 					{/*
 					 * ScrollView is required on tall Android 15/16 / ColorOS devices:
-					 * without it the save / decline actions sit below the clipped card
-					 * and consent cannot be completed (observed on OPPO CPH2687RU).
+					 * without it actions sit below the clipped card.
 					 */}
 					<ScrollView
 						bounces={false}
@@ -110,6 +127,11 @@ export function ConsentModal ({ locale = 'ru' }: ConsentModalProps) {
 						<Text style={[styles.title, { color: colors.textPrimary }]}>
 							{copy.consentTitle}
 						</Text>
+
+						<Text style={[styles.monetization, { color: colors.textPrimary }]}>
+							{copy.monetizationNotice}
+						</Text>
+
 						<Text style={[styles.body, { color: colors.textSecondary }]}>
 							{copy.consentBody}
 						</Text>
@@ -117,37 +139,41 @@ export function ConsentModal ({ locale = 'ru' }: ConsentModalProps) {
 							{copy.essentialWorksWithoutOptional}
 						</Text>
 
-						<View style={styles.row}>
-							<View style={styles.rowText}>
-								<Text style={[styles.label, { color: colors.textPrimary }]}>
-									{copy.adsLabel}
-								</Text>
-								<Text style={[styles.help, { color: colors.textSecondary }]}>
-									{copy.adsHelp}
-								</Text>
+						{showAdsToggle ? (
+							<View style={styles.row}>
+								<View style={styles.rowText}>
+									<Text style={[styles.label, { color: colors.textPrimary }]}>
+										{copy.adsLabel}
+									</Text>
+									<Text style={[styles.help, { color: colors.textSecondary }]}>
+										{copy.adsHelp}
+									</Text>
+								</View>
+								<Switch
+									value={adsDraft}
+									onValueChange={setAdsDraft}
+									accessibilityLabel={copy.adsLabel}
+								/>
 							</View>
-							<Switch
-								value={adsDraft}
-								onValueChange={setAdsDraft}
-								accessibilityLabel={copy.adsLabel}
-							/>
-						</View>
+						) : null}
 
-						<View style={styles.row}>
-							<View style={styles.rowText}>
-								<Text style={[styles.label, { color: colors.textPrimary }]}>
-									{copy.analyticsLabel}
-								</Text>
-								<Text style={[styles.help, { color: colors.textSecondary }]}>
-									{copy.analyticsHelp}
-								</Text>
+						{requirement.regional.showAnalyticsToggle ? (
+							<View style={styles.row}>
+								<View style={styles.rowText}>
+									<Text style={[styles.label, { color: colors.textPrimary }]}>
+										{copy.analyticsLabel}
+									</Text>
+									<Text style={[styles.help, { color: colors.textSecondary }]}>
+										{copy.analyticsHelp}
+									</Text>
+								</View>
+								<Switch
+									value={analyticsDraft}
+									onValueChange={setAnalyticsDraft}
+									accessibilityLabel={copy.analyticsLabel}
+								/>
 							</View>
-							<Switch
-								value={analyticsDraft}
-								onValueChange={setAnalyticsDraft}
-								accessibilityLabel={copy.analyticsLabel}
-							/>
-						</View>
+						) : null}
 
 						<Text style={[styles.note, { color: colors.textTertiary }]}>
 							{copy.vendorLimitationNote}
@@ -171,53 +197,75 @@ export function ConsentModal ({ locale = 'ru' }: ConsentModalProps) {
 							</Text>
 						) : null}
 
-						<Pressable
-							accessibilityRole="button"
-							onPress={() => {
-								void savePurposes({
-									ads: toDecision(adsDraft),
-									analytics: toDecision(analyticsDraft),
-								})
-							}}
-							style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
-						>
-							<Text style={styles.primaryBtnText}>{copy.saveChoices}</Text>
-						</Pressable>
-
-						<Pressable
-							accessibilityRole="button"
-							onPress={() => {
-								void acceptAll()
-							}}
-							style={styles.secondaryBtn}
-						>
-							<Text
-								style={[styles.secondaryBtnText, { color: colors.primary }]}
+						{standardMode ? (
+							<Pressable
+								accessibilityRole="button"
+								onPress={handleContinueStandard}
+								style={[styles.primaryBtn, { backgroundColor: colors.primary }]}
 							>
-								{copy.acceptAll}
-							</Text>
-						</Pressable>
+								<Text style={styles.primaryBtnText}>
+									{copy.continueWithAds}
+								</Text>
+							</Pressable>
+						) : (
+							<>
+								<Pressable
+									accessibilityRole="button"
+									onPress={() => {
+										void savePurposes({
+											ads: toDecision(adsDraft),
+											analytics: toDecision(analyticsDraft),
+										})
+									}}
+									style={[
+										styles.primaryBtn,
+										{ backgroundColor: colors.primary },
+									]}
+								>
+									<Text style={styles.primaryBtnText}>
+										{copy.saveChoices}
+									</Text>
+								</Pressable>
 
-						<Pressable
-							accessibilityRole="button"
-							onPress={() => {
-								if (persistError) {
-									void retryPersist()
-									return
-								}
-								void declineOptional()
-							}}
-							style={styles.secondaryBtn}
-						>
-							<Text
-								style={[
-									styles.secondaryBtnText,
-									{ color: colors.textSecondary },
-								]}
-							>
-								{persistError ? copy.retry : copy.declineOptional}
-							</Text>
-						</Pressable>
+								<Pressable
+									accessibilityRole="button"
+									onPress={() => {
+										void acceptAll()
+									}}
+									style={styles.secondaryBtn}
+								>
+									<Text
+										style={[
+											styles.secondaryBtnText,
+											{ color: colors.primary },
+										]}
+									>
+										{copy.acceptAll}
+									</Text>
+								</Pressable>
+
+								<Pressable
+									accessibilityRole="button"
+									onPress={() => {
+										if (persistError) {
+											void retryPersist()
+											return
+										}
+										void declineOptional()
+									}}
+									style={styles.secondaryBtn}
+								>
+									<Text
+										style={[
+											styles.secondaryBtnText,
+											{ color: colors.textSecondary },
+										]}
+									>
+										{persistError ? copy.retry : copy.declineOptional}
+									</Text>
+								</Pressable>
+							</>
+						)}
 					</ScrollView>
 				</View>
 			</View>
@@ -242,6 +290,10 @@ const styles = StyleSheet.create({
 	},
 	title: {
 		...typography.title,
+		marginBottom: spacing.sm,
+	},
+	monetization: {
+		...typography.bodyStrong,
 		marginBottom: spacing.sm,
 	},
 	body: {

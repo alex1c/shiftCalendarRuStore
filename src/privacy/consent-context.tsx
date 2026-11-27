@@ -31,6 +31,8 @@ import {
 	type PurposeDecision,
 } from './consent-persistence'
 import {
+	canEnableAds,
+	canEnableAnalytics,
 	isConsentPending,
 	resolveConsentRequirement,
 	type ConsentRequirement,
@@ -40,6 +42,9 @@ import {
 	getOptionalSdkPermissions,
 	subscribeOptionalSdkPermissions,
 } from './optional-sdk-sync'
+import {
+	resolveYandexUserConsentForPolicy,
+} from './regional-ads-policy'
 import {
 	applyYandexLocationConsentDenied,
 	applyYandexUserConsent,
@@ -84,13 +89,32 @@ function gatesWithoutNewGrants (input: {
 	ads: PurposeDecision
 	previousAnalytics: PurposeDecision | null
 	previousAds: PurposeDecision | null
+	requirement: ConsentRequirement
 }): { analyticsAllowed: boolean; adsAllowed: boolean } {
-	return {
-		analyticsAllowed:
-			input.analytics === 'granted' &&
-			input.previousAnalytics === 'granted',
-		adsAllowed:
-			input.ads === 'granted' && input.previousAds === 'granted',
+	const analyticsAllowed =
+		input.analytics === 'granted' &&
+		input.previousAnalytics === 'granted'
+	// STANDARD keeps ads serving once previously acknowledged; new ack waits
+	// for durable persist (same persist-before-grant rule as CONSENT_REQUIRED).
+	const adsAllowed =
+		canEnableAds(input.ads, input.requirement) &&
+		input.previousAds === 'granted' &&
+		input.ads === 'granted'
+	return { analyticsAllowed, adsAllowed }
+}
+
+function applyYandexConsentForState (
+	requirement: ConsentRequirement,
+	ads: PurposeDecision | null,
+): void {
+	const enabled = resolveYandexUserConsentForPolicy(
+		requirement.regional,
+		ads,
+	)
+	if (enabled) {
+		applyYandexUserConsent('granted')
+	} else {
+		applyYandexUserConsentDenied()
 	}
 }
 
@@ -170,10 +194,13 @@ export function PrivacyConsentProvider ({
 				setAnalytics(analyticsDecision)
 				setAds(adsDecision)
 				applyYandexLocationConsentDenied()
-				applyYandexUserConsent(adsDecision)
+				applyYandexConsentForState(requirement, adsDecision)
 				applyOptionalSdkPermissionsSync({
-					analyticsAllowed: analyticsDecision === 'granted',
-					adsAllowed: adsDecision === 'granted',
+					analyticsAllowed: canEnableAnalytics(
+						analyticsDecision,
+						requirement,
+					),
+					adsAllowed: canEnableAds(adsDecision, requirement),
 				})
 			} else if (!requirement.requiresExplicitConsent) {
 				// Development: optional SDKs follow store flags without a modal.
@@ -216,13 +243,14 @@ export function PrivacyConsentProvider ({
 				ads: input.ads,
 				previousAnalytics,
 				previousAds,
+				requirement,
 			})
 			applyYandexLocationConsentDenied()
-			if (input.ads !== 'granted') {
+			if (previousAds === 'granted' && input.ads === 'granted') {
+				// Keep prior personalization / STANDARD ack until persist confirms.
+				applyYandexConsentForState(requirement, 'granted')
+			} else if (input.ads !== 'granted') {
 				applyYandexUserConsentDenied()
-			} else if (previousAds === 'granted') {
-				// Keep prior grant signal until persist confirms (or fails closed).
-				applyYandexUserConsent('granted')
 			} else {
 				applyYandexUserConsentDenied()
 			}
@@ -252,10 +280,13 @@ export function PrivacyConsentProvider ({
 				setUpdatedAtIso(saved.updatedAtIso)
 				setPendingRetry(null)
 				applyYandexLocationConsentDenied()
-				applyYandexUserConsent(saved.ads)
+				applyYandexConsentForState(requirement, saved.ads)
 				applyOptionalSdkPermissionsSync({
-					analyticsAllowed: saved.analytics === 'granted',
-					adsAllowed: saved.ads === 'granted',
+					analyticsAllowed: canEnableAnalytics(
+						saved.analytics,
+						requirement,
+					),
+					adsAllowed: canEnableAds(saved.ads, requirement),
 				})
 			} catch {
 				if (generation !== saveGeneration.current) {
@@ -269,7 +300,7 @@ export function PrivacyConsentProvider ({
 				setPendingRetry(input)
 			}
 		},
-		[analytics, ads],
+		[analytics, ads, requirement],
 	)
 
 	const retryPersist = useCallback(async () => {
@@ -284,12 +315,21 @@ export function PrivacyConsentProvider ({
 	}, [savePurposes])
 
 	const declineOptional = useCallback(async () => {
+		if (!requirement.regional.adsServingRequiresExplicitGrant) {
+			// STANDARD: decline analytics only; keep monetization acknowledgment.
+			await savePurposes({ analytics: 'denied', ads: 'granted' })
+			return
+		}
 		await savePurposes({ analytics: 'denied', ads: 'denied' })
-	}, [savePurposes])
+	}, [savePurposes, requirement.regional.adsServingRequiresExplicitGrant])
 
 	const withdrawOptional = useCallback(async () => {
+		if (!requirement.regional.adsServingRequiresExplicitGrant) {
+			await savePurposes({ analytics: 'denied', ads: 'granted' })
+			return
+		}
 		await savePurposes({ analytics: 'denied', ads: 'denied' })
-	}, [savePurposes])
+	}, [savePurposes, requirement.regional.adsServingRequiresExplicitGrant])
 
 	const pending = isConsentPending({ analytics, ads }, requirement)
 

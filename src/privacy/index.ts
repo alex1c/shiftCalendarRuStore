@@ -28,6 +28,18 @@ export {
 	snapshotFromPurposes,
 } from './consent-policy'
 export {
+	canServeAdsUnderRegionalPolicy,
+	isRegionalModeVerifiedForRuntime,
+	parsePrivacyRegionCode,
+	preferredModeForRegion,
+	readExplicitPrivacyRegionFromEnv,
+	resolveRegionalAdsPolicy,
+	resolveYandexUserConsentForPolicy,
+	type PrivacyRegionCode,
+	type RegionalAdsMode,
+	type RegionalAdsPolicyDecision,
+} from './regional-ads-policy'
+export {
 	CONSENT_POLICY_VERSION,
 	CONSENT_SCHEMA_VERSION,
 	type ConsentPurposeState,

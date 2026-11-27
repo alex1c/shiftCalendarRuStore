@@ -19,8 +19,10 @@ export const CONSENT_SCHEMA_VERSION = 1
 /**
  * Bump when legal/policy text materially changes and users must re-confirm.
  * Independent of schema version.
+ *
+ * v2 — Phase 3.2 revenue-first regional advertising policy / monetization notice.
  */
-export const CONSENT_POLICY_VERSION = 1
+export const CONSENT_POLICY_VERSION = 2
 
 export type PersistedPrivacyConsent = {
 	schemaVersion: number
