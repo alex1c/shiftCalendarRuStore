@@ -40,6 +40,7 @@
       "./plugins/withAppMetricaAutolinking",
       "./plugins/withProductionSigning",
       "./plugins/withYandexAdsManualInit",
+      "./plugins/withYandexAdsMavenRepo",
       "./plugins/withBlockedPermissions",
       "./plugins/withAndroidBackupControls"
     ],
