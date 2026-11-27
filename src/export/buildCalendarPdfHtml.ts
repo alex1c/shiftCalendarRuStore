@@ -3,10 +3,10 @@
  * Light document theme — independent of app dark mode.
  */
 
+import { releaseConfig } from '@/src/config/release'
 import {
 	PDF_OVERRIDE_LEGEND,
 	PDF_OVERRIDE_MARKER,
-	RUSTORE_APP_URL,
 	escapeHtml,
 	type CalendarExportCell,
 	type CalendarExportModel,
@@ -53,12 +53,17 @@ function renderCell (cell: CalendarExportCell, combined: boolean): string {
 	)
 }
 
-const PDF_FOOTER_LABEL = 'Мой график смен в RuStore'
-
-export function buildPdfFooter (url: string | null = RUSTORE_APP_URL): string {
-	const label = escapeHtml(PDF_FOOTER_LABEL)
-	return url
-		? `<a href="${escapeHtml(url)}">${label}</a>`
+/**
+ * Build the PDF store CTA.
+ * - `undefined` → active-store pdfAppUrl + store label
+ * - `null` → label only (no href)
+ * - string → explicit href with active-store label
+ */
+export function buildPdfFooter (url?: string | null): string {
+	const label = escapeHtml(releaseConfig.pdfDownloadLabel)
+	const href = url === undefined ? releaseConfig.pdfAppUrl : url
+	return href
+		? `<a href="${escapeHtml(href)}">${label}</a>`
 		: label
 }
 

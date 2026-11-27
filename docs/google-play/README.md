@@ -1,0 +1,66 @@
+# Google Play adaptation — Мой график смен
+
+Phase folder for the international / Google Play track of
+`com.calculatorplatform.shiftcalendar` while keeping the existing RuStore
+channel in the **same** repository.
+
+## Status
+
+| Item | State |
+|------|--------|
+| Phase 0 audit | Accepted |
+| Phase 1 multi-store architecture | Implemented on `feature/google-play-adaptation` |
+| Consent / CMP | Not implemented (Phase 2+) |
+| Full i18n | Not implemented |
+| Play listing live | Not published |
+| Policy eligibility | **Provisional** — verify current Google Play requirements and developer account eligibility before any Play upload |
+
+## Build-time store selection
+
+```bash
+# Development (APP_STORE optional — defaults to rustore)
+npx expo start
+
+# Inspect resolved Expo config
+npm run config:rustore
+npm run config:googleplay
+npm run config:production:rustore
+npm run config:production:googleplay
+
+# Release validation (explicit store required)
+npm run validate:release-config:rustore
+npm run validate:release-config:googleplay
+```
+
+Production prebuild / AAB (later phases) must set:
+
+```text
+APP_VARIANT=production
+APP_STORE=rustore|googleplay
+```
+
+Missing or invalid `APP_STORE` in production **fails closed** (no silent RuStore fallback).
+
+## Key modules
+
+| Module | Role |
+|--------|------|
+| `app.config.ts` | Embeds `extra.storeId` + `extra.appVariant` |
+| `src/config/store.ts` | `STORE_CONFIGS`, URLs, SDK enable flags |
+| `src/config/active-store.ts` | Runtime accessor + fail-closed rules |
+| `src/config/release.ts` | About / PDF / identity getters |
+| `src/config/ads.ts` | RuStore units + Google Play logical placements (IDs null) |
+| `scripts/validate-release-config.cjs` | Store-aware release gate |
+
+## Privacy publishing
+
+Canonical future privacy center: [ForestMusicLanding](https://github.com/alex1c/ForestMusicLanding)
+planned URL `https://forest-music.ru/privacy/shiftcalendar/` (not verified published yet).
+
+RuStore continues to use the published GitHub Pages policy until Landing content is reviewed and deployed.
+
+## Related docs
+
+- `PHASE_1_REPORT.md` — this phase’s decisions and open items
+- ForestMusic DevTools: `playbooks/GOOGLE_PLAY_PUBLICATION.md`, PR `#1` privacy/ads playbooks
+- BP Diary multi-store reference (architecture only — do not copy product IDs)

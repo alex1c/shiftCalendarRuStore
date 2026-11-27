@@ -89,7 +89,8 @@ export function BannerAdSlot ({
 
 	useEffect(() => {
 		let cancelled = false
-		if (!ready || !sdkAvailable || focusEpoch === 0) {
+		// Null unitId = store ads disabled / unconfigured (e.g. Google Play Phase 1).
+		if (!ready || !sdkAvailable || focusEpoch === 0 || !unitId) {
 			return
 		}
 		const session = sessionRef.current
@@ -150,7 +151,8 @@ export function BannerAdSlot ({
 
 	// Ads must never block layout — render nothing until focused + sized.
 	// Blurred tabs return null so one shared unit ID has one live BannerView.
-	if (!isFocused || !ready || !sdkAvailable || failed || !adSize) {
+	// Missing unitId keeps Google Play builds ad-free until units + consent land.
+	if (!isFocused || !ready || !sdkAvailable || failed || !adSize || !unitId) {
 		return null
 	}
 

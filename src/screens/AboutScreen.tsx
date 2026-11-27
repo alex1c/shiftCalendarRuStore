@@ -1,5 +1,6 @@
 /**
  * About screen — product name, developer, version, privacy pointer.
+ * Store-specific URLs come from `releaseConfig` (RuStore vs Google Play).
  */
 
 import { Linking, Pressable, StyleSheet, Text } from 'react-native'
@@ -7,17 +8,12 @@ import { Linking, Pressable, StyleSheet, Text } from 'react-native'
 import { BannerAdSlot } from '@/src/ads'
 import { Screen } from '@/src/components/Screen'
 import { SurfaceCard } from '@/src/components/ui'
+import { releaseConfig } from '@/src/config/release'
 import { spacing, typography, useTheme } from '@/src/theme'
-
-const DEVELOPER_SITE = 'https://forest-music.ru'
-const PRIVACY_URL =
-	'https://alex1c.github.io/shiftCalendarRuStore/privacy.html'
-const CONTACT_EMAIL = 'rustore-alex1c@yandex.ru'
-const OTHER_APPS_URL =
-	'https://www.rustore.ru/catalog/developer/pw0k858f'
 
 export function AboutScreen () {
 	const { colors } = useTheme()
+	const otherAppsUrl = releaseConfig.otherAppsUrl
 
 	return (
 		<Screen
@@ -26,13 +22,13 @@ export function AboutScreen () {
 		>
 			<SurfaceCard>
 				<Text style={[styles.name, { color: colors.textPrimary }]}>
-					Мой график смен
+					{releaseConfig.appDisplayName}
 				</Text>
 				<Text style={[styles.meta, { color: colors.textSecondary }]}>
-					ForestMusic
+					{releaseConfig.developerName}
 				</Text>
 				<Text style={[styles.meta, { color: colors.textSecondary }]}>
-					Версия 1.0.2
+					Версия {releaseConfig.versionName}
 				</Text>
 				<Text style={[styles.body, { color: colors.textSecondary }]}>
 					Календарь рабочих графиков для сменной работы. Основные
@@ -44,19 +40,19 @@ export function AboutScreen () {
 					accessibilityRole="link"
 					accessibilityLabel="Открыть сайт ForestMusic"
 					onPress={() => {
-						void Linking.openURL(DEVELOPER_SITE)
+						void Linking.openURL(releaseConfig.developerUrl)
 					}}
 					style={styles.linkRow}
 				>
 					<Text style={[styles.link, { color: colors.primary }]}>
-						{DEVELOPER_SITE}
+						{releaseConfig.developerUrl}
 					</Text>
 				</Pressable>
 				<Pressable
 					accessibilityRole="link"
 					accessibilityLabel="Открыть политику конфиденциальности"
 					onPress={() => {
-						void Linking.openURL(PRIVACY_URL)
+						void Linking.openURL(releaseConfig.privacyPolicyUrl)
 					}}
 					style={styles.linkRow}
 				>
@@ -68,26 +64,30 @@ export function AboutScreen () {
 					accessibilityRole="link"
 					accessibilityLabel="Написать разработчику"
 					onPress={() => {
-						void Linking.openURL(`mailto:${CONTACT_EMAIL}`)
+						void Linking.openURL(
+							`mailto:${releaseConfig.supportEmail}`,
+						)
 					}}
 					style={styles.linkRow}
 				>
 					<Text style={[styles.link, { color: colors.primary }]}>
-						{CONTACT_EMAIL}
+						{releaseConfig.supportEmail}
 					</Text>
 				</Pressable>
-				<Pressable
-					accessibilityRole="link"
-					accessibilityLabel="Другие наши программы"
-					onPress={() => {
-						void Linking.openURL(OTHER_APPS_URL)
-					}}
-					style={styles.linkRow}
-				>
-					<Text style={[styles.link, { color: colors.primary }]}>
-						Другие наши программы
-					</Text>
-				</Pressable>
+				{otherAppsUrl ? (
+					<Pressable
+						accessibilityRole="link"
+						accessibilityLabel="Другие наши программы"
+						onPress={() => {
+							void Linking.openURL(otherAppsUrl)
+						}}
+						style={styles.linkRow}
+					>
+						<Text style={[styles.link, { color: colors.primary }]}>
+							Другие наши программы
+						</Text>
+					</Pressable>
+				) : null}
 			</SurfaceCard>
 		</Screen>
 	)

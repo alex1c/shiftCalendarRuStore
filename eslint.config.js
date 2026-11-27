@@ -12,6 +12,8 @@ module.exports = defineConfig([
 			'android/*',
 			'ios/*',
 			'coverage/*',
+			// Node CJS release helpers (use __dirname; not Expo RN runtime).
+			'scripts/*',
 		],
 	},
 ])

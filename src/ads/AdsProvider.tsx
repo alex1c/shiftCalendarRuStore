@@ -14,7 +14,7 @@ import {
 	type ReactNode,
 } from 'react'
 
-import { isAdsTestMode } from './adsConfig'
+import { areOptionalAdsEnabledForActiveStore, isAdsTestMode } from './adsConfig'
 import {
 	createAdsSessionState,
 	enterProtectedFlow,
@@ -84,6 +84,16 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 				}
 			} catch {
 				// Default to cautious first-launch blocking.
+			}
+
+			// Google Play optional ads stay off until consent + real units
+			// (Phase 1 store gate — not a CMP implementation).
+			if (!areOptionalAdsEnabledForActiveStore()) {
+				if (!cancelled) {
+					setSdkAvailable(false)
+					setReady(true)
+				}
+				return
 			}
 
 			const sdk = loadYandexAds()

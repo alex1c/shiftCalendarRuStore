@@ -1,0 +1,309 @@
+#!/usr/bin/env node
+/**
+ * Validates tracked release integration config before production builds.
+ * Store-aware: pass --store=rustore|googleplay or set APP_STORE.
+ *
+ * Checks resolved store configuration (not a naive whole-repo grep that would
+ * forbid both store URL constants living in the shared codebase).
+ *
+ * Pattern adapted from bloodPressureDiaryRuStore scripts/validate-release-config.cjs
+ * (SHA 8d74ef20) — Shift Calendar rules and IDs only.
+ */
+const fs = require('node:fs')
+const path = require('node:path')
+
+const ROOT = path.resolve(__dirname, '..')
+const EXPECTED_EMAIL = 'rustore-alex1c@yandex.ru'
+const EXPECTED_APP_NAME = 'Мой график смен'
+const PACKAGE_ID = 'com.calculatorplatform.shiftcalendar'
+const RUSTORE_URL = `https://www.rustore.ru/catalog/app/${PACKAGE_ID}`
+const PLAY_URL = `https://play.google.com/store/apps/details?id=${PACKAGE_ID}`
+const RUSTORE_PRIVACY =
+	'https://alex1c.github.io/shiftCalendarRuStore/privacy.html'
+const PLANNED_PLAY_PRIVACY = 'https://forest-music.ru/privacy/shiftcalendar/'
+const VERSION_NAME = '1.0.2'
+const VERSION_CODE = 3
+
+function read (file) {
+	return fs.readFileSync(path.join(ROOT, file), 'utf8')
+}
+
+function exists (file) {
+	return fs.existsSync(path.join(ROOT, file))
+}
+
+function fail (message) {
+	console.error(`validate:release-config FAIL — ${message}`)
+	process.exit(1)
+}
+
+function ok (message) {
+	console.log(`  ✓ ${message}`)
+}
+
+function parseStoreId () {
+	const arg = process.argv.find((a) => a.startsWith('--store='))
+	const fromArg = arg ? arg.slice('--store='.length) : ''
+	const raw = (fromArg || process.env.APP_STORE || '').trim().toLowerCase()
+	if (raw !== 'rustore' && raw !== 'googleplay') {
+		fail(
+			'APP_STORE / --store must be "rustore" or "googleplay" (required for release validation)',
+		)
+	}
+	return raw
+}
+
+function isRustoreLike (url) {
+	return url.includes('rustore.ru/catalog/app/')
+}
+
+function isPlayLike (url) {
+	return (
+		url.includes('play.google.com/store/apps/details') &&
+		url.includes(`id=${PACKAGE_ID}`)
+	)
+}
+
+/** Mirrors src/config/store.ts resolved production outputs. */
+function resolveStore (storeId) {
+	if (storeId === 'rustore') {
+		return {
+			storeId: 'rustore',
+			appUrl: RUSTORE_URL,
+			pdfAppUrl: RUSTORE_URL,
+			privacyPolicyUrl: RUSTORE_PRIVACY,
+			optionalAdsEnabled: true,
+			optionalAnalyticsEnabled: true,
+		}
+	}
+	return {
+		storeId: 'googleplay',
+		appUrl: PLAY_URL,
+		pdfAppUrl: PLAY_URL,
+		privacyPolicyUrl: PLANNED_PLAY_PRIVACY,
+		optionalAdsEnabled: false,
+		optionalAnalyticsEnabled: false,
+	}
+}
+
+const storeId = parseStoreId()
+console.log(`validate:release-config — store=${storeId}`)
+
+for (const flag of ['APP_ADS_USE_DEMO', 'APP_ADS_DIAGNOSTICS']) {
+	if (process.env[flag] === '1') {
+		fail(`${flag}=1 is QA-only and must be omitted for store release validation`)
+	}
+}
+
+if (!exists('app.config.ts')) {
+	fail('app.config.ts missing')
+}
+if (!exists('app.json')) {
+	fail('app.json missing')
+}
+if (!exists('src/config/store.ts')) {
+	fail('src/config/store.ts missing')
+}
+if (!exists('src/config/ads.ts')) {
+	fail('src/config/ads.ts missing')
+}
+
+const appJson = JSON.parse(read('app.json'))
+const appConfigSrc = read('app.config.ts')
+const storeSrc = read('src/config/store.ts')
+const adsSrc = read('src/config/ads.ts')
+const releaseSrc = read('src/config/release.ts')
+const activeStoreSrc = read('src/config/active-store.ts')
+
+if (appJson.expo?.name !== EXPECTED_APP_NAME) {
+	fail(`app.json display name must be ${EXPECTED_APP_NAME}`)
+}
+ok(`app name = ${EXPECTED_APP_NAME}`)
+
+if (appJson.expo?.android?.package !== PACKAGE_ID) {
+	fail(`package ID mismatch: expected ${PACKAGE_ID}`)
+}
+ok(`package ID = ${PACKAGE_ID}`)
+
+if (appJson.expo?.version !== VERSION_NAME) {
+	fail(`versionName must stay ${VERSION_NAME} in Phase 1`)
+}
+if (appJson.expo?.android?.versionCode !== VERSION_CODE) {
+	fail(`versionCode must stay ${VERSION_CODE} in Phase 1`)
+}
+ok(`version = ${VERSION_NAME} (${VERSION_CODE})`)
+
+if (!storeSrc.includes(`supportEmail: '${EXPECTED_EMAIL}'`)) {
+	fail(`support email must be ${EXPECTED_EMAIL}`)
+}
+ok(`support email = ${EXPECTED_EMAIL}`)
+
+if (!storeSrc.includes(RUSTORE_PRIVACY)) {
+	fail('RuStore published privacy URL missing from store config')
+}
+if (!storeSrc.includes(PLANNED_PLAY_PRIVACY)) {
+	fail('Planned Google Play privacy URL missing from store config')
+}
+ok('privacy URLs present per store (RuStore published, Play planned)')
+
+if (!storeSrc.includes('rustore.ru/catalog/app/') || !storeSrc.includes(PACKAGE_ID)) {
+	fail(`RuStore app URL missing in store config for ${PACKAGE_ID}`)
+}
+if (
+	!storeSrc.includes('play.google.com/store/apps/details') ||
+	!storeSrc.includes(PACKAGE_ID)
+) {
+	fail(`Google Play app URL missing in store config for ${PACKAGE_ID}`)
+}
+ok('both store catalog URLs defined in store config layer')
+
+if (!appConfigSrc.includes('storeId')) {
+	fail('app.config.ts must embed storeId in extra')
+}
+if (!appConfigSrc.includes('requireExplicit')) {
+	fail('app.config.ts must fail closed for production APP_STORE')
+}
+ok('app.config.ts embeds storeId with production fail-closed rules')
+
+if (!activeStoreSrc.includes('requiresExplicitStoreId')) {
+	fail('active-store must expose requiresExplicitStoreId')
+}
+ok('active-store fail-closed helper present')
+
+const resolved = resolveStore(storeId)
+ok(`resolved storeId = ${resolved.storeId}`)
+ok(`resolved appUrl = ${resolved.appUrl}`)
+
+if (storeId === 'rustore') {
+	if (!isRustoreLike(resolved.pdfAppUrl) || isPlayLike(resolved.pdfAppUrl)) {
+		fail('RuStore resolved PDF/CTA must be RuStore-only')
+	}
+	if (resolved.optionalAdsEnabled !== true) {
+		fail('RuStore optional ads must remain enabled')
+	}
+	if (resolved.optionalAnalyticsEnabled !== true) {
+		fail('RuStore optional analytics must remain enabled')
+	}
+	ok('RuStore PDF/store CTA + optional SDKs enabled')
+} else {
+	if (!isPlayLike(resolved.pdfAppUrl) || isRustoreLike(resolved.pdfAppUrl)) {
+		fail('Google Play resolved PDF/CTA must be Play-only')
+	}
+	if (resolved.optionalAdsEnabled !== false) {
+		fail('Google Play optional ads must stay disabled until consent phase')
+	}
+	if (resolved.optionalAnalyticsEnabled !== false) {
+		fail('Google Play optional analytics must stay disabled until consent phase')
+	}
+	ok('Google Play PDF/store CTA + optional SDKs disabled')
+}
+
+// Cross-store leakage: resolved CTA for this store must not include the other host.
+if (storeId === 'rustore' && resolved.appUrl.includes('play.google.com')) {
+	fail('RuStore resolved appUrl leaked Google Play host')
+}
+if (storeId === 'googleplay' && resolved.appUrl.includes('rustore.ru')) {
+	fail('Google Play resolved appUrl leaked RuStore host')
+}
+ok('no cross-store host leakage in resolved appUrl')
+
+const rustoreAdIds = [
+	'R-M-20020358-1',
+	'R-M-20020358-2',
+	'R-M-20020358-3',
+	'R-M-20020358-4',
+	'R-M-20020358-5',
+	'R-M-20020358-6',
+]
+for (const id of rustoreAdIds) {
+	if (!adsSrc.includes(`'${id}'`)) {
+		fail(`RuStore Yandex ad id missing or changed: ${id}`)
+	}
+}
+ok('All RuStore Yandex production block IDs present')
+
+const logicalPlacements = [
+	'GP_BANNER_CALENDAR',
+	'GP_BANNER_TODAY',
+	'GP_BANNER_STATS',
+	'GP_BANNER_OTHER',
+	'GP_INTERSTITIAL_SHARE',
+	'GP_INTERSTITIAL_LAUNCH',
+]
+for (const name of logicalPlacements) {
+	if (!adsSrc.includes(name)) {
+		fail(`Google Play logical placement missing: ${name}`)
+	}
+}
+ok('All Google Play logical placements declared')
+
+const gpBlock =
+	adsSrc.match(
+		/export const yandexAdsGooglePlayProduction[\s\S]*?\n\} /,
+	)?.[0] ?? ''
+if (!gpBlock) {
+	fail('yandexAdsGooglePlayProduction map missing')
+}
+if (/R-M-\d/.test(gpBlock)) {
+	fail('Google Play production map must not invent R-M-* block IDs yet')
+}
+if (
+	gpBlock.includes('demo-banner-yandex') ||
+	gpBlock.includes('demo-interstitial-yandex')
+) {
+	fail('Google Play production map must not use demo IDs')
+}
+ok('Google Play production map has no invented/demo block IDs')
+
+const rustoreBlock =
+	adsSrc.match(
+		/export const yandexAdsRustoreProduction = \{[\s\S]*?\n\} as const/,
+	)?.[0] ?? ''
+if (!rustoreBlock) {
+	fail('yandexAdsRustoreProduction map missing')
+}
+if (
+	rustoreBlock.includes('demo-banner-yandex') ||
+	rustoreBlock.includes('demo-interstitial-yandex')
+) {
+	fail('RuStore production map must not use Yandex demo IDs')
+}
+ok('RuStore production map free of demo IDs')
+
+if (!storeSrc.includes('optionalAdsEnabled: false')) {
+	fail('Google Play optionalAdsEnabled: false missing')
+}
+if (!storeSrc.includes('optionalAnalyticsEnabled: false')) {
+	fail('Google Play optionalAnalyticsEnabled: false missing')
+}
+ok('Google Play optional SDK disable flags present in store config')
+
+if (!releaseSrc.includes(`versionName: '${VERSION_NAME}'`)) {
+	fail('releaseIdentity versionName mismatch')
+}
+if (!releaseSrc.includes(`versionCode: ${VERSION_CODE}`)) {
+	fail('releaseIdentity versionCode mismatch')
+}
+ok('releaseIdentity version pinned for Phase 1')
+
+if (!exists('plugins/withProductionSigning.js')) {
+	fail('withProductionSigning plugin missing')
+}
+if (!exists('plugins/withAppMetricaAutolinking.js')) {
+	fail('withAppMetricaAutolinking plugin missing')
+}
+ok('existing Expo plugins present')
+
+const signingEnv = process.env.SHIFT_CALENDAR_SIGNING_PROPERTIES
+if (signingEnv) {
+	if (!fs.existsSync(signingEnv)) {
+		fail(`SHIFT_CALENDAR_SIGNING_PROPERTIES path does not exist: ${signingEnv}`)
+	}
+	ok('SHIFT_CALENDAR_SIGNING_PROPERTIES points at an existing file')
+} else {
+	console.log(
+		'  ⚠ SHIFT_CALENDAR_SIGNING_PROPERTIES unset — config validation OK; signing check skipped',
+	)
+}
+
+console.log(`validate:release-config PASS (store=${storeId})`)

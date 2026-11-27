@@ -43,6 +43,12 @@ export async function tryShowInterstitial (
 	}
 
 	const unitId = resolveInterstitialUnitId(options.isDev ?? __DEV__)
+	if (!unitId) {
+		return {
+			result: { shown: false, reason: 'ads_disabled_or_unconfigured' },
+			state,
+		}
+	}
 
 	try {
 		if (options.showNative) {

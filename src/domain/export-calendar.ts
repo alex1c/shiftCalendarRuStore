@@ -30,7 +30,10 @@ import {
 export const PDF_APP_TITLE = 'Мой график смен'
 export const PDF_OVERRIDE_MARKER = '*'
 export const PDF_OVERRIDE_LEGEND = '* — изменено вручную'
-/** Published RuStore listing — used as the clickable PDF footer href. */
+/**
+ * Published RuStore listing URL (constant kept for tests / RuStore docs).
+ * Runtime PDF footers should use `releaseConfig.pdfAppUrl` via buildPdfFooter.
+ */
 export const RUSTORE_APP_URL =
 	'https://www.rustore.ru/catalog/app/com.calculatorplatform.shiftcalendar'
 

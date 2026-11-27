@@ -105,6 +105,9 @@ jest.mock('expo-constants', () => ({
 	expoConfig: {
 		extra: {
 			appMetricaApiKey: '',
+			// Dev/test default store — production requires explicit APP_STORE.
+			storeId: 'rustore',
+			appVariant: 'development',
 		},
 	},
 }))
