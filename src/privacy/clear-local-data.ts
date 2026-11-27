@@ -20,6 +20,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import { ADS_FIRST_LAUNCH_STORAGE_KEY } from '@/src/ads/adsStorageKeys'
+import { ADS_LAUNCH_COUNTER_STORAGE_KEY } from '@/src/ads/launchCounter'
 import { UI_HINTS_STORAGE_KEY } from '@/src/learning/uiHints'
 import { cancelShiftReminderNotifications } from '@/src/notifications/NotificationService'
 import { clearAllAppOwnedStorage } from '@/src/storage'
@@ -51,6 +52,7 @@ export function listAppOwnedAsyncStorageKeys (): string[] {
 		consent.denyIntent,
 		UI_HINTS_STORAGE_KEY,
 		ADS_FIRST_LAUNCH_STORAGE_KEY,
+		ADS_LAUNCH_COUNTER_STORAGE_KEY,
 	]
 }
 

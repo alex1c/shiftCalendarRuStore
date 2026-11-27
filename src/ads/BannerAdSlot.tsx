@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
 	Dimensions,
+	Keyboard,
 	StyleSheet,
 	View,
 	type StyleProp,
@@ -61,6 +62,20 @@ export function BannerAdSlot ({
 	const [focusEpoch, setFocusEpoch] = useState(0)
 	const adsStillAllowed = areOptionalAdsEnabledForActiveStore()
 	const unitId = adsStillAllowed ? resolveBannerUnitId(placement) : null
+	const [keyboardOpen, setKeyboardOpen] = useState(false)
+
+	useEffect(() => {
+		const show = Keyboard.addListener('keyboardDidShow', () => {
+			setKeyboardOpen(true)
+		})
+		const hide = Keyboard.addListener('keyboardDidHide', () => {
+			setKeyboardOpen(false)
+		})
+		return () => {
+			show.remove()
+			hide.remove()
+		}
+	}, [])
 
 	// Empty deps: only real navigation focus / blur may drive retry.
 	// Do NOT depend on `failed` — that re-created the infinite retry loop.
@@ -163,7 +178,9 @@ export function BannerAdSlot ({
 	// Ads must never block layout — render nothing until focused + sized.
 	// Blurred tabs return null so one shared unit ID has one live BannerView.
 	// Missing unitId keeps Google Play builds ad-free until units + consent land.
+	// No empty reserved space when keyboard is open or ad unavailable.
 	if (
+		keyboardOpen ||
 		!isFocused ||
 		!ready ||
 		!sdkAvailable ||

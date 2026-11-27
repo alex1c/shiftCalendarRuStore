@@ -11,7 +11,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 
 import { Screen } from '@/src/components/Screen'
 import { AppButton, AppTextField } from '@/src/components/ui'
-import { useAdsProtectedFlow } from '@/src/ads'
+import { BannerAdSlot, useAdsProtectedFlow } from '@/src/ads'
 import {
 	MAX_OVERRIDE_NOTE_LENGTH,
 	MAX_SHIFT_NAME_LENGTH,
@@ -180,7 +180,7 @@ export function EditDayScreen ({ navigation, route }: Props) {
 	}
 
 	return (
-		<Screen>
+		<Screen footer={<BannerAdSlot placement="edit_day" />}>
 			<Text style={[styles.title, { color: colors.textPrimary }]}>
 				{formatDayMonth(date)}
 			</Text>

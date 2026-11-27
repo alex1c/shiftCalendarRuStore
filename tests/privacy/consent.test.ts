@@ -410,7 +410,9 @@ describe('interstitial consent abort', () => {
 			protectedDepth: 0,
 			interactionCount: 100,
 			startedAt: now - 60 * 60 * 1000,
-			interstitialShownThisSession: false,
+			interstitialCountThisSession: 0,
+			lastInterstitialAt: null,
+			pendingLaunchOpportunity: false,
 		}
 		setActiveStoreIdForTests('rustore')
 		applyOptionalSdkPermissionsSync({
@@ -419,7 +421,7 @@ describe('interstitial consent abort', () => {
 		})
 		const { result } = await tryShowInterstitial(
 			warmed,
-			'statistics_viewed',
+			'schedule_share_return',
 			{
 				isDev: true,
 				now,
@@ -448,7 +450,7 @@ describe('interstitial consent abort', () => {
 		}
 		const decision = evaluateInterstitialEligibility(
 			protectedState,
-			'statistics_viewed',
+			'schedule_share_return',
 			now,
 		)
 		expect(decision.allowed).toBe(false)

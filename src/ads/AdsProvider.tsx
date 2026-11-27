@@ -15,6 +15,7 @@ import {
 	useState,
 	type ReactNode,
 } from 'react'
+import { AppState, Keyboard, type AppStateStatus } from 'react-native'
 
 import {
 	applyYandexLocationConsentDenied,
@@ -32,14 +33,20 @@ import {
 	isAdsTestMode,
 } from './adsConfig'
 import {
+	consumeLaunchOpportunity,
 	createAdsSessionState,
 	enterProtectedFlow,
 	exitProtectedFlow,
 	recordAdsInteraction,
+	setAppActive,
+	setKeyboardVisible,
 	setOnboardingActive,
+	setPendingLaunchOpportunity,
+	setShareSheetActive,
 	type AdsSessionState,
 	type InterstitialTrigger,
 } from './adsSessionPolicy'
+import { recordMeaningfulColdLaunch } from './launchCounter'
 import { tryShowInterstitial } from './interstitialController'
 import { loadYandexAds } from './yandexAdsNative'
 
@@ -51,9 +58,12 @@ type AdsContextValue = {
 	enterProtected: () => void
 	exitProtected: () => void
 	setOnboarding: (active: boolean) => void
+	setShareSheet: (active: boolean) => void
 	requestInterstitial: (trigger: InterstitialTrigger) => Promise<boolean>
 	/** Persist that the user has reached main UI at least once. */
 	markMainReached: () => Promise<void>
+	/** Arm launch-threshold opportunity after cold-launch counter fires. */
+	armLaunchOpportunity: () => void
 }
 
 const AdsContext = createContext<AdsContextValue>({
@@ -64,8 +74,10 @@ const AdsContext = createContext<AdsContextValue>({
 	enterProtected: () => undefined,
 	exitProtected: () => undefined,
 	setOnboarding: () => undefined,
+	setShareSheet: () => undefined,
 	requestInterstitial: async () => false,
 	markMainReached: async () => undefined,
+	armLaunchOpportunity: () => undefined,
 })
 
 type AdsProviderProps = {
@@ -93,11 +105,10 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 		return subscribeOptionalSdkPermissions((next) => {
 			setAdsAllowed(next.adsAllowed)
 			if (!next.adsAllowed) {
-				// Withdrawal — tear down availability; in-flight BannerAdSlot
-				// checks unitId / sdkAvailable and renders null.
 				initGeneration.current += 1
 				setSdkAvailable(false)
 				applyYandexUserConsent('denied')
+				setSession((current) => consumeLaunchOpportunity(current))
 			}
 		})
 	}, [])
@@ -118,9 +129,39 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 			} catch {
 				// Default to cautious first-launch blocking.
 			}
+
+			const launch = await recordMeaningfulColdLaunch()
+			if (!cancelled && launch.thresholdReached) {
+				setSession((current) =>
+					setPendingLaunchOpportunity(current, true),
+				)
+			}
 		})()
 		return () => {
 			cancelled = true
+		}
+	}, [])
+
+	useEffect(() => {
+		const onAppState = (next: AppStateStatus) => {
+			setSession((current) => setAppActive(current, next === 'active'))
+		}
+		const sub = AppState.addEventListener('change', onAppState)
+		return () => {
+			sub.remove()
+		}
+	}, [])
+
+	useEffect(() => {
+		const show = Keyboard.addListener('keyboardDidShow', () => {
+			setSession((current) => setKeyboardVisible(current, true))
+		})
+		const hide = Keyboard.addListener('keyboardDidHide', () => {
+			setSession((current) => setKeyboardVisible(current, false))
+		})
+		return () => {
+			show.remove()
+			hide.remove()
 		}
 	}, [])
 
@@ -159,7 +200,6 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 					sdk.MobileAds.enableDebugErrorIndicator(true)
 				}
 				await sdk.MobileAds.initialize()
-				// Recheck consent after async init — ignore stale completions.
 				const stillAllowed =
 					generation === initGeneration.current &&
 					!cancelled &&
@@ -204,6 +244,14 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 		setSession((current) => setOnboardingActive(current, active))
 	}, [])
 
+	const setShareSheet = useCallback((active: boolean) => {
+		setSession((current) => setShareSheetActive(current, active))
+	}, [])
+
+	const armLaunchOpportunity = useCallback(() => {
+		setSession((current) => setPendingLaunchOpportunity(current, true))
+	}, [])
+
 	const markMainReached = useCallback(async () => {
 		try {
 			await AsyncStorage.setItem(ADS_FIRST_LAUNCH_STORAGE_KEY, '1')
@@ -228,7 +276,6 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 				sessionRef.current,
 				trigger,
 				{
-					// Abort show if consent was withdrawn while loading.
 					shouldAbort: () =>
 						!getOptionalSdkPermissions().adsAllowed ||
 						getOptionalSdkSyncGeneration() !== syncGenerationAtStart ||
@@ -252,8 +299,10 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 			enterProtected,
 			exitProtected,
 			setOnboarding,
+			setShareSheet,
 			requestInterstitial,
 			markMainReached,
+			armLaunchOpportunity,
 		}),
 		[
 			ready,
@@ -263,8 +312,10 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 			enterProtected,
 			exitProtected,
 			setOnboarding,
+			setShareSheet,
 			requestInterstitial,
 			markMainReached,
+			armLaunchOpportunity,
 		],
 	)
 

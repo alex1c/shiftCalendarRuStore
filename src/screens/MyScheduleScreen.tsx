@@ -6,6 +6,7 @@ import { Alert, StyleSheet, Text, View } from 'react-native'
 import { CommonActions } from '@react-navigation/native'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 
+import { BannerAdSlot } from '@/src/ads'
 import { CycleChips } from '@/src/components/CycleChips'
 import { Screen } from '@/src/components/Screen'
 import { AppButton, SurfaceCard } from '@/src/components/ui'
@@ -83,7 +84,10 @@ export function MyScheduleScreen ({ navigation }: Props) {
 	}
 
 	return (
-		<Screen includeBottomSafeArea={false}>
+		<Screen
+			includeBottomSafeArea={false}
+			footer={<BannerAdSlot placement="my_schedule" />}
+		>
 			<SurfaceCard style={styles.card}>
 				<Text style={[styles.label, { color: colors.textTertiary }]}>
 					График

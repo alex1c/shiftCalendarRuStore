@@ -58,7 +58,7 @@ export function CalendarScreen ({ navigation, route }: Props) {
 	const { colors } = useTheme()
 	const { schedule, overrides, clearDayOverride, profiles, activeProfile } =
 		useAppBootstrap()
-	const { recordInteraction, requestInterstitial } = useAds()
+	const { recordInteraction, requestInterstitial, setShareSheet } = useAds()
 	const today = todayCalendarDate()
 	const todayParts = parseCalendarDate(today)
 
@@ -256,10 +256,12 @@ export function CalendarScreen ({ navigation, route }: Props) {
 		}
 		setSharingPdf(true)
 		void (async () => {
-			let shared = false
+			let shareSheetReturned = false
 			try {
 				const secondary =
 					showCombined && peerProfile ? peerProfile : null
+				// Mark share-sheet active before opening — blocks interstitial until return.
+				setShareSheet(true)
 				await createAndShareCalendarPdf({
 					year: visible.year,
 					month: visible.month,
@@ -267,7 +269,8 @@ export function CalendarScreen ({ navigation, route }: Props) {
 					secondary,
 					combined: secondary != null,
 				})
-				shared = true
+				// Android cannot reliably prove a successful share vs dismiss.
+				shareSheetReturned = true
 				trackEvent(ANALYTICS_EVENTS.pdfShared)
 				recordInteraction()
 			} catch (error) {
@@ -277,13 +280,14 @@ export function CalendarScreen ({ navigation, route }: Props) {
 						: 'Не удалось создать PDF'
 				Alert.alert('Поделиться', message)
 			} finally {
+				setShareSheet(false)
 				setSharingPdf(false)
 			}
-			if (shared) {
-				// Wait until the PDF protection flag clears before evaluating policy.
+			if (shareSheetReturned) {
+				// Natural transition after Share activity returns and app is active.
 				setTimeout(() => {
-					void requestInterstitial('pdf_shared')
-				}, 500)
+					void requestInterstitial('schedule_share_return')
+				}, 400)
 			}
 		})()
 	}, [
@@ -291,6 +295,7 @@ export function CalendarScreen ({ navigation, route }: Props) {
 		peerProfile,
 		recordInteraction,
 		requestInterstitial,
+		setShareSheet,
 		sharingPdf,
 		showCombined,
 		visible.month,

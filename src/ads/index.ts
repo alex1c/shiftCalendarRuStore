@@ -7,7 +7,10 @@ export {
 	YANDEX_ADS_APP_ID,
 	YANDEX_DEMO_UNITS,
 	YANDEX_PRODUCTION_UNITS,
+	areOptionalAdsEnabledForActiveStore,
+	areStoreAdsChannelEnabled,
 	isAdsTestMode,
+	isQaDemoAdsOverrideEnabled,
 	resolveBannerUnitId,
 	resolveInterstitialUnitId,
 	resolveRewardedUnitId,
@@ -17,19 +20,38 @@ export { AdsProvider, useAds } from './AdsProvider'
 export { AdsLifecycleBridge } from './AdsLifecycleBridge'
 export { BannerAdSlot } from './BannerAdSlot'
 export {
+	INTERSTITIAL_GLOBAL_COOLDOWN_MS,
+	INTERSTITIAL_MAX_PER_SESSION,
 	INTERSTITIAL_MIN_INTERACTIONS,
 	INTERSTITIAL_MIN_SESSION_MS,
+	consumeLaunchOpportunity,
 	createAdsSessionState,
 	evaluateInterstitialEligibility,
 	enterProtectedFlow,
 	exitProtectedFlow,
 	markInterstitialShown,
 	recordAdsInteraction,
+	setAppActive,
+	setKeyboardVisible,
 	setOnboardingActive,
+	setPendingLaunchOpportunity,
+	setShareSheetActive,
 	type AdsSessionState,
 	type InterstitialDecision,
 	type InterstitialTrigger,
 } from './adsSessionPolicy'
+export {
+	ADS_LAUNCH_COUNTER_STORAGE_KEY,
+	LAUNCH_THRESHOLD_MAX,
+	LAUNCH_THRESHOLD_MIN,
+	applyColdLaunchIncrement,
+	clearLaunchCounterState,
+	pickLaunchThreshold,
+	readLaunchCounterState,
+	recordMeaningfulColdLaunch,
+	resetColdLaunchRuntimeFlagForTests,
+	writeLaunchCounterState,
+} from './launchCounter'
 export { tryShowInterstitial } from './interstitialController'
 export {
 	useAdsProtectedFlow,

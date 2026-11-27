@@ -18,7 +18,7 @@ export function AboutScreen () {
 	return (
 		<Screen
 			includeBottomSafeArea={false}
-			footer={<BannerAdSlot placement="more" />}
+			footer={<BannerAdSlot placement="about" />}
 		>
 			<SurfaceCard>
 				<Text style={[styles.name, { color: colors.textPrimary }]}>

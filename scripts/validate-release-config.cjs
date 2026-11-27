@@ -245,8 +245,18 @@ const gpBlock =
 if (!gpBlock) {
 	fail('yandexAdsGooglePlayProduction map missing')
 }
-if (/R-M-\d/.test(gpBlock)) {
-	fail('Google Play production map must not invent R-M-* block IDs yet')
+const requiredGpIds = [
+	'R-M-20020358-7',
+	'R-M-20020358-8',
+	'R-M-20020358-9',
+	'R-M-20020358-10',
+	'R-M-20020358-11',
+	'R-M-20020358-12',
+]
+for (const id of requiredGpIds) {
+	if (!gpBlock.includes(`'${id}'`)) {
+		fail(`Google Play production unit missing: ${id}`)
+	}
 }
 if (
 	gpBlock.includes('demo-banner-yandex') ||
@@ -254,7 +264,7 @@ if (
 ) {
 	fail('Google Play production map must not use demo IDs')
 }
-ok('Google Play production map has no invented/demo block IDs')
+ok('Google Play production map has approved cabinet unit IDs (channel still gated)')
 
 const rustoreBlock =
 	adsSrc.match(
@@ -277,13 +287,20 @@ if (!storeSrc.includes('optionalAdsEnabled: false')) {
 if (!exists('plugins/withYandexAdsManualInit.js')) {
 	fail('withYandexAdsManualInit plugin missing')
 }
+if (!exists('plugins/withYandexAdsMavenRepo.js')) {
+	fail('withYandexAdsMavenRepo plugin missing')
+}
 if (!exists('plugins/withBlockedPermissions.js')) {
 	fail('withBlockedPermissions plugin missing')
 }
 if (!exists('plugins/withAndroidBackupControls.js')) {
 	fail('withAndroidBackupControls plugin missing')
 }
-ok('Google Play ads channel disabled + native init/location/backup plugins present')
+const pkg = JSON.parse(read('package.json'))
+if (!pkg.dependencies || pkg.dependencies['yandex-mobile-ads'] !== '8.7.0') {
+	fail('yandex-mobile-ads must be pinned to 8.7.0')
+}
+ok('Google Play ads channel disabled + native init/location/backup/maven plugins present')
 
 if (!releaseSrc.includes(`versionName: '${VERSION_NAME}'`)) {
 	fail('releaseIdentity versionName mismatch')

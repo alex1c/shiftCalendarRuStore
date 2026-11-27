@@ -152,16 +152,26 @@ describe('advertising configuration', () => {
 		expect(STORE_CONFIGS.rustore.optionalAdsEnabled).toBe(true)
 	})
 
-	it('keeps Google Play logical placements without invented block IDs', () => {
+	it('configures Google Play cabinet IDs while channel stays gated', () => {
 		expect(GOOGLE_PLAY_LOGICAL_PLACEMENTS).toHaveLength(6)
-		for (const key of GOOGLE_PLAY_LOGICAL_PLACEMENTS) {
-			expect(yandexAdsGooglePlayProduction[key]).toBeNull()
-		}
-		expect(googlePlayProductionAdsConfigured()).toBe(false)
+		expect(yandexAdsGooglePlayProduction.GP_BANNER_CALENDAR).toBe(
+			'R-M-20020358-7',
+		)
+		expect(yandexAdsGooglePlayProduction.GP_INTERSTITIAL_SHARE).toBe(
+			'R-M-20020358-11',
+		)
+		expect(yandexAdsGooglePlayProduction.GP_INTERSTITIAL_LAUNCH).toBe(
+			'R-M-20020358-12',
+		)
+		expect(googlePlayProductionAdsConfigured()).toBe(true)
+		// Raw production map resolves IDs — runtime channel gate is separate.
 		expect(
 			resolveProductionBannerUnitId('calendar', 'googleplay'),
-		).toBeNull()
-		expect(resolveProductionInterstitialUnitId('googleplay')).toBeNull()
+		).toBe('R-M-20020358-7')
+		expect(resolveProductionInterstitialUnitId('googleplay', 'share')).toBe(
+			'R-M-20020358-11',
+		)
+		expect(STORE_CONFIGS.googleplay.optionalAdsEnabled).toBe(false)
 	})
 
 	it('keeps Google Play ads channel off; analytics consent-gated', () => {

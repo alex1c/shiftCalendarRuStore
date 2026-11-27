@@ -18,6 +18,14 @@ export const ANALYTICS_EVENTS = {
 	backupRestored: 'backup_restored',
 	pdfShared: 'pdf_shared',
 	statisticsViewed: 'statistics_viewed',
+	adOpportunity: 'ad_opportunity',
+	adRequest: 'ad_request',
+	adLoaded: 'ad_loaded',
+	adImpression: 'ad_impression',
+	adNoFill: 'ad_no_fill',
+	adError: 'ad_error',
+	interstitialSkipped: 'interstitial_skipped',
+	interstitialDismissed: 'interstitial_dismissed',
 } as const
 
 export type AnalyticsEventName =
@@ -33,6 +41,11 @@ export const ALLOWED_ANALYTICS_PROPERTY_KEYS = [
 	'schedule_type',
 	'profile_count',
 	'override_type',
+	'store',
+	'format',
+	'placement',
+	'trigger',
+	'outcome',
 ] as const
 
 /** Keys that must never leave the device via analytics (defense in depth). */

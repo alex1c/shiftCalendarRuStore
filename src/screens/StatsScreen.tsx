@@ -42,7 +42,7 @@ export function StatsScreen () {
 		useNavigation<BottomTabNavigationProp<MainTabParamList, 'Stats'>>()
 	const { schedule, overrides, salarySettings, activeProfile, primaryProfile } =
 		useAppBootstrap()
-	const { recordInteraction, requestInterstitial } = useAds()
+	const { recordInteraction } = useAds()
 	const [period, setPeriod] = useState<StatsPeriodKind>('30')
 	const [now, setNow] = useState(() => new Date())
 
@@ -53,13 +53,11 @@ export function StatsScreen () {
 				period_type: period,
 			})
 			recordInteraction()
-			return () => {
-				// After the user leaves Statistics, consider a rare interstitial.
-				void requestInterstitial('statistics_viewed')
-			}
+			// Legacy statistics_viewed interstitial removed — unified policy uses
+			// schedule_share_return + launch_threshold only.
 			// period is read once on focus; changing chips should not re-fire leave hooks.
 			// eslint-disable-next-line react-hooks/exhaustive-deps
-		}, [recordInteraction, requestInterstitial]),
+		}, [recordInteraction]),
 	)
 
 	const range = useMemo(() => {

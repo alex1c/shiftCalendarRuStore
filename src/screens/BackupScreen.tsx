@@ -10,7 +10,7 @@ import { Alert, StyleSheet, Text, View } from 'react-native'
 
 import { Screen } from '@/src/components/Screen'
 import { AppButton, SurfaceCard } from '@/src/components/ui'
-import { useAdsProtectedFlow } from '@/src/ads'
+import { BannerAdSlot, useAdsProtectedFlow } from '@/src/ads'
 import {
 	ANALYTICS_EVENTS,
 	trackEvent,
@@ -167,6 +167,7 @@ export function BackupScreen () {
 		<Screen
 			includeBottomSafeArea={false}
 			contentStyle={styles.content}
+			footer={<BannerAdSlot placement="backup" />}
 		>
 			<Text style={[styles.lead, { color: colors.textSecondary }]}>
 				Сохраните графики, оплату и уведомления в JSON-файл на устройстве

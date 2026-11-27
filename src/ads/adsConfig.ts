@@ -3,8 +3,10 @@
  * Store-specific unit maps live in `src/config/ads.ts`.
  *
  * Runtime ads require BOTH:
- * - store.optionalAdsEnabled (Google Play stays false until CMP/legal approval)
+ * - store.optionalAdsEnabled (Google Play stays false until owner approval)
  * - consent ads purpose granted (or development gate bypass)
+ *
+ * Configured GP production IDs must never bypass the channel flag.
  */
 
 import { getActiveStoreConfig, getActiveStoreId } from '@/src/config/active-store'
@@ -16,6 +18,7 @@ import {
 	resolveProductionBannerUnitId,
 	resolveProductionInterstitialUnitId,
 	type BannerPlacement,
+	type InterstitialUnitKind,
 } from '@/src/config/ads'
 import { getOptionalSdkPermissions } from '@/src/privacy/optional-sdk-sync'
 
@@ -34,9 +37,8 @@ export function isAdsTestMode (isDev: boolean = __DEV__): boolean {
 }
 
 /**
- * Dev-only QA override for demo ads on a store whose production channel is off
- * (e.g. Google Play). Impossible in production: requires __DEV__ and the
- * explicit EXPO_PUBLIC_QA_DEMO_ADS=1 env flag. Never enable for release AABs.
+ * Dev-only QA override for demo ads on a store whose production channel is off.
+ * Impossible in production: requires __DEV__ and EXPO_PUBLIC_QA_DEMO_ADS=1.
  */
 export function isQaDemoAdsOverrideEnabled (
 	isDev: boolean = __DEV__,
@@ -48,8 +50,7 @@ export function isQaDemoAdsOverrideEnabled (
 }
 
 /**
- * Store-level ads channel flag (Play stays off until CMP/units approved).
- * QA demo override is __DEV__-only and cannot activate in production builds.
+ * Store-level ads channel flag (Play stays off until owner approves).
  */
 export function areStoreAdsChannelEnabled (): boolean {
 	if (getActiveStoreConfig().optionalAdsEnabled) {
@@ -85,9 +86,16 @@ export function resolveBannerUnitId (
 	return resolveProductionBannerUnitId(placement, getActiveStoreId())
 }
 
+function interstitialKindFromTrigger (
+	trigger?: string,
+): InterstitialUnitKind {
+	return trigger === 'launch_threshold' ? 'launch' : 'share'
+}
+
 /** Resolve interstitial unit (null when disabled). */
 export function resolveInterstitialUnitId (
 	isDev: boolean = __DEV__,
+	trigger?: string,
 ): string | null {
 	if (!areOptionalAdsEnabledForActiveStore()) {
 		return null
@@ -95,7 +103,10 @@ export function resolveInterstitialUnitId (
 	if (isAdsTestMode(isDev)) {
 		return YANDEX_DEMO_UNITS.interstitial
 	}
-	return resolveProductionInterstitialUnitId(getActiveStoreId())
+	return resolveProductionInterstitialUnitId(
+		getActiveStoreId(),
+		interstitialKindFromTrigger(trigger),
+	)
 }
 
 /** Rewarded id is reserved — not used in current UI. */

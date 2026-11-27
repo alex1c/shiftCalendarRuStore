@@ -13,6 +13,7 @@ import {
 } from 'react-native'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 
+import { BannerAdSlot } from '@/src/ads'
 import { Screen } from '@/src/components/Screen'
 import { AppButton, AppTextField, SurfaceCard } from '@/src/components/ui'
 import {
@@ -69,7 +70,10 @@ export function ProfilesScreen ({ navigation }: Props) {
 	}
 
 	return (
-		<Screen includeBottomSafeArea={false}>
+		<Screen
+			includeBottomSafeArea={false}
+			footer={<BannerAdSlot placement="profiles" />}
+		>
 			<View style={styles.list}>
 				{profiles.map((profile) => {
 					const accent = profileAccentPalette(profile.accent, scheme)

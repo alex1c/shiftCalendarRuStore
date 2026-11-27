@@ -1,9 +1,9 @@
 /**
  * Store-aware Yandex Mobile Ads configuration for «Мой график смен».
  *
- * RuStore keeps the approved production units.
- * Google Play logical placements are declared without inventing block IDs —
- * optional ads stay disabled until the consent phase + real cabinet units.
+ * RuStore keeps the approved production units (sticky banners share -3).
+ * Google Play production IDs are configured but the store channel stays
+ * disabled until owner approval — resolution remains null while off.
  *
  * Layering adapted from bloodPressureDiaryRuStore `src/config/ads.ts`
  * (SHA 8d74ef20); IDs and placement names are Shift Calendar specific.
@@ -31,7 +31,7 @@ export const YANDEX_DEMO_AD_ID_MARKERS = [
 
 /**
  * RuStore production units (cabinet 20020358) — do not invent replacements.
- * Sticky UI currently maps all main banners to the proven-working `-3` block.
+ * Sticky UI maps suitable banners to the proven-working `-3` block.
  */
 export const yandexAdsRustoreProduction = {
 	banners: [
@@ -45,8 +45,8 @@ export const yandexAdsRustoreProduction = {
 } as const
 
 /**
- * Future Google Play logical placements (not Yandex IDs).
- * Values stay null until real Play-cabinet units are approved.
+ * Google Play logical placements → real cabinet units (Phase 3).
+ * Channel flag `optionalAdsEnabled` still gates runtime resolution.
  */
 export const GOOGLE_PLAY_LOGICAL_PLACEMENTS = [
 	'GP_BANNER_CALENDAR',
@@ -62,38 +62,49 @@ export type GooglePlayLogicalPlacement =
 
 export const yandexAdsGooglePlayProduction: Record<
 	GooglePlayLogicalPlacement,
-	string | null
+	string
 > = {
-	GP_BANNER_CALENDAR: null,
-	GP_BANNER_TODAY: null,
-	GP_BANNER_STATS: null,
-	GP_BANNER_OTHER: null,
-	GP_INTERSTITIAL_SHARE: null,
-	GP_INTERSTITIAL_LAUNCH: null,
+	GP_BANNER_CALENDAR: 'R-M-20020358-7',
+	GP_BANNER_TODAY: 'R-M-20020358-8',
+	GP_BANNER_STATS: 'R-M-20020358-9',
+	GP_BANNER_OTHER: 'R-M-20020358-10',
+	GP_INTERSTITIAL_SHARE: 'R-M-20020358-11',
+	GP_INTERSTITIAL_LAUNCH: 'R-M-20020358-12',
 }
 
-/**
- * Documented future Play interstitial policy (not implemented in Phase 1):
- * - sticky bottom banners on suitable screens
- * - interstitial after completed share flow
- * - interstitial eligibility every 10–15 cold launches
- * - shared frequency cap / safe-transition controller
- * - never on splash or during critical actions
- */
+/** Policy notes mirrored by interstitial / launch controllers. */
 export const GOOGLE_PLAY_ADS_POLICY_NOTES = {
 	bannerStyle: 'sticky_bottom',
 	interstitialAfterShare: true,
 	coldLaunchEligibilityRange: [10, 15] as const,
 	sharedFrequencyCap: true,
-	forbiddenSurfaces: ['splash', 'critical_actions', 'consent', 'onboarding'],
+	forbiddenSurfaces: [
+		'splash',
+		'critical_actions',
+		'consent',
+		'onboarding',
+		'learning',
+		'privacy',
+	],
 } as const
 
+/**
+ * UI banner placements for suitable normal screens.
+ * Protected exclusions (onboarding, learning, privacy, consent) have no entry.
+ */
 export type BannerPlacement =
 	| 'calendar'
+	| 'today'
 	| 'statistics'
 	| 'more'
-	| 'today'
+	| 'profiles'
+	| 'my_schedule'
+	| 'salary'
+	| 'salary_settings'
 	| 'notifications'
+	| 'backup'
+	| 'edit_day'
+	| 'about'
 
 /**
  * Map calm / browse screens to RuStore production banner blocks.
@@ -104,13 +115,20 @@ export const RUSTORE_BANNER_PLACEMENT_UNITS: Record<
 	(typeof yandexAdsRustoreProduction.banners)[number]
 > = {
 	calendar: yandexAdsRustoreProduction.banners[2],
+	today: yandexAdsRustoreProduction.banners[2],
 	statistics: yandexAdsRustoreProduction.banners[2],
 	more: yandexAdsRustoreProduction.banners[2],
-	today: yandexAdsRustoreProduction.banners[2],
+	profiles: yandexAdsRustoreProduction.banners[2],
+	my_schedule: yandexAdsRustoreProduction.banners[2],
+	salary: yandexAdsRustoreProduction.banners[2],
+	salary_settings: yandexAdsRustoreProduction.banners[2],
 	notifications: yandexAdsRustoreProduction.banners[2],
+	backup: yandexAdsRustoreProduction.banners[2],
+	edit_day: yandexAdsRustoreProduction.banners[2],
+	about: yandexAdsRustoreProduction.banners[2],
 }
 
-/** Maps UI banner placements to future Google Play logical names. */
+/** Maps UI banner placements to Google Play logical names. */
 export const GOOGLE_PLAY_BANNER_LOGICAL_BY_PLACEMENT: Record<
 	BannerPlacement,
 	GooglePlayLogicalPlacement
@@ -119,10 +137,19 @@ export const GOOGLE_PLAY_BANNER_LOGICAL_BY_PLACEMENT: Record<
 	today: 'GP_BANNER_TODAY',
 	statistics: 'GP_BANNER_STATS',
 	more: 'GP_BANNER_OTHER',
+	profiles: 'GP_BANNER_OTHER',
+	my_schedule: 'GP_BANNER_OTHER',
+	salary: 'GP_BANNER_OTHER',
+	salary_settings: 'GP_BANNER_OTHER',
 	notifications: 'GP_BANNER_OTHER',
+	backup: 'GP_BANNER_OTHER',
+	edit_day: 'GP_BANNER_OTHER',
+	about: 'GP_BANNER_OTHER',
 }
 
 export type AdRuntimeVariant = 'production' | 'development'
+
+export type InterstitialUnitKind = 'share' | 'launch'
 
 /**
  * Resolves whether release-like ad IDs should be used.
@@ -139,16 +166,18 @@ export function resolveAdRuntimeVariant (
 	return 'development'
 }
 
-/** True when every Google Play production unit is still unconfigured. */
+/** True when every Google Play production unit string is configured. */
 export function googlePlayProductionAdsConfigured (): boolean {
 	return GOOGLE_PLAY_LOGICAL_PLACEMENTS.every(
-		(key) => yandexAdsGooglePlayProduction[key] != null,
+		(key) =>
+			typeof yandexAdsGooglePlayProduction[key] === 'string' &&
+			yandexAdsGooglePlayProduction[key].length > 0,
 	)
 }
 
 /**
- * Resolves a production banner unit for the store, or null when disabled /
- * unconfigured (Google Play Phase 1).
+ * Resolves a production banner unit for the store.
+ * Callers must still gate on store channel + consent (adsConfig façade).
  */
 export function resolveProductionBannerUnitId (
 	placement: BannerPlacement,
@@ -158,22 +187,21 @@ export function resolveProductionBannerUnitId (
 		return RUSTORE_BANNER_PLACEMENT_UNITS[placement]
 	}
 	const logical = GOOGLE_PLAY_BANNER_LOGICAL_BY_PLACEMENT[placement]
-	return yandexAdsGooglePlayProduction[logical]
+	return yandexAdsGooglePlayProduction[logical] ?? null
 }
 
 /**
- * Resolves a production interstitial unit for the store, or null when
- * disabled / unconfigured.
+ * Resolves a production interstitial unit for the store + trigger kind.
  */
 export function resolveProductionInterstitialUnitId (
 	storeId: StoreId,
+	kind: InterstitialUnitKind = 'share',
 ): string | null {
 	if (storeId === 'rustore') {
 		return yandexAdsRustoreProduction.interstitial
 	}
-	// Share interstitial is the primary future Play unit; launch is secondary.
-	return (
-		yandexAdsGooglePlayProduction.GP_INTERSTITIAL_SHARE ??
-		yandexAdsGooglePlayProduction.GP_INTERSTITIAL_LAUNCH
-	)
+	if (kind === 'launch') {
+		return yandexAdsGooglePlayProduction.GP_INTERSTITIAL_LAUNCH
+	}
+	return yandexAdsGooglePlayProduction.GP_INTERSTITIAL_SHARE
 }

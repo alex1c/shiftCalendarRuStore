@@ -11,7 +11,7 @@ import { PeriodChips } from '@/src/components/PeriodChips'
 import { SalarySettingsForm } from '@/src/components/SalarySettingsForm'
 import { Screen } from '@/src/components/Screen'
 import { AppButton, SurfaceCard } from '@/src/components/ui'
-import { useAdsProtectedFlow } from '@/src/ads'
+import { BannerAdSlot, useAdsProtectedFlow } from '@/src/ads'
 import {
 	computeSalaryForPeriod,
 	formatRublesDeltaFromMinor,
@@ -76,9 +76,14 @@ export function SalaryScreen ({ navigation }: Props) {
 		void persistSalarySettings(next)
 	}
 
+	const salaryFooter = <BannerAdSlot placement="salary" />
+
 	if (!schedule) {
 		return (
-			<Screen includeBottomSafeArea={false}>
+			<Screen
+				includeBottomSafeArea={false}
+				footer={salaryFooter}
+			>
 				<Text style={[styles.lead, { color: colors.textPrimary }]}>
 					Сначала создайте график
 				</Text>
@@ -88,7 +93,10 @@ export function SalaryScreen ({ navigation }: Props) {
 
 	if (!enabled) {
 		return (
-			<Screen includeBottomSafeArea={false}>
+			<Screen
+				includeBottomSafeArea={false}
+				footer={salaryFooter}
+			>
 				{primaryProfile ? (
 					<Text style={[styles.owner, { color: colors.textSecondary }]}>
 						{`График: ${primaryProfile.name}`}
@@ -116,7 +124,10 @@ export function SalaryScreen ({ navigation }: Props) {
 	const periodLabel = formatStatsPeriodLabel(period, range)
 
 	return (
-		<Screen includeBottomSafeArea={false}>
+		<Screen
+			includeBottomSafeArea={false}
+			footer={salaryFooter}
+		>
 			{primaryProfile ? (
 				<Text style={[styles.owner, { color: colors.textSecondary }]}>
 					{`График: ${primaryProfile.name}`}

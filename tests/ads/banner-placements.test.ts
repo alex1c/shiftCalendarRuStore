@@ -19,14 +19,15 @@ describe('banner placement units', () => {
 		])
 	})
 
-	it('uses the proven-working production block for main sticky placements', () => {
+	it('uses the proven-working production block for all sticky placements', () => {
 		// Store QA: only R-M-20020358-3 delivered fill on «Ещё».
 		const working = YANDEX_PRODUCTION_UNITS.banners[2]
-		expect(BANNER_PLACEMENT_UNITS.calendar).toBe(working)
-		expect(BANNER_PLACEMENT_UNITS.today).toBe(working)
-		expect(BANNER_PLACEMENT_UNITS.statistics).toBe(working)
-		expect(BANNER_PLACEMENT_UNITS.more).toBe(working)
-		expect(BANNER_PLACEMENT_UNITS.notifications).toBe(working)
+		const placements = Object.keys(BANNER_PLACEMENT_UNITS) as Array<
+			keyof typeof BANNER_PLACEMENT_UNITS
+		>
+		for (const placement of placements) {
+			expect(BANNER_PLACEMENT_UNITS[placement]).toBe(working)
+		}
 	})
 
 	it('resolves demo units in development and production units otherwise', () => {
