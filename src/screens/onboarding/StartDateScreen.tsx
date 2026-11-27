@@ -15,13 +15,12 @@ import {
 	DEFAULT_SHIFT_TYPES,
 	calendarDateFromDate,
 	calendarDateToLocalDate,
-	formatDayMonthYear,
-	getStartDateHint,
-	getStartDateHintFromCycle,
 	requireSchedulePreset,
 	todayCalendarDate,
 } from '@/src/domain'
 import { useOnboardingDraft } from '@/src/features/onboarding/OnboardingDraft'
+import { formatDayMonthYear, useI18n } from '@/src/i18n'
+import { formatStartDateHint } from '@/src/i18n/ui-copy'
 import type { OnboardingStackParamList } from '@/src/navigation/types'
 import { spacing, typography, useTheme } from '@/src/theme'
 
@@ -29,14 +28,14 @@ type Props = NativeStackScreenProps<OnboardingStackParamList, 'StartDate'>
 
 export function StartDateScreen ({ navigation, route }: Props) {
 	const { colors } = useTheme()
+	const { t, locale } = useI18n()
 	const { draft } = useOnboardingDraft()
 	const presetId = route.params.presetId
 	const preset = presetId ? requireSchedulePreset(presetId) : null
 	const cycle = preset?.cycle ?? draft.cycle
 	const shiftTypes = preset ? DEFAULT_SHIFT_TYPES : draft.shiftTypes
-	const hint = preset
-		? getStartDateHint(preset, DEFAULT_SHIFT_TYPES)
-		: getStartDateHintFromCycle(cycle, shiftTypes)
+	// Hint text is rebuilt from catalogs; the domain hint is Russian only.
+	const hint = formatStartDateHint(t, locale, cycle, shiftTypes, presetId)
 
 	const [startDate, setStartDate] = useState(todayCalendarDate)
 	const [showPicker, setShowPicker] = useState(false)
@@ -57,13 +56,12 @@ export function StartDateScreen ({ navigation, route }: Props) {
 	return (
 		<Screen>
 			<Text style={[styles.title, { color: colors.textPrimary }]}>
-				Когда начинается ваш цикл?
+				{t('onboarding.startDate.question')}
 			</Text>
 			<Text
 				style={[styles.subtitle, { color: colors.textSecondary }]}
 			>
-				Выберите день, который соответствует первому элементу
-				выбранного цикла.
+				{t('onboarding.startDate.help')}
 			</Text>
 
 			<SurfaceCard style={styles.card}>
@@ -75,10 +73,10 @@ export function StartDateScreen ({ navigation, route }: Props) {
 				<Text
 					style={[styles.selected, { color: colors.textPrimary }]}
 				>
-					{formatDayMonthYear(startDate)}
+					{formatDayMonthYear(startDate, locale)}
 				</Text>
 				<AppButton
-					label="Изменить дату"
+					label={t('onboarding.startDate.change')}
 					variant="secondary"
 					onPress={() => setShowPicker(true)}
 				/>
@@ -95,12 +93,12 @@ export function StartDateScreen ({ navigation, route }: Props) {
 
 			<View style={styles.actions}>
 				<AppButton
-					label="Назад"
+					label={t('common.back')}
 					variant="ghost"
 					onPress={() => navigation.goBack()}
 				/>
 				<AppButton
-					label="Далее"
+					label={t('common.next')}
 					onPress={() => {
 						navigation.navigate('Confirm', {
 							presetId,

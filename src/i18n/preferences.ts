@@ -1,0 +1,75 @@
+/**
+ * Persist UI locale / week-start / currency preferences in AsyncStorage.
+ * Separate from ads consent and schedule data.
+ */
+
+import AsyncStorage from '@react-native-async-storage/async-storage'
+
+import {
+	normalizeCurrencyCode,
+	type CurrencyCode,
+} from './currency'
+import {
+	normalizeLocalePreference,
+	type LocalePreference,
+} from './locale'
+import type { WeekStartPreference } from './format'
+
+export const UI_PREFERENCES_STORAGE_KEY = '@shiftcalendar/ui-preferences-v1'
+
+export type UiPreferences = {
+	locale: LocalePreference
+	weekStart: WeekStartPreference
+	currency: CurrencyCode
+}
+
+const DEFAULT_PREFS: UiPreferences = {
+	locale: 'system',
+	weekStart: 'locale',
+	currency: 'RUB',
+}
+
+function isWeekStart (value: unknown): value is WeekStartPreference {
+	return value === 'locale' || value === 'monday' || value === 'sunday'
+}
+
+export function normalizeUiPreferences (
+	raw: unknown,
+): UiPreferences {
+	if (!raw || typeof raw !== 'object') {
+		return { ...DEFAULT_PREFS }
+	}
+	const obj = raw as Record<string, unknown>
+	return {
+		locale: normalizeLocalePreference(
+			typeof obj.locale === 'string' ? obj.locale : undefined,
+		),
+		weekStart: isWeekStart(obj.weekStart) ? obj.weekStart : 'locale',
+		currency: normalizeCurrencyCode(
+			typeof obj.currency === 'string' ? obj.currency : undefined,
+			'RUB',
+		),
+	}
+}
+
+export async function readUiPreferences (): Promise<UiPreferences> {
+	try {
+		const body = await AsyncStorage.getItem(UI_PREFERENCES_STORAGE_KEY)
+		if (!body) {
+			return { ...DEFAULT_PREFS }
+		}
+		return normalizeUiPreferences(JSON.parse(body))
+	} catch {
+		return { ...DEFAULT_PREFS }
+	}
+}
+
+export async function writeUiPreferences (
+	prefs: UiPreferences,
+): Promise<void> {
+	const normalized = normalizeUiPreferences(prefs)
+	await AsyncStorage.setItem(
+		UI_PREFERENCES_STORAGE_KEY,
+		JSON.stringify(normalized),
+	)
+}

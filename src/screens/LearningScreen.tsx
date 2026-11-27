@@ -9,15 +9,18 @@ import { Ionicons } from '@expo/vector-icons'
 import { Screen } from '@/src/components/Screen'
 import { SurfaceCard } from '@/src/components/ui'
 import { useAdsProtectedFlow } from '@/src/ads'
+import { useI18n } from '@/src/i18n'
 import {
-	TUTORIAL_SECTIONS,
+	resolveTutorialSections,
 	type TutorialSection,
 } from '@/src/learning'
 import { radius, spacing, typography, useTheme } from '@/src/theme'
 
 export function LearningScreen () {
 	const { colors } = useTheme()
+	const { t, locale } = useI18n()
 	useAdsProtectedFlow()
+	const sections = resolveTutorialSections(locale)
 
 	return (
 		<Screen
@@ -25,12 +28,11 @@ export function LearningScreen () {
 			contentStyle={styles.content}
 		>
 			<Text style={[styles.lead, { color: colors.textSecondary }]}>
-				Краткий справочник по основным возможностям. Открывайте его
-				в любое время — данные графика не меняются.
+				{t('learning.lead')}
 			</Text>
 
 			<View style={styles.list}>
-				{TUTORIAL_SECTIONS.map((section) => (
+				{sections.map((section) => (
 					<TutorialCard key={section.id} section={section} />
 				))}
 			</View>
@@ -44,6 +46,7 @@ type TutorialCardProps = {
 
 function TutorialCard ({ section }: TutorialCardProps) {
 	const { colors } = useTheme()
+	const { t } = useI18n()
 
 	return (
 		<SurfaceCard style={styles.card}>
@@ -98,7 +101,9 @@ function TutorialCard ({ section }: TutorialCardProps) {
 				<View
 					style={styles.routes}
 					accessibilityRole="text"
-					accessibilityLabel={`Путь: ${section.routes.join(' → ')}`}
+					accessibilityLabel={t('learning.pathLabel', {
+						path: section.routes.join(' → '),
+					})}
 				>
 					{section.routes.map((step) => (
 						<View

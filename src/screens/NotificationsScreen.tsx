@@ -18,16 +18,21 @@ import {
 	trackEvent,
 } from '@/src/analytics'
 import {
-	DEFAULT_PRIMARY_PROFILE_NAME,
 	REMINDER_OFFSET_PRESETS,
 	buildUpcomingShiftPreview,
+	calendarDateFromDate,
 	customOffsetToMinutes,
 	defaultNotificationSettings,
+	formatClockTimeFromDate,
 	isPresetOffsetMinutes,
 	normalizeReminderOffsets,
+	parseCalendarDate,
+	reminderTriggerAt,
 	type ReminderOffsetUnit,
 } from '@/src/domain'
 import { useAppBootstrap } from '@/src/features/bootstrap/AppBootstrap'
+import { formatDayMonth, useI18n } from '@/src/i18n'
+import { reminderPresetLabel } from '@/src/i18n/ui-copy'
 import {
 	getNotificationPermissionStatus,
 	openNotificationSettings,
@@ -64,6 +69,7 @@ function customFieldsFromMinutes (minutes: number): {
 
 export function NotificationsScreen () {
 	const { colors } = useTheme()
+	const { t, locale } = useI18n()
 	const {
 		profiles,
 		primaryProfile,
@@ -113,6 +119,8 @@ export function NotificationsScreen () {
 		return normalizeReminderOffsets(next)
 	}, [customAmount, customSelected, customUnit, presetOffsets])
 
+	// The domain preview carries Russian text, so only its structured fields
+	// (shift date/start time) are used; labels are rebuilt for the locale.
 	const preview = useMemo(
 		() =>
 			buildUpcomingShiftPreview({
@@ -126,6 +134,43 @@ export function NotificationsScreen () {
 			}),
 		[draftOffsets, initial, profiles],
 	)
+
+	// Localized shift line and still-future reminder lines for the preview.
+	const previewCopy = useMemo(() => {
+		if (!preview) {
+			return null
+		}
+		const nowMs = new Date().getTime()
+		const { year, month, day } = parseCalendarDate(preview.shiftDate)
+		const [hours, minutes] = preview.shiftStartTime
+			.split(':')
+			.map((part) => Number.parseInt(part, 10))
+		const shiftStart = new Date(
+			year,
+			month - 1,
+			day,
+			hours ?? 0,
+			minutes ?? 0,
+		)
+		const reminderLines = draftOffsets
+			.map((offsetMinutes) => reminderTriggerAt(shiftStart, offsetMinutes))
+			.filter((triggerAt) => triggerAt.getTime() > nowMs)
+			.sort((left, right) => left.getTime() - right.getTime())
+			.map((triggerAt) =>
+				t('notifications.reminderLine', {
+					when: `${formatDayMonth(
+						calendarDateFromDate(triggerAt),
+						locale,
+					)}, ${formatClockTimeFromDate(triggerAt)}`,
+				}),
+			)
+		return {
+			shiftLine: `${formatDayMonth(preview.shiftDate, locale)}, ${
+				preview.shiftStartTime
+			}`,
+			reminderLines,
+		}
+	}, [preview, draftOffsets, t, locale])
 
 	const selectedCount = presetOffsets.length + (customSelected ? 1 : 0)
 
@@ -184,12 +229,12 @@ export function NotificationsScreen () {
 				customUnit,
 			)
 			if (minutes == null) {
-				setError('Свой интервал: от 15 минут до 7 дней.')
+				setError(t('notifications.errorCustomRange'))
 				return
 			}
 		}
 		if (offsets.length === 0) {
-			setError('Выберите хотя бы одно напоминание.')
+			setError(t('notifications.errorNone'))
 			return
 		}
 		setSaving(true)
@@ -213,7 +258,7 @@ export function NotificationsScreen () {
 				}
 				setError(null)
 			} catch {
-				setError('Не удалось сохранить настройки уведомлений.')
+				setError(t('notifications.errorSave'))
 			} finally {
 				setSaving(false)
 			}
@@ -227,9 +272,12 @@ export function NotificationsScreen () {
 		initial,
 		persistNotificationSettings,
 		saving,
+		t,
 	])
 
-	const primaryName = primaryProfile?.name ?? DEFAULT_PRIMARY_PROFILE_NAME
+	// Profile names are user-authored; the fallback is the localized default.
+	const primaryName =
+		primaryProfile?.name ?? t('onboarding.profileName.placeholder')
 
 	return (
 		<Screen
@@ -238,12 +286,12 @@ export function NotificationsScreen () {
 			footer={<BannerAdSlot placement="notifications" />}
 		>
 			<Text style={[styles.lead, { color: colors.textSecondary }]}>
-				{`Напоминания относятся к основному графику: ${primaryName}`}
+				{t('notifications.lead', { name: primaryName })}
 			</Text>
 
 			<SurfaceCard style={styles.card}>
 				<AppSwitchRow
-					label="Напоминать о сменах"
+					label={t('notifications.enable')}
 					value={enabled}
 					onValueChange={handleToggleEnabled}
 				/>
@@ -251,25 +299,25 @@ export function NotificationsScreen () {
 
 			<SurfaceCard style={styles.card}>
 				<Text style={[styles.sectionLabel, { color: colors.textTertiary }]}>
-					Разрешение
+					{t('notifications.permission')}
 				</Text>
 				{permission === 'granted' ? (
 					<Text style={[styles.body, { color: colors.primary }]}>
-						Уведомления включены
+						{t('notifications.permissionGranted')}
 					</Text>
 				) : null}
 				{permission === 'notDetermined' ? (
 					<Text style={[styles.body, { color: colors.textSecondary }]}>
-						Разрешение будет запрошено при включении напоминаний.
+						{t('notifications.permissionPending')}
 					</Text>
 				) : null}
 				{permission === 'denied' ? (
 					<View style={styles.deniedBlock}>
 						<Text style={[styles.body, { color: colors.danger }]}>
-							Уведомления запрещены в настройках Android
+							{t('notifications.permissionDenied')}
 						</Text>
 						<AppButton
-							label="Открыть настройки"
+							label={t('common.openSettings')}
 							variant="secondary"
 							onPress={() => {
 								void openNotificationSettings()
@@ -281,10 +329,10 @@ export function NotificationsScreen () {
 
 			<SurfaceCard style={styles.card}>
 				<Text style={[styles.sectionLabel, { color: colors.textTertiary }]}>
-					Когда напоминать
+					{t('notifications.when')}
 				</Text>
 				<Text style={[styles.hint, { color: colors.textSecondary }]}>
-					Можно выбрать до двух интервалов.
+					{t('notifications.maxTwo')}
 				</Text>
 				<View style={styles.chips}>
 					{REMINDER_OFFSET_PRESETS.map((preset) => {
@@ -318,7 +366,7 @@ export function NotificationsScreen () {
 										},
 									]}
 								>
-									{preset.label}
+									{reminderPresetLabel(t, preset.minutes)}
 								</Text>
 							</Pressable>
 						)
@@ -350,7 +398,7 @@ export function NotificationsScreen () {
 								},
 							]}
 						>
-							Свой вариант
+							{t('notifications.custom')}
 						</Text>
 					</Pressable>
 				</View>
@@ -358,7 +406,7 @@ export function NotificationsScreen () {
 					<View style={styles.customRow}>
 						<View style={styles.customField}>
 							<AppTextField
-								label="Число"
+								label={t('notifications.customAmount')}
 								value={customAmount}
 								onChangeText={(value) => {
 									setCustomAmount(value.replace(/[^\d]/g, ''))
@@ -372,8 +420,8 @@ export function NotificationsScreen () {
 						<View style={styles.unitChips}>
 							{(
 								[
-									['minutes', 'минуты'],
-									['hours', 'часы'],
+									['minutes', t('notifications.unit.minutes')],
+									['hours', t('notifications.unit.hours')],
 								] as const
 							).map(([unit, label]) => {
 								const selected = customUnit === unit
@@ -423,7 +471,7 @@ export function NotificationsScreen () {
 					</Text>
 				) : null}
 				<AppButton
-					label={saving ? 'Сохранение…' : 'Сохранить'}
+					label={saving ? t('common.saving') : t('common.save')}
 					disabled={saving || selectedCount === 0}
 					onPress={handleSave}
 					style={styles.save}
@@ -432,15 +480,15 @@ export function NotificationsScreen () {
 
 			<SurfaceCard style={styles.card}>
 				<Text style={[styles.sectionLabel, { color: colors.textTertiary }]}>
-					Следующая смена
+					{t('today.next')}
 				</Text>
-				{preview ? (
+				{previewCopy ? (
 					<>
 						<Text style={[styles.bodyStrong, { color: colors.textPrimary }]}>
-							{preview.shiftLine}
+							{previewCopy.shiftLine}
 						</Text>
-						{preview.reminderLines.length > 0 ? (
-							preview.reminderLines.map((line) => (
+						{previewCopy.reminderLines.length > 0 ? (
+							previewCopy.reminderLines.map((line) => (
 								<Text
 									key={line}
 									style={[styles.body, { color: colors.textSecondary }]}
@@ -450,13 +498,13 @@ export function NotificationsScreen () {
 							))
 						) : (
 							<Text style={[styles.body, { color: colors.textSecondary }]}>
-								Напоминание для этой смены уже в прошлом.
+								{t('notifications.reminderPast')}
 							</Text>
 						)}
 					</>
 				) : (
 					<Text style={[styles.body, { color: colors.textSecondary }]}>
-						Предстоящих рабочих смен нет
+						{t('notifications.noUpcoming')}
 					</Text>
 				)}
 			</SurfaceCard>

@@ -1,11 +1,13 @@
 /**
- * More tab nested stack — schedule, learning, about.
+ * More tab nested stack — schedule, learning, language, about.
  */
 
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 
+import { useI18n } from '@/src/i18n'
 import { AboutScreen } from '@/src/screens/AboutScreen'
 import { BackupScreen } from '@/src/screens/BackupScreen'
+import { LanguageSettingsScreen } from '@/src/screens/LanguageSettingsScreen'
 import { LearningScreen } from '@/src/screens/LearningScreen'
 import { MoreScreen } from '@/src/screens/MoreScreen'
 import { MyScheduleScreen } from '@/src/screens/MyScheduleScreen'
@@ -21,6 +23,7 @@ const Stack = createNativeStackNavigator<MoreStackParamList>()
 
 export function MoreNavigator () {
 	const { colors } = useTheme()
+	const { t } = useI18n()
 
 	return (
 		<Stack.Navigator
@@ -40,47 +43,52 @@ export function MoreNavigator () {
 			<Stack.Screen
 				name="MySchedules"
 				component={ProfilesScreen}
-				options={{ title: 'Мои графики' }}
+				options={{ title: t('profiles.title') }}
 			/>
 			<Stack.Screen
 				name="MySchedule"
 				component={MyScheduleScreen}
-				options={{ title: 'Мой график' }}
+				options={{ title: t('mySchedule.title') }}
 			/>
 			<Stack.Screen
 				name="Salary"
 				component={SalaryScreen}
-				options={{ title: 'Расчёт зарплаты' }}
+				options={{ title: t('salary.title') }}
 			/>
 			<Stack.Screen
 				name="SalarySettings"
 				component={SalarySettingsScreen}
-				options={{ title: 'Настройки оплаты' }}
+				options={{ title: t('salary.settings') }}
 			/>
 			<Stack.Screen
 				name="Notifications"
 				component={NotificationsScreen}
-				options={{ title: 'Уведомления' }}
+				options={{ title: t('notifications.title') }}
 			/>
 			<Stack.Screen
 				name="Backup"
 				component={BackupScreen}
-				options={{ title: 'Резервная копия' }}
+				options={{ title: t('backup.title') }}
 			/>
 			<Stack.Screen
 				name="Learning"
 				component={LearningScreen}
-				options={{ title: 'Обучение' }}
+				options={{ title: t('learning.title') }}
+			/>
+			<Stack.Screen
+				name="LanguageSettings"
+				component={LanguageSettingsScreen}
+				options={{ title: t('language.title') }}
 			/>
 			<Stack.Screen
 				name="Privacy"
 				component={PrivacySettingsScreen}
-				options={{ title: 'Конфиденциальность' }}
+				options={{ title: t('privacy.settingsTitle') }}
 			/>
 			<Stack.Screen
 				name="About"
 				component={AboutScreen}
-				options={{ title: 'О приложении' }}
+				options={{ title: t('about.title') }}
 			/>
 		</Stack.Navigator>
 	)

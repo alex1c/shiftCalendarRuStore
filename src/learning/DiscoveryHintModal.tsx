@@ -5,6 +5,7 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { AppButton, SurfaceCard } from '@/src/components/ui'
+import { useOptionalI18n } from '@/src/i18n'
 import { radius, spacing, typography, useTheme } from '@/src/theme'
 
 type DiscoveryHintModalProps = {
@@ -19,10 +20,12 @@ export function DiscoveryHintModal ({
 	visible,
 	title,
 	body,
-	actionLabel = 'Понятно',
+	actionLabel,
 	onDismiss,
 }: DiscoveryHintModalProps) {
 	const { colors } = useTheme()
+	const { t } = useOptionalI18n()
+	const resolvedAction = actionLabel ?? t('common.ok')
 
 	return (
 		<Modal
@@ -34,7 +37,7 @@ export function DiscoveryHintModal ({
 		>
 			<Pressable
 				accessibilityRole="button"
-				accessibilityLabel="Закрыть подсказку"
+				accessibilityLabel={t('common.close')}
 				onPress={onDismiss}
 				style={[
 					styles.backdrop,
@@ -62,7 +65,7 @@ export function DiscoveryHintModal ({
 						</Text>
 						<View style={styles.actions}>
 							<AppButton
-								label={actionLabel}
+								label={resolvedAction}
 								onPress={onDismiss}
 							/>
 						</View>

@@ -11,8 +11,15 @@ import { BannerAdSlot } from '@/src/ads'
 import { ProfileSwitcher } from '@/src/components/ProfileSwitcher'
 import { Screen } from '@/src/components/Screen'
 import { AppButton, SurfaceCard } from '@/src/components/ui'
-import { getTodayOverview, formatEnabledRemindersCaption } from '@/src/domain'
+import {
+	getCurrentShiftState,
+	getEffectiveDay,
+	getTodayOverview,
+} from '@/src/domain'
 import { useAppBootstrap } from '@/src/features/bootstrap/AppBootstrap'
+import { useI18n } from '@/src/i18n'
+import { buildTodayCopy } from '@/src/i18n/today-copy'
+import { formatEnabledRemindersCaptionLabel } from '@/src/i18n/ui-copy'
 import type { MainTabParamList } from '@/src/navigation/types'
 import {
 	spacing,
@@ -24,6 +31,7 @@ const REFRESH_MS = 60_000
 
 export function TodayScreen () {
 	const { colors } = useTheme()
+	const { t, locale } = useI18n()
 	const navigation =
 		useNavigation<BottomTabNavigationProp<MainTabParamList, 'Today'>>()
 	const { schedule, overrides, clearDayOverride, notificationSettings } =
@@ -60,14 +68,37 @@ export function TodayScreen () {
 		return getTodayOverview(schedule, overrides, now)
 	}, [schedule, overrides, now])
 
-	if (!schedule || !overview) {
+	// Localized strings are rebuilt from the same overview model so the
+	// shift-window logic stays in the domain layer.
+	const copy = useMemo(() => {
+		if (!schedule || !overview) {
+			return null
+		}
+		const remainingMinutes = getCurrentShiftState(
+			schedule,
+			overrides,
+			now,
+		).remainingMinutes
+		const nextDay = overview.next.found
+			? getEffectiveDay(schedule, overview.next.date, overrides)
+			: null
+		return buildTodayCopy({
+			t,
+			locale,
+			overview,
+			remainingMinutes,
+			nextDay,
+		})
+	}, [schedule, overview, overrides, now, t, locale])
+
+	if (!schedule || !overview || !copy) {
 		return (
 			<Screen includeBottomSafeArea={false}>
 				<Text style={[styles.title, { color: colors.textPrimary }]}>
-					Сначала создайте график
+					{t('common.createScheduleFirst')}
 				</Text>
 				<AppButton
-					label="Создать график"
+					label={t('today.createSchedule')}
 					onPress={() => {
 						navigation.getParent()?.navigate('Onboarding' as never)
 					}}
@@ -103,36 +134,37 @@ export function TodayScreen () {
 					style={[styles.headline, { color: colors.textPrimary }]}
 					accessibilityRole="header"
 				>
-					{overview.headline}
+					{copy.headline}
 				</Text>
-				{overview.hoursLine ? (
+				{copy.hoursLine ? (
 					<Text style={[styles.hours, { color: colors.textSecondary }]}>
-						{overview.hoursLine}
+						{copy.hoursLine}
 					</Text>
 				) : null}
-				{overview.statusLine ? (
+				{copy.statusLine ? (
 					<Text style={[styles.status, { color: colors.primary }]}>
-						{overview.statusLine}
+						{copy.statusLine}
 					</Text>
 				) : null}
-				{overview.completedMeta ? (
+				{copy.completedMeta ? (
 					<Text style={[styles.hours, { color: colors.textSecondary }]}>
-						{overview.completedMeta}
+						{copy.completedMeta}
 					</Text>
 				) : null}
-				{overview.durationLine ? (
+				{copy.durationLine ? (
 					<Text style={[styles.meta, { color: colors.textTertiary }]}>
-						{overview.durationLine}
+						{copy.durationLine}
 					</Text>
 				) : null}
-				{overview.breakLine ? (
+				{copy.breakLine ? (
 					<Text style={[styles.meta, { color: colors.textTertiary }]}>
-						{overview.breakLine}
+						{copy.breakLine}
 					</Text>
 				) : null}
 				{notificationSettings?.enabled ? (
 					<Text style={[styles.meta, { color: colors.textTertiary }]}>
-						{formatEnabledRemindersCaption(
+						{formatEnabledRemindersCaptionLabel(
+							t,
 							notificationSettings.offsetsMinutes,
 						)}
 					</Text>
@@ -141,19 +173,19 @@ export function TodayScreen () {
 
 			<SurfaceCard style={styles.block}>
 				<Text style={[styles.label, { color: colors.textTertiary }]}>
-					Следующая смена
+					{t('today.next')}
 				</Text>
-				{overview.nextEmptyMessage ? (
+				{copy.nextEmptyMessage ? (
 					<Text style={[styles.body, { color: colors.textPrimary }]}>
-						{overview.nextEmptyMessage}
+						{copy.nextEmptyMessage}
 					</Text>
 				) : (
 					<>
 						<Text style={[styles.bodyStrong, { color: colors.textPrimary }]}>
-							{overview.nextWhen}
+							{copy.nextWhen}
 						</Text>
 						<Text style={[styles.body, { color: colors.textSecondary }]}>
-							{overview.nextTitle}
+							{copy.nextTitle}
 						</Text>
 					</>
 				)}
@@ -161,23 +193,23 @@ export function TodayScreen () {
 
 			<SurfaceCard style={styles.compact}>
 				<Text style={[styles.label, { color: colors.textTertiary }]}>
-					Завтра
+					{t('common.tomorrow')}
 				</Text>
 				<Text
 					style={[styles.bodyStrong, { color: colors.textPrimary }]}
 					numberOfLines={1}
 				>
-					{overview.tomorrowLine}
+					{copy.tomorrowLine}
 				</Text>
 			</SurfaceCard>
 
-			{overview.overtimeLine ? (
+			{copy.overtimeLine ? (
 				<SurfaceCard style={styles.compact}>
 					<Text style={[styles.label, { color: colors.textTertiary }]}>
-						Переработка
+						{t('override.overtime')}
 					</Text>
 					<Text style={[styles.bodyStrong, { color: colors.accent }]}>
-						{overview.overtimeLine}
+						{copy.overtimeLine}
 					</Text>
 				</SurfaceCard>
 			) : null}
@@ -185,8 +217,9 @@ export function TodayScreen () {
 			{overview.note ? (
 				<SurfaceCard style={styles.block}>
 					<Text style={[styles.label, { color: colors.textTertiary }]}>
-						Заметка
+						{t('today.note')}
 					</Text>
+					{/* User-authored note: never translated. */}
 					<Text style={[styles.body, { color: colors.textPrimary }]}>
 						{overview.note}
 					</Text>
@@ -195,17 +228,17 @@ export function TodayScreen () {
 
 			<View style={styles.actions}>
 				<AppButton
-					label="Открыть в календаре"
+					label={t('today.openCalendar')}
 					variant="secondary"
 					onPress={handleOpenCalendar}
 				/>
 				<AppButton
-					label="Изменить сегодня"
+					label={t('today.editToday')}
 					onPress={handleEditToday}
 				/>
 				{overview.today.isOverridden ? (
 					<AppButton
-						label="Вернуть по графику"
+						label={t('day.restore')}
 						variant="ghost"
 						onPress={() => {
 							void clearDayOverride(overview.todayDate)

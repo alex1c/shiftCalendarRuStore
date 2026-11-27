@@ -1,6 +1,10 @@
 /**
  * Shared salary settings form for first-open setup and later edits.
  * Primary save sits after the rate so it stays above the fold on Pixel 4a.
+ *
+ * Money fields use the active currency scale (`parseMoneyToMinor`).
+ * Percent and multiplier fields always use hundredths / basis points, so
+ * they keep the shared domain parsers regardless of the currency.
  */
 
 import { useMemo, useState } from 'react'
@@ -14,16 +18,22 @@ import {
 } from '@/src/components/ui'
 import {
 	defaultSalarySettings,
-	formatMultiplierFromHundredths,
-	formatPercentFromBps,
-	formatRublesInputFromMinor,
-	formatSalaryPreview,
 	parseMultiplierToHundredths,
 	parsePercentToBps,
-	parseRublesToMinor,
 	type SalaryMode,
 	type SalarySettings,
 } from '@/src/domain'
+import {
+	formatMoneyInputFromMinor,
+	parseMoneyToMinor,
+	useI18n,
+	type AppLocale,
+	type CurrencyCode,
+} from '@/src/i18n'
+import {
+	formatSalaryPreviewLabel,
+	localizeMoneyValidationMessage,
+} from '@/src/i18n/ui-copy'
 import { radius, spacing, touchTarget, typography, useTheme } from '@/src/theme'
 
 type FormErrors = {
@@ -42,17 +52,30 @@ type SalarySettingsFormProps = {
 	onReset?: () => void
 }
 
+/**
+ * Editable string for a stored value that has two implied decimals
+ * (percent in bps, multiplier in hundredths). The scale is independent of
+ * the currency, so a scale-100 currency is used purely for formatting.
+ */
+function formatHundredthsInput (value: number, locale: AppLocale): string {
+	return formatMoneyInputFromMinor(value, 'RUB', locale)
+}
+
 function rateFromSettings (
 	settings: SalarySettings | null,
 	mode: SalaryMode,
+	currency: CurrencyCode,
+	locale: AppLocale,
 ): string {
 	if (!settings) {
 		return ''
 	}
-	return formatRublesInputFromMinor(
+	return formatMoneyInputFromMinor(
 		mode === 'hourly'
 			? settings.hourlyRateMinor
 			: settings.shiftRateMinor,
+		currency,
+		locale,
 	)
 }
 
@@ -64,36 +87,39 @@ export function SalarySettingsForm ({
 	onReset,
 }: SalarySettingsFormProps) {
 	const { colors } = useTheme()
+	const { t, locale, currency } = useI18n()
 	const seed = useMemo(
 		() => initial ?? defaultSalarySettings(),
 		[initial],
 	)
 	const [mode, setMode] = useState<SalaryMode>(seed.mode)
-	const [rate, setRate] = useState(() => rateFromSettings(seed, seed.mode))
+	const [rate, setRate] = useState(() =>
+		rateFromSettings(seed, seed.mode, currency, locale),
+	)
 	const [nightBonusEnabled, setNightBonusEnabled] = useState(
 		seed.nightBonusEnabled,
 	)
 	const [nightBonus, setNightBonus] = useState(
-		formatPercentFromBps(seed.nightBonusBps) || '20',
+		formatHundredthsInput(seed.nightBonusBps, locale) || '20',
 	)
 	const [overtimeEnabled, setOvertimeEnabled] = useState(
 		seed.overtimeEnabled,
 	)
 	const [overtimeMultiplier, setOvertimeMultiplier] = useState(
-		formatMultiplierFromHundredths(seed.overtimeMultiplierHundredths) ||
-			'1,5',
+		formatHundredthsInput(seed.overtimeMultiplierHundredths, locale) ||
+			formatHundredthsInput(150, locale),
 	)
 	const [overtimeHourlyRate, setOvertimeHourlyRate] = useState(
-		formatRublesInputFromMinor(seed.overtimeHourlyRateMinor),
+		formatMoneyInputFromMinor(seed.overtimeHourlyRateMinor, currency, locale),
 	)
 	const [extraMultiplier, setExtraMultiplier] = useState(
-		formatMultiplierFromHundredths(seed.extraShiftMultiplierHundredths) ||
+		formatHundredthsInput(seed.extraShiftMultiplierHundredths, locale) ||
 			'1',
 	)
 	const [errors, setErrors] = useState<FormErrors>({})
 
 	const draftSettings = useMemo((): SalarySettings | null => {
-		const parsedRate = parseRublesToMinor(rate)
+		const parsedRate = parseMoneyToMinor(rate, currency)
 		const parsedNight = parsePercentToBps(nightBonus)
 		const parsedOvertimeMult = parseMultiplierToHundredths(
 			overtimeMultiplier,
@@ -102,7 +128,7 @@ export function SalarySettingsForm ({
 		const parsedOvertimeRate =
 			overtimeHourlyRate.trim().length === 0
 				? { ok: true as const, value: 0 }
-				: parseRublesToMinor(overtimeHourlyRate)
+				: parseMoneyToMinor(overtimeHourlyRate, currency)
 		if (
 			!parsedRate.ok ||
 			parsedRate.value <= 0 ||
@@ -133,6 +159,7 @@ export function SalarySettingsForm ({
 			extraShiftMultiplierHundredths: parsedExtra.value,
 		}
 	}, [
+		currency,
 		extraMultiplier,
 		mode,
 		nightBonus,
@@ -145,12 +172,12 @@ export function SalarySettingsForm ({
 	])
 
 	const preview = draftSettings
-		? formatSalaryPreview(draftSettings)
+		? formatSalaryPreviewLabel(t, locale, currency, draftSettings)
 		: []
 
 	const handleModeChange = (next: SalaryMode) => {
 		setMode(next)
-		const stored = rateFromSettings(seed, next)
+		const stored = rateFromSettings(seed, next, currency, locale)
 		if (stored.length > 0) {
 			setRate(stored)
 		}
@@ -159,18 +186,21 @@ export function SalarySettingsForm ({
 
 	const handleSave = () => {
 		const nextErrors: FormErrors = {}
-		const parsedRate = parseRublesToMinor(rate)
+		const parsedRate = parseMoneyToMinor(rate, currency)
 		if (!parsedRate.ok) {
-			nextErrors.rate = parsedRate.message
+			nextErrors.rate = t(parsedRate.messageKey)
 		} else if (parsedRate.value <= 0) {
-			nextErrors.rate = 'Укажите ставку больше нуля.'
+			nextErrors.rate = t('money.error.rateZero')
 		}
 
 		let nightBps = seed.nightBonusBps
 		if (nightBonusEnabled) {
 			const parsedNight = parsePercentToBps(nightBonus)
 			if (!parsedNight.ok) {
-				nextErrors.night = parsedNight.message
+				nextErrors.night = localizeMoneyValidationMessage(
+					t,
+					parsedNight.message,
+				)
 			} else {
 				nightBps = parsedNight.value
 			}
@@ -182,7 +212,10 @@ export function SalarySettingsForm ({
 				overtimeMultiplier,
 			)
 			if (!parsedOvertimeMult.ok) {
-				nextErrors.overtimeMultiplier = parsedOvertimeMult.message
+				nextErrors.overtimeMultiplier = localizeMoneyValidationMessage(
+					t,
+					parsedOvertimeMult.message,
+				)
 			} else {
 				overtimeHundredths = parsedOvertimeMult.value
 			}
@@ -190,9 +223,12 @@ export function SalarySettingsForm ({
 
 		let overtimeRateMinor = 0
 		if (overtimeHourlyRate.trim().length > 0) {
-			const parsedOvertimeRate = parseRublesToMinor(overtimeHourlyRate)
+			const parsedOvertimeRate = parseMoneyToMinor(
+				overtimeHourlyRate,
+				currency,
+			)
 			if (!parsedOvertimeRate.ok) {
-				nextErrors.overtimeRate = parsedOvertimeRate.message
+				nextErrors.overtimeRate = t(parsedOvertimeRate.messageKey)
 			} else {
 				overtimeRateMinor = parsedOvertimeRate.value
 			}
@@ -201,7 +237,10 @@ export function SalarySettingsForm ({
 		const parsedExtra = parseMultiplierToHundredths(extraMultiplier)
 		let extraHundredths = seed.extraShiftMultiplierHundredths
 		if (!parsedExtra.ok) {
-			nextErrors.extra = parsedExtra.message
+			nextErrors.extra = localizeMoneyValidationMessage(
+				t,
+				parsedExtra.message,
+			)
 		} else {
 			extraHundredths = parsedExtra.value
 		}
@@ -232,20 +271,20 @@ export function SalarySettingsForm ({
 	}
 
 	const rateLabel =
-		mode === 'hourly' ? 'Ставка за час' : 'Ставка за смену'
+		mode === 'hourly' ? t('salary.hourlyRate') : t('salary.shiftRate')
 	const ratePlaceholder = mode === 'hourly' ? '450' : '5000'
 
 	return (
 		<View style={styles.root}>
 			<SurfaceCard style={styles.card}>
 				<Text style={[styles.section, { color: colors.textTertiary }]}>
-					Способ оплаты
+					{t('salary.method')}
 				</Text>
 				<View style={styles.modeRow}>
 					{(
 						[
-							{ id: 'hourly', label: 'Почасовая' },
-							{ id: 'shift', label: 'За смену' },
+							{ id: 'hourly', label: t('salary.mode.hourly') },
+							{ id: 'shift', label: t('salary.mode.shift') },
 						] as const
 					).map((option) => {
 						const selected = mode === option.id
@@ -301,18 +340,18 @@ export function SalarySettingsForm ({
 						{line}
 					</Text>
 				))}
-				<AppButton label="Сохранить" onPress={handleSave} />
+				<AppButton label={t('common.save')} onPress={handleSave} />
 			</SurfaceCard>
 
 			<SurfaceCard style={styles.card}>
 				<AppSwitchRow
-					label="Доплата за ночные"
+					label={t('salary.nightBonus')}
 					value={nightBonusEnabled}
 					onValueChange={setNightBonusEnabled}
 				/>
 				{nightBonusEnabled ? (
 					<AppTextField
-						label="Надбавка, %"
+						label={t('salary.nightBonusPercent')}
 						value={nightBonus}
 						onChangeText={setNightBonus}
 						placeholder="20"
@@ -324,23 +363,23 @@ export function SalarySettingsForm ({
 
 			<SurfaceCard style={styles.card}>
 				<AppSwitchRow
-					label="Оплата переработки"
+					label={t('salary.overtimeEnabled')}
 					value={overtimeEnabled}
 					onValueChange={setOvertimeEnabled}
 				/>
 				{overtimeEnabled ? (
 					<>
 						<AppTextField
-							label="Коэффициент"
+							label={t('salary.overtimeMultiplier')}
 							value={overtimeMultiplier}
 							onChangeText={setOvertimeMultiplier}
-							placeholder="1,5"
+							placeholder="1.5"
 							keyboardType="decimal-pad"
 							error={errors.overtimeMultiplier}
 						/>
 						{mode === 'shift' ? (
 							<AppTextField
-								label="Оплата переработки за час"
+								label={t('salary.overtimeHourly')}
 								value={overtimeHourlyRate}
 								onChangeText={setOvertimeHourlyRate}
 								placeholder="600"
@@ -354,10 +393,10 @@ export function SalarySettingsForm ({
 
 			<SurfaceCard style={styles.card}>
 				<Text style={[styles.section, { color: colors.textPrimary }]}>
-					Дополнительная смена
+					{t('salary.extraSection')}
 				</Text>
 				<AppTextField
-					label="Коэффициент дополнительной смены"
+					label={t('salary.extraShiftMultiplier')}
 					value={extraMultiplier}
 					onChangeText={setExtraMultiplier}
 					placeholder="1"
@@ -366,18 +405,18 @@ export function SalarySettingsForm ({
 				/>
 			</SurfaceCard>
 
-			<AppButton label="Сохранить" onPress={handleSave} />
+			<AppButton label={t('common.save')} onPress={handleSave} />
 
 			{!firstOpen && onDisable ? (
 				<AppButton
-					label="Отключить расчёт зарплаты"
+					label={t('salary.disable')}
 					variant="secondary"
 					onPress={onDisable}
 				/>
 			) : null}
 			{!firstOpen && onReset ? (
 				<AppButton
-					label="Сбросить настройки оплаты"
+					label={t('salary.reset')}
 					variant="danger"
 					onPress={onReset}
 				/>

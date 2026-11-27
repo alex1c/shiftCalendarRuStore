@@ -13,8 +13,6 @@ import {
 	DEFAULT_SHIFT_TYPES,
 	createWorkScheduleFromCustom,
 	createWorkScheduleFromPreset,
-	formatCycleArrows,
-	formatDayMonthYear,
 	requireSchedulePreset,
 	sanitizeScheduleName,
 } from '@/src/domain'
@@ -31,6 +29,8 @@ import {
 } from '@/src/learning'
 import { useAppBootstrap } from '@/src/features/bootstrap/AppBootstrap'
 import { useOnboardingDraft } from '@/src/features/onboarding/OnboardingDraft'
+import { formatDayMonthYear, useI18n } from '@/src/i18n'
+import { formatCycleLabel, localizedPresetName } from '@/src/i18n/ui-copy'
 import { getConfirmCompletionNavigation } from './confirmNavigation'
 import type { OnboardingStackParamList } from '@/src/navigation/types'
 import { spacing, typography, useTheme } from '@/src/theme'
@@ -39,6 +39,7 @@ type Props = NativeStackScreenProps<OnboardingStackParamList, 'Confirm'>
 
 export function ConfirmScreen ({ navigation, route }: Props) {
 	const { colors } = useTheme()
+	const { t, locale } = useI18n()
 	const { persistSchedule, addProfile, profiles } = useAppBootstrap()
 	const { draft, profileOwnerName } = useOnboardingDraft()
 	const presetId = route.params.presetId
@@ -46,8 +47,9 @@ export function ConfirmScreen ({ navigation, route }: Props) {
 	const isCustom = preset == null
 	const cycle = preset?.cycle ?? draft.cycle
 	const shiftTypes = preset ? DEFAULT_SHIFT_TYPES : draft.shiftTypes
+	// Preset names are localized; custom schedule names stay as typed.
 	const displayName = preset
-		? preset.name
+		? localizedPresetName(preset, locale)
 		: sanitizeScheduleName(draft.name)
 	const [saving, setSaving] = useState(false)
 
@@ -88,9 +90,9 @@ export function ConfirmScreen ({ navigation, route }: Props) {
 				if (await shouldShowLearningTip()) {
 					await markLearningTipShown()
 					Alert.alert(
-						'Готово',
-						'Другие возможности всегда доступны в «Ещё» → «Обучение».',
-						[{ text: 'Понятно' }],
+						t('onboarding.done.title'),
+						t('onboarding.done.body'),
+						[{ text: t('common.ok') }],
 						{ cancelable: false },
 					)
 				}
@@ -113,11 +115,11 @@ export function ConfirmScreen ({ navigation, route }: Props) {
 				}
 				if (nextCount === 2 && (await shouldShowCombinedHint())) {
 					Alert.alert(
-						'Сравните ваши графики',
-						'Откройте «Календарь» → «Совместный», чтобы увидеть смены вместе и найти общие выходные.',
+						t('onboarding.combinedHint.title'),
+						t('onboarding.combinedHint.body'),
 						[
 							{
-								text: 'Понятно',
+								text: t('common.ok'),
 								onPress: () => { void dismissCombinedHint() },
 							},
 						],
@@ -133,7 +135,7 @@ export function ConfirmScreen ({ navigation, route }: Props) {
 	return (
 		<Screen>
 			<Text style={[styles.title, { color: colors.textPrimary }]}>
-				Ваш график
+				{t('onboarding.confirm.schedule')}
 			</Text>
 
 			<SurfaceCard style={styles.card}>
@@ -144,29 +146,35 @@ export function ConfirmScreen ({ navigation, route }: Props) {
 					<Text
 						style={[styles.kind, { color: colors.textSecondary }]}
 					>
-						Свой график
+						{t('mySchedule.customType')}
 					</Text>
 				) : null}
 				<Text
 					style={[styles.cycle, { color: colors.textSecondary }]}
 				>
-					{formatCycleArrows(cycle, shiftTypes)}
+					{formatCycleLabel(cycle, shiftTypes, locale, ' → ')}
 				</Text>
 				<CycleChips cycle={cycle} shiftTypes={shiftTypes} />
 				<Text style={[styles.start, { color: colors.textPrimary }]}>
-					Начало цикла: {formatDayMonthYear(route.params.startDate)}
+					{t('onboarding.confirm.start', {
+						date: formatDayMonthYear(route.params.startDate, locale),
+					})}
 				</Text>
 			</SurfaceCard>
 
 			<View style={styles.actions}>
 				<AppButton
-					label="Назад"
+					label={t('common.back')}
 					variant="ghost"
 					onPress={() => navigation.goBack()}
 					disabled={saving}
 				/>
 				<AppButton
-					label={profiles.length === 0 ? 'Создать календарь' : 'Добавить график'}
+					label={
+						profiles.length === 0
+							? t('onboarding.confirm.create')
+							: t('profiles.add')
+					}
 					onPress={() => {
 						void handleCreate()
 					}}

@@ -1,14 +1,19 @@
 /**
  * Month grid. Each cell shows the effective shortName.
  * A tiny marker flags days that have a manual override.
+ *
+ * Weekday headers follow the user's week-start preference. Callers must
+ * build `cells` with the same `weekStartsOn` (see `buildMonthGrid`).
  */
 
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
+import type { MonthGridCell } from '@/src/domain'
 import {
-	WEEKDAY_LABELS_MONDAY_FIRST,
-	type MonthGridCell,
-} from '@/src/domain'
+	resolveWeekStartsOn,
+	useI18n,
+	weekdayLabelsForWeekStart,
+} from '@/src/i18n'
 import type { ShiftType } from '@/src/types'
 import {
 	radius,
@@ -21,6 +26,7 @@ import {
 
 type MonthCalendarProps = {
 	cells: MonthGridCell[]
+	/** Effective shifts per date; names are expected to be localized already. */
 	shiftsByDate: Record<string, ShiftType>
 	overriddenDates?: ReadonlySet<string>
 	/** Compact two-profile labels `Д/В`. When set, cells skip shift fill. */
@@ -29,6 +35,18 @@ type MonthCalendarProps = {
 	selectedDate: string
 	onSelectDate: (date: string) => void
 	onEditDate?: (date: string) => void
+}
+
+/**
+ * Weekend column check for the visible week layout.
+ * Monday-first: Sat/Sun are the last two columns.
+ * Sunday-first: Sun is column 0 and Sat is column 6.
+ */
+function isWeekendColumn (column: number, weekStartsOn: 0 | 1): boolean {
+	if (weekStartsOn === 1) {
+		return column >= 5
+	}
+	return column === 0 || column === 6
 }
 
 export function MonthCalendar ({
@@ -42,6 +60,9 @@ export function MonthCalendar ({
 	onEditDate,
 }: MonthCalendarProps) {
 	const { colors } = useTheme()
+	const { t, locale, weekStart } = useI18n()
+	const weekStartsOn = resolveWeekStartsOn(weekStart, locale)
+	const weekdayLabels = weekdayLabelsForWeekStart(locale, weekStartsOn)
 	const rows: MonthGridCell[][] = []
 	for (let row = 0; row < 6; row += 1) {
 		rows.push(cells.slice(row * 7, row * 7 + 7))
@@ -50,11 +71,12 @@ export function MonthCalendar ({
 	return (
 		<View style={styles.wrap}>
 			<View style={styles.weekRow}>
-				{WEEKDAY_LABELS_MONDAY_FIRST.map((label, index) => {
-					const isWeekend = index >= 5
+				{weekdayLabels.map((label, index) => {
+					const isWeekend = isWeekendColumn(index, weekStartsOn)
 					return (
 						<Text
-							key={label}
+							// Index key: short labels may repeat in some locales.
+							key={`weekday-${index}`}
 							style={[
 								styles.weekday,
 								{
@@ -81,7 +103,7 @@ export function MonthCalendar ({
 							)
 							const isToday = cell.date === todayDate
 							const isSelected = cell.date === selectedDate
-							const isWeekend = column >= 5
+							const isWeekend = isWeekendColumn(column, weekStartsOn)
 							const faded = !cell.inCurrentMonth && !isSelected
 							const isOverridden = overriddenDates?.has(cell.date) ?? false
 
@@ -113,7 +135,7 @@ export function MonthCalendar ({
 									accessibilityRole="button"
 									accessibilityLabel={
 										shift
-											? `${cell.day}, ${shift.name}${isOverridden ? ', изменено вручную' : ''}`
+											? `${cell.day}, ${shift.name}${isOverridden ? `, ${t('day.overriddenA11y')}` : ''}`
 											: String(cell.day)
 									}
 									accessibilityState={{ selected: isSelected }}

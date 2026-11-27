@@ -19,16 +19,17 @@ import {
 import {
 	computePeriodStats,
 	computeSalaryForPeriod,
-	formatDayCount,
-	formatRublesFromMinor,
-	formatStatsPeriodLabel,
-	formatWorkHours,
 	isSalaryEnabled,
-	ruPlural,
 	resolveStatsPeriod,
 	type StatsPeriodKind,
 } from '@/src/domain'
 import { useAppBootstrap } from '@/src/features/bootstrap/AppBootstrap'
+import { formatMoneyFromMinor, useI18n } from '@/src/i18n'
+import {
+	formatCountLabel,
+	formatDurationLabel,
+	formatStatsPeriodLabelLocalized,
+} from '@/src/i18n/ui-copy'
 import type { MainTabParamList } from '@/src/navigation/types'
 import {
 	spacing,
@@ -38,6 +39,7 @@ import {
 
 export function StatsScreen () {
 	const { colors } = useTheme()
+	const { t, locale, currency } = useI18n()
 	const navigation =
 		useNavigation<BottomTabNavigationProp<MainTabParamList, 'Stats'>>()
 	const { schedule, overrides, salarySettings, activeProfile, primaryProfile } =
@@ -105,7 +107,7 @@ export function StatsScreen () {
 		return (
 			<Screen includeBottomSafeArea={false}>
 				<Text style={[styles.title, { color: colors.textPrimary }]}>
-					Сначала создайте график
+					{t('common.createScheduleFirst')}
 				</Text>
 			</Screen>
 		)
@@ -115,32 +117,41 @@ export function StatsScreen () {
 		return null
 	}
 
-	const periodLabel = formatStatsPeriodLabel(period, range)
+	const periodLabel = formatStatsPeriodLabelLocalized(period, range, locale)
 	const isPrimaryActive =
 		activeProfile != null &&
 		primaryProfile != null &&
 		activeProfile.id === primaryProfile.id
-	const shiftsWord = ruPlural(stats.workShifts, 'смена', 'смены', 'смен')
+	const shiftsLabel = formatCountLabel(t, locale, 'shifts', stats.workShifts)
 	const secondary = [
 		stats.vacationDays > 0
-			? { label: 'Отпуск', value: formatDayCount(stats.vacationDays) }
+			? {
+				label: t('override.vacation'),
+				value: formatCountLabel(t, locale, 'days', stats.vacationDays),
+			}
 			: null,
 		stats.sickDays > 0
-			? { label: 'Больничный', value: formatDayCount(stats.sickDays) }
+			? {
+				label: t('override.sick'),
+				value: formatCountLabel(t, locale, 'days', stats.sickDays),
+			}
 			: null,
 		stats.dayOffDays > 0
-			? { label: 'Отгул', value: formatDayCount(stats.dayOffDays) }
+			? {
+				label: t('override.dayOff'),
+				value: formatCountLabel(t, locale, 'days', stats.dayOffDays),
+			}
 			: null,
 		stats.extraShifts > 0
 			? {
-				label: 'Доп. смены',
+				label: t('stats.extraShifts'),
 				value: String(stats.extraShifts),
 			}
 			: null,
 		stats.overtimeMinutes > 0
 			? {
-				label: 'Переработка',
-				value: formatWorkHours(stats.overtimeMinutes),
+				label: t('override.overtime'),
+				value: formatDurationLabel(t, stats.overtimeMinutes),
 			}
 			: null,
 	].filter((item): item is { label: string; value: string } => item != null)
@@ -157,7 +168,7 @@ export function StatsScreen () {
 				style={[styles.title, { color: colors.textPrimary }]}
 				accessibilityRole="header"
 			>
-				Статистика
+				{t('stats.title')}
 			</Text>
 			<PeriodChips value={period} onChange={setPeriod} />
 			<Text style={[styles.range, { color: colors.textSecondary }]}>
@@ -166,33 +177,33 @@ export function StatsScreen () {
 
 			<SurfaceCard style={styles.summary}>
 				<Text style={[styles.summaryLabel, { color: colors.textTertiary }]}>
-					За период
+					{t('stats.forPeriod')}
 				</Text>
 				<Text style={[styles.summaryShifts, { color: colors.textPrimary }]}>
-					{`${stats.workShifts} ${shiftsWord}`}
+					{shiftsLabel}
 				</Text>
 				<Text style={[styles.summaryHours, { color: colors.primary }]}>
-					{formatWorkHours(stats.workMinutes)}
+					{formatDurationLabel(t, stats.workMinutes)}
 				</Text>
 			</SurfaceCard>
 
 			<SurfaceCard style={styles.breakdown}>
 				<BreakdownRow
-					label="Дневные"
+					label={t('stats.dayShifts')}
 					value={String(stats.dayShifts)}
 				/>
 				<BreakdownRow
-					label="Ночные"
+					label={t('stats.nightShifts')}
 					value={String(stats.nightShifts)}
 				/>
 				{stats.otherWorkShifts > 0 ? (
 					<BreakdownRow
-						label="Другие"
+						label={t('stats.otherShifts')}
 						value={String(stats.otherWorkShifts)}
 					/>
 				) : null}
 				<BreakdownRow
-					label="Выходные"
+					label={t('stats.daysOff')}
 					value={String(stats.offDays)}
 				/>
 			</SurfaceCard>
@@ -200,7 +211,7 @@ export function StatsScreen () {
 			{salaryTotals ? (
 				<Pressable
 					accessibilityRole="button"
-					accessibilityLabel="Расчётный заработок"
+					accessibilityLabel={t('stats.estimatedEarnings')}
 					onPress={() => {
 						navigation.navigate('More', { screen: 'Salary' })
 					}}
@@ -212,7 +223,7 @@ export function StatsScreen () {
 								{ color: colors.textTertiary },
 							]}
 						>
-							Расчётный заработок
+							{t('stats.estimatedEarnings')}
 						</Text>
 						<Text
 							style={[
@@ -220,14 +231,18 @@ export function StatsScreen () {
 								{ color: colors.textPrimary },
 							]}
 						>
-							{formatRublesFromMinor(salaryTotals.totalPayMinor)}
+							{formatMoneyFromMinor(
+								salaryTotals.totalPayMinor,
+								currency,
+								locale,
+							)}
 						</Text>
 					</SurfaceCard>
 				</Pressable>
 			) : isPrimaryActive ? (
 				<View style={styles.salarySetup}>
 					<SecondaryLink
-						label="Настроить расчёт зарплаты"
+						label={t('stats.setupSalary')}
 						onPress={() => {
 							navigation.navigate('More', {
 								screen: 'Salary',
@@ -239,7 +254,7 @@ export function StatsScreen () {
 				<Text
 					style={[styles.salaryNote, { color: colors.textTertiary }]}
 				>
-					Расчёт зарплаты доступен для основного графика
+					{t('stats.salaryPrimaryOnly')}
 				</Text>
 			) : null}
 
@@ -257,7 +272,7 @@ export function StatsScreen () {
 
 			<View style={styles.footer}>
 				<AppButton
-					label="Открыть календарь"
+					label={t('stats.openCalendar')}
 					variant="secondary"
 					onPress={() => {
 						navigation.navigate('Calendar', {

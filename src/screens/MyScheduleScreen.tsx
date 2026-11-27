@@ -11,13 +11,12 @@ import { CycleChips } from '@/src/components/CycleChips'
 import { Screen } from '@/src/components/Screen'
 import { AppButton, SurfaceCard } from '@/src/components/ui'
 import {
-	formatCycleArrows,
-	formatCycleLetters,
-	formatDayMonthYear,
 	getSchedulePreset,
 	isCustomSchedule,
 } from '@/src/domain'
 import { useAppBootstrap } from '@/src/features/bootstrap/AppBootstrap'
+import { formatDayMonthYear, useI18n } from '@/src/i18n'
+import { formatCycleLabel, localizedPresetName } from '@/src/i18n/ui-copy'
 import type { MoreStackParamList } from '@/src/navigation/types'
 import { spacing, typography, useTheme } from '@/src/theme'
 
@@ -25,6 +24,7 @@ type Props = NativeStackScreenProps<MoreStackParamList, 'MySchedule'>
 
 export function MyScheduleScreen ({ navigation }: Props) {
 	const { colors } = useTheme()
+	const { t, locale } = useI18n()
 	const { schedule, activeProfile, profiles, resetSchedule, deleteProfileById } = useAppBootstrap()
 
 	if (!schedule) {
@@ -33,18 +33,24 @@ export function MyScheduleScreen ({ navigation }: Props) {
 
 	const custom = isCustomSchedule(schedule)
 	const preset = getSchedulePreset(schedule.presetId)
-	const title = activeProfile?.name ?? (custom ? schedule.name : (preset?.name ?? schedule.name))
+	// Profile and custom schedule names are user-authored; preset names are
+	// localized.
+	const title =
+		activeProfile?.name ??
+		(custom
+			? schedule.name
+			: (preset ? localizedPresetName(preset, locale) : schedule.name))
 	const isPrimary = activeProfile?.isPrimary === true
 	const isOnlyProfile = profiles.length <= 1
 
 	const handleReset = () => {
 		Alert.alert(
-			'Сбросить основной график?',
-			'Основной график будет удалён. Вы сможете создать его заново.',
+			t('mySchedule.resetTitle'),
+			t('mySchedule.resetBody'),
 			[
-				{ text: 'Отмена', style: 'cancel' },
+				{ text: t('common.cancel'), style: 'cancel' },
 				{
-					text: 'Сбросить',
+					text: t('common.reset'),
 					style: 'destructive',
 					onPress: () => {
 						void (async () => {
@@ -67,12 +73,12 @@ export function MyScheduleScreen ({ navigation }: Props) {
 			return
 		}
 		Alert.alert(
-			`Удалить график «${activeProfile.name}»?`,
-			'Смены и изменения этого графика будут удалены.',
+			t('profiles.deleteTitle', { name: activeProfile.name }),
+			t('profiles.deleteBody'),
 			[
-				{ text: 'Отмена', style: 'cancel' },
+				{ text: t('common.cancel'), style: 'cancel' },
 				{
-					text: 'Удалить',
+					text: t('common.delete'),
 					style: 'destructive',
 					onPress: () => {
 						void deleteProfileById(activeProfile.id)
@@ -90,7 +96,7 @@ export function MyScheduleScreen ({ navigation }: Props) {
 		>
 			<SurfaceCard style={styles.card}>
 				<Text style={[styles.label, { color: colors.textTertiary }]}>
-					График
+					{t('mySchedule.schedule')}
 				</Text>
 				<Text style={[styles.value, { color: colors.textPrimary }]}>
 					{title}
@@ -103,59 +109,54 @@ export function MyScheduleScreen ({ navigation }: Props) {
 								{ color: colors.textTertiary },
 							]}
 						>
-							Тип
+							{t('mySchedule.type')}
 						</Text>
 						<Text
 							style={[styles.value, { color: colors.textPrimary }]}
 						>
-							Свой график
+							{t('mySchedule.customType')}
 						</Text>
 					</>
 				) : null}
 				<Text style={[styles.label, { color: colors.textTertiary }]}>
-					Цикл
+					{t('mySchedule.cycle')}
 				</Text>
 				<Text style={[styles.value, { color: colors.textPrimary }]}>
-					{custom
-						? formatCycleLetters(
-							schedule.cycle,
-							schedule.shiftTypes,
-							' ',
-						)
-						: formatCycleArrows(
-							schedule.cycle,
-							schedule.shiftTypes,
-						)}
+					{formatCycleLabel(
+						schedule.cycle,
+						schedule.shiftTypes,
+						locale,
+						custom ? ' ' : ' → ',
+					)}
 				</Text>
 				<CycleChips
 					cycle={schedule.cycle}
 					shiftTypes={schedule.shiftTypes}
 				/>
 				<Text style={[styles.label, { color: colors.textTertiary }]}>
-					Начало
+					{t('mySchedule.startDate')}
 				</Text>
 				<Text style={[styles.value, { color: colors.textPrimary }]}>
-					{formatDayMonthYear(schedule.startDate)}
+					{formatDayMonthYear(schedule.startDate, locale)}
 				</Text>
 			</SurfaceCard>
 
 			<View style={styles.reset}>
 				{isPrimary && isOnlyProfile ? (
 					<AppButton
-						label="Сбросить основной график"
+						label={t('mySchedule.resetPrimary')}
 						variant="danger"
 						onPress={handleReset}
 					/>
 				) : null}
 				{isPrimary && !isOnlyProfile ? (
 					<Text style={[styles.hint, { color: colors.textSecondary }]}>
-						Чтобы сбросить основной график, сначала удалите
-						остальные в разделе «Мои графики».
+						{t('mySchedule.resetHint')}
 					</Text>
 				) : null}
 				{!isPrimary ? (
 					<AppButton
-						label="Удалить график"
+						label={t('profiles.delete')}
 						variant="danger"
 						onPress={handleDelete}
 					/>

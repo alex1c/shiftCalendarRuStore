@@ -1,184 +1,228 @@
 /**
  * In-app tutorial / learning catalogue.
- * Pure data — screens render it; tests assert structure and routes.
+ * Structure is locale-neutral; copy lives in i18n catalogs under learning.*.
  */
 
 import type { ComponentProps } from 'react'
 import type { Ionicons } from '@expo/vector-icons'
 
+import type { MessageKey } from '@/src/i18n/dictionaries'
+import { translate } from '@/src/i18n/translate'
+import type { AppLocale } from '@/src/i18n/locale'
+
 export type TutorialIconName = ComponentProps<typeof Ionicons>['name']
 
-export type TutorialSection = {
+export type TutorialSectionDef = {
 	/** Stable id for tests and keys — not shown as developer jargon in UI. */
+	id: string
+	icon: TutorialIconName
+	titleKey: MessageKey
+	paragraphKeys: readonly MessageKey[]
+	bulletKeys?: readonly MessageKey[]
+	routeKeys?: readonly MessageKey[]
+}
+
+export type TutorialSection = {
 	id: string
 	title: string
 	icon: TutorialIconName
-	/** Short paragraphs shown as separate text blocks. */
 	paragraphs: string[]
-	/** Optional visual route chips (not tappable). */
 	routes?: string[]
-	/** Optional bullet lines under the paragraphs. */
 	bullets?: string[]
 }
 
 /**
  * Full built-in guide. Order matches the release-polish product brief.
+ * Copy is resolved via MessageKey so every locale stays in parity.
  */
-export const TUTORIAL_SECTIONS: readonly TutorialSection[] = [
+export const TUTORIAL_SECTION_DEFS: readonly TutorialSectionDef[] = [
 	{
 		id: 'your_schedule',
-		title: 'Ваш график',
 		icon: 'calendar-outline',
-		paragraphs: [
-			'Выберите готовый график или создайте свой цикл смен. Укажите дату начала — приложение автоматически рассчитает календарь вперёд и назад.',
-			'Цикл повторяется снова и снова: не нужно вводить каждый месяц вручную.',
+		titleKey: 'learning.section.your_schedule.title',
+		paragraphKeys: [
+			'learning.section.your_schedule.p1',
+			'learning.section.your_schedule.p2',
 		],
-		bullets: [
-			'Готовые варианты: 2/2, 3/3, 5/2, День → Ночь → 48',
-			'Или свой цикл под вашу работу',
+		bulletKeys: [
+			'learning.section.your_schedule.b1',
+			'learning.section.your_schedule.b2',
 		],
 	},
 	{
 		id: 'calendar',
-		title: 'Календарь',
 		icon: 'grid-outline',
-		paragraphs: [
-			'На дне видно тип смены: Д — дневная, Н — ночная, В — выходной.',
-			'Нажмите на день, чтобы увидеть смену, время работы и длительность.',
+		titleKey: 'learning.section.calendar.title',
+		paragraphKeys: [
+			'learning.section.calendar.p1',
+			'learning.section.calendar.p2',
 		],
-		bullets: [
-			'Стрелки меняют месяц, кнопка «Сегодня» возвращает к текущей дате',
-			'Под календарём — карточка дня, следующая смена и итог месяца',
+		bulletKeys: [
+			'learning.section.calendar.b1',
+			'learning.section.calendar.b2',
 		],
-		routes: ['Календарь'],
+		routeKeys: ['learning.route.calendar'],
 	},
 	{
 		id: 'edit_day',
-		title: 'Изменить отдельный день',
 		icon: 'create-outline',
-		paragraphs: [
-			'Изменение одного дня не сдвигает основной цикл.',
-			'«Вернуть по графику» удаляет ручное изменение и снова показывает смену из цикла.',
+		titleKey: 'learning.section.edit_day.title',
+		paragraphKeys: [
+			'learning.section.edit_day.p1',
+			'learning.section.edit_day.p2',
 		],
-		bullets: [
-			'Дневная, ночная, выходной',
-			'Отпуск, больничный, отгул',
-			'Дополнительная смена, переработка, другой вариант',
-			'Можно добавить заметку',
+		bulletKeys: [
+			'learning.section.edit_day.b1',
+			'learning.section.edit_day.b2',
+			'learning.section.edit_day.b3',
+			'learning.section.edit_day.b4',
 		],
-		routes: ['Календарь', 'Выбрать день', 'Изменить день'],
+		routeKeys: [
+			'learning.route.calendar',
+			'learning.route.pickDay',
+			'learning.route.editDay',
+		],
 	},
 	{
 		id: 'family_schedules',
-		title: 'Графики семьи',
 		icon: 'people-outline',
-		paragraphs: [
-			'Добавьте график мужа, жены, другого близкого или второй работы. Каждый график хранится отдельно — со своим циклом и изменениями.',
-			'Это несколько графиков внутри этого приложения на устройстве. Они не синхронизируются с другими телефонами.',
+		titleKey: 'learning.section.family_schedules.title',
+		paragraphKeys: [
+			'learning.section.family_schedules.p1',
+			'learning.section.family_schedules.p2',
 		],
-		bullets: ['Примеры названий: Я, Марина, Подработка'],
-		routes: ['Ещё', 'Мои графики', 'Добавить график'],
+		bulletKeys: ['learning.section.family_schedules.b1'],
+		routeKeys: [
+			'learning.route.more',
+			'learning.route.mySchedules',
+			'learning.route.addSchedule',
+		],
 	},
 	{
 		id: 'combined_calendar',
-		title: 'Совместный календарь',
 		icon: 'git-compare-outline',
-		paragraphs: [
-			'Сравните два графика на одном календаре и быстро найдите дни, когда вы оба свободны.',
-			'Сначала добавьте второй график. Затем откройте совместный режим в календаре.',
-			'В одной дате видны обе смены, есть легенда профилей, считаются общие выходные. Учитываются ручные изменения дней, включая отпуск и дополнительные смены.',
+		titleKey: 'learning.section.combined_calendar.title',
+		paragraphKeys: [
+			'learning.section.combined_calendar.p1',
+			'learning.section.combined_calendar.p2',
+			'learning.section.combined_calendar.p3',
 		],
-		routes: [
-			'Ещё → Мои графики',
-			'Календарь → Совместный',
+		routeKeys: [
+			'learning.route.moreMySchedules',
+			'learning.route.calendarCombined',
 		],
 	},
 	{
 		id: 'share_schedule',
-		title: 'Поделиться графиком',
 		icon: 'share-outline',
-		paragraphs: [
-			'Откройте нужный месяц и нажмите «Поделиться». Приложение создаст PDF, который можно сохранить или отправить через другое приложение.',
-			'Экспортируется выбранный месяц, а не обязательно текущий. Ручные изменения учитываются.',
-			'Можно поделиться графиком другого профиля. В режиме «Совместный» PDF включает два графика и общие выходные.',
+		titleKey: 'learning.section.share_schedule.title',
+		paragraphKeys: [
+			'learning.section.share_schedule.p1',
+			'learning.section.share_schedule.p2',
+			'learning.section.share_schedule.p3',
 		],
-		routes: ['Календарь', 'Нужный месяц', 'Поделиться', 'PDF'],
+		routeKeys: [
+			'learning.route.calendar',
+			'learning.route.targetMonth',
+			'learning.route.share',
+			'learning.route.pdf',
+		],
 	},
 	{
 		id: 'today',
-		title: 'Сегодня',
 		icon: 'sunny-outline',
-		paragraphs: [
-			'Экран «Сегодня» показывает текущую смену, сколько осталось до начала или до конца, следующую смену и завтра.',
-			'Отсюда можно изменить сегодняшний день или открыть его в календаре.',
+		titleKey: 'learning.section.today.title',
+		paragraphKeys: [
+			'learning.section.today.p1',
+			'learning.section.today.p2',
 		],
-		routes: ['Сегодня'],
+		routeKeys: ['learning.route.today'],
 	},
 	{
 		id: 'statistics',
-		title: 'Статистика',
 		icon: 'bar-chart-outline',
-		paragraphs: [
-			'Выберите период и посмотрите, сколько смен и часов уже накопилось.',
+		titleKey: 'learning.section.statistics.title',
+		paragraphKeys: ['learning.section.statistics.p1'],
+		bulletKeys: [
+			'learning.section.statistics.b1',
+			'learning.section.statistics.b2',
+			'learning.section.statistics.b3',
 		],
-		bullets: [
-			'Периоды: 7 дней, 30 дней, 90 дней, месяц, год, всё',
-			'Считаются смены, часы, дневные и ночные, выходные',
-			'Отдельно: отпуск, больничный, доп. смены, переработка',
-		],
-		routes: ['Статистика'],
+		routeKeys: ['learning.route.statistics'],
 	},
 	{
 		id: 'salary',
-		title: 'Расчёт зарплаты',
 		icon: 'cash-outline',
-		paragraphs: [
-			'Укажите почасовую ставку или ставку за смену, ночную надбавку, переработку и дополнительную смену.',
-			'Расчёт ориентировочный и не является расчётным листком работодателя.',
-			'Отпускные, больничные выплаты и налоги приложение не считает.',
+		titleKey: 'learning.section.salary.title',
+		paragraphKeys: [
+			'learning.section.salary.p1',
+			'learning.section.salary.p2',
+			'learning.section.salary.p3',
 		],
-		routes: ['Ещё', 'Оплата и зарплата'],
+		routeKeys: ['learning.route.more', 'learning.route.salary'],
 	},
 	{
 		id: 'notifications',
-		title: 'Уведомления',
 		icon: 'notifications-outline',
-		paragraphs: [
-			'Можно выбрать время напоминания о смене — максимум два напоминания.',
-			'Уведомления относятся к основному графику. Чтобы они работали, нужно разрешить их в Android.',
+		titleKey: 'learning.section.notifications.title',
+		paragraphKeys: [
+			'learning.section.notifications.p1',
+			'learning.section.notifications.p2',
 		],
-		routes: ['Ещё', 'Уведомления'],
+		routeKeys: ['learning.route.more', 'learning.route.notifications'],
 	},
 	{
 		id: 'backup',
-		title: 'Резервная копия',
 		icon: 'archive-outline',
-		paragraphs: [
-			'Создайте резервную копию перед сменой телефона или важными изменениями.',
-			'Сохраняются графики, ручные изменения, зарплата и настройки уведомлений.',
-			'Восстановление заменяет текущие данные данными из резервной копии.',
+		titleKey: 'learning.section.backup.title',
+		paragraphKeys: [
+			'learning.section.backup.p1',
+			'learning.section.backup.p2',
+			'learning.section.backup.p3',
 		],
-		routes: ['Ещё', 'Резервная копия'],
+		routeKeys: ['learning.route.more', 'learning.route.backup'],
 	},
 ] as const
 
-/** Required section titles for release polish acceptance. */
-export const REQUIRED_TUTORIAL_TITLES = [
-	'Ваш график',
-	'Календарь',
-	'Изменить отдельный день',
-	'Графики семьи',
-	'Совместный календарь',
-	'Поделиться графиком',
-	'Сегодня',
-	'Статистика',
-	'Расчёт зарплаты',
-	'Уведомления',
-	'Резервная копия',
+/** Required section ids for release polish acceptance (order-sensitive). */
+export const REQUIRED_TUTORIAL_IDS = [
+	'your_schedule',
+	'calendar',
+	'edit_day',
+	'family_schedules',
+	'combined_calendar',
+	'share_schedule',
+	'today',
+	'statistics',
+	'salary',
+	'notifications',
+	'backup',
 ] as const
+
+/** @deprecated Prefer REQUIRED_TUTORIAL_IDS — kept for older docs. */
+export const REQUIRED_TUTORIAL_TITLES = REQUIRED_TUTORIAL_IDS
+
+/** Resolve localized tutorial cards for the active UI locale. */
+export function resolveTutorialSections (
+	locale: AppLocale,
+): TutorialSection[] {
+	return TUTORIAL_SECTION_DEFS.map((def) => ({
+		id: def.id,
+		icon: def.icon,
+		title: translate(locale, def.titleKey),
+		paragraphs: def.paragraphKeys.map((key) => translate(locale, key)),
+		bullets: def.bulletKeys?.map((key) => translate(locale, key)),
+		routes: def.routeKeys?.map((key) => translate(locale, key)),
+	}))
+}
+
+/** Backward-compatible Russian baseline for structural tests. */
+export const TUTORIAL_SECTIONS: readonly TutorialSection[] =
+	resolveTutorialSections('ru')
 
 export function getTutorialSectionById (
 	id: string,
+	locale: AppLocale = 'ru',
 ): TutorialSection | undefined {
-	return TUTORIAL_SECTIONS.find((section) => section.id === id)
+	return resolveTutorialSections(locale).find((section) => section.id === id)
 }

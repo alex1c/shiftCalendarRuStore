@@ -39,6 +39,7 @@ import {
 	bucketProfileCount,
 	trackEvent,
 } from '@/src/analytics'
+import { useOptionalI18n } from '@/src/i18n'
 import {
 	configureNotificationHandling,
 	rescheduleShiftNotifications,
@@ -398,6 +399,18 @@ export function AppBootstrapProvider ({
 		// Launch-only rebuild: later saves call queueReschedule explicitly.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ready])
+
+	const { locale } = useOptionalI18n()
+
+	// Rebuild reminder channel + copy when the UI language changes mid-session.
+	useEffect(() => {
+		if (!ready) {
+			return
+		}
+		queueReschedule(profiles, notificationSettings)
+		// profiles/settings intentionally omitted — language-only refresh.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [locale, ready])
 
 	const value = useMemo(
 		() => ({

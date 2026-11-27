@@ -3,19 +3,25 @@
  */
 
 import {
-	REQUIRED_TUTORIAL_TITLES,
+	REQUIRED_TUTORIAL_IDS,
+	TUTORIAL_SECTION_DEFS,
 	TUTORIAL_SECTIONS,
 	getTutorialSectionById,
+	resolveTutorialSections,
 } from '@/src/learning/tutorialSections'
+import { assertCatalogCompleteness } from '@/src/i18n'
 
 describe('tutorial sections', () => {
-	it('contains every required section title in order', () => {
-		expect(TUTORIAL_SECTIONS.map((section) => section.title)).toEqual([
-			...REQUIRED_TUTORIAL_TITLES,
+	it('contains every required section id in order', () => {
+		expect(TUTORIAL_SECTION_DEFS.map((section) => section.id)).toEqual([
+			...REQUIRED_TUTORIAL_IDS,
+		])
+		expect(TUTORIAL_SECTIONS.map((section) => section.id)).toEqual([
+			...REQUIRED_TUTORIAL_IDS,
 		])
 	})
 
-	it('includes family schedules, combined calendar, and share', () => {
+	it('resolves Russian titles used in product acceptance', () => {
 		expect(getTutorialSectionById('family_schedules')?.title).toBe(
 			'Графики семьи',
 		)
@@ -57,8 +63,18 @@ describe('tutorial sections', () => {
 		expect(text).toMatch(/не является расчётным листком/i)
 	})
 
+	it('localizes English without dropping section count', () => {
+		const en = resolveTutorialSections('en')
+		expect(en).toHaveLength(REQUIRED_TUTORIAL_IDS.length)
+		expect(en[0]?.title.toLowerCase()).toContain('schedule')
+	})
+
+	it('keeps learning keys complete across catalogs', () => {
+		expect(assertCatalogCompleteness().ok).toBe(true)
+	})
+
 	it('does not embed user-specific or sensitive fields', () => {
-		const blob = JSON.stringify(TUTORIAL_SECTIONS)
+		const blob = JSON.stringify(TUTORIAL_SECTION_DEFS)
 		expect(blob).not.toMatch(/profileId|override|effective day|storage/i)
 		expect(blob).not.toMatch(/combined view/i)
 	})

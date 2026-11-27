@@ -16,13 +16,12 @@ import {
 	MAX_OVERRIDE_NOTE_LENGTH,
 	MAX_SHIFT_NAME_LENGTH,
 	MAX_SHORT_NAME_LENGTH,
+	MIN_SHORT_NAME_LENGTH,
 	buildDayOverride,
 	clockTimeToDate,
 	defaultTimesForEditorKind,
 	editorKindFromOverride,
 	formatClockTimeFromDate,
-	formatDayMonth,
-	formatShiftTitle,
 	getEffectiveDay,
 	shiftTypeIdForEditorKind,
 	validateDayOverride,
@@ -30,6 +29,11 @@ import {
 	type OverrideEditorKind,
 } from '@/src/domain'
 import { useAppBootstrap } from '@/src/features/bootstrap/AppBootstrap'
+import { formatDayMonth, useI18n, type MessageKey } from '@/src/i18n'
+import {
+	localizeOverrideValidationMessage,
+	localizedBaseShiftTitle,
+} from '@/src/i18n/ui-copy'
 import type { CalendarStackParamList } from '@/src/navigation/types'
 import {
 	radius,
@@ -42,22 +46,24 @@ import {
 type Props = NativeStackScreenProps<CalendarStackParamList, 'EditDay'>
 type TimeField = 'start' | 'end'
 
-const EDITOR_OPTIONS: { kind: OverrideEditorKind; label: string }[] = [
-	{ kind: 'base', label: 'Оставить по графику' },
-	{ kind: 'day', label: 'Дневная смена' },
-	{ kind: 'night', label: 'Ночная смена' },
-	{ kind: 'off', label: 'Выходной' },
-	{ kind: 'vacation', label: 'Отпуск' },
-	{ kind: 'sick', label: 'Больничный' },
-	{ kind: 'dayOff', label: 'Отгул' },
-	{ kind: 'extraShift', label: 'Доп. смена' },
-	{ kind: 'overtime', label: 'Переработка' },
-	{ kind: 'custom', label: 'Другое' },
+/** Editor choices; labels are catalog keys resolved at render time. */
+const EDITOR_OPTIONS: { kind: OverrideEditorKind; labelKey: MessageKey }[] = [
+	{ kind: 'base', labelKey: 'editDay.kind.base' },
+	{ kind: 'day', labelKey: 'shift.dayTitle' },
+	{ kind: 'night', labelKey: 'shift.nightTitle' },
+	{ kind: 'off', labelKey: 'override.off' },
+	{ kind: 'vacation', labelKey: 'override.vacation' },
+	{ kind: 'sick', labelKey: 'override.sick' },
+	{ kind: 'dayOff', labelKey: 'override.dayOff' },
+	{ kind: 'extraShift', labelKey: 'editDay.kind.extraShift' },
+	{ kind: 'overtime', labelKey: 'override.overtime' },
+	{ kind: 'custom', labelKey: 'editDay.kind.custom' },
 ]
 
 export function EditDayScreen ({ navigation, route }: Props) {
 	const { date } = route.params
 	const { colors } = useTheme()
+	const { t, locale } = useI18n()
 	const { schedule, overrides, persistDayOverride, clearDayOverride } =
 		useAppBootstrap()
 	useAdsProtectedFlow()
@@ -167,7 +173,15 @@ export function EditDayScreen ({ navigation, route }: Props) {
 		}
 		const checked = validateDayOverride(input)
 		if (!checked.ok) {
-			setError(checked.message)
+			// Domain messages are Russian; map them to the active locale.
+			setError(
+				localizeOverrideValidationMessage(t, checked.message, {
+					maxNoteLength: MAX_OVERRIDE_NOTE_LENGTH,
+					maxNameLength: MAX_SHIFT_NAME_LENGTH,
+					minShortLength: MIN_SHORT_NAME_LENGTH,
+					maxShortLength: MAX_SHORT_NAME_LENGTH,
+				}),
+			)
 			return
 		}
 		const override = buildDayOverride(checked.value, existing)
@@ -182,10 +196,12 @@ export function EditDayScreen ({ navigation, route }: Props) {
 	return (
 		<Screen footer={<BannerAdSlot placement="edit_day" />}>
 			<Text style={[styles.title, { color: colors.textPrimary }]}>
-				{formatDayMonth(date)}
+				{formatDayMonth(date, locale)}
 			</Text>
 			<Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-				{`По графику: ${formatShiftTitle(effective.baseShift)}`}
+				{t('editDay.scheduleLine', {
+					title: localizedBaseShiftTitle(effective.baseShift, locale),
+				})}
 			</Text>
 
 			<View style={styles.options}>
@@ -220,7 +236,7 @@ export function EditDayScreen ({ navigation, route }: Props) {
 									},
 								]}
 							>
-								{option.label}
+								{t(option.labelKey)}
 							</Text>
 						</Pressable>
 					)
@@ -230,7 +246,7 @@ export function EditDayScreen ({ navigation, route }: Props) {
 			{showTimes ? (
 				<View style={styles.fields}>
 					<Text style={[styles.label, { color: colors.textSecondary }]}>
-						Время начала
+						{t('editDay.startTime')}
 					</Text>
 					<AppButton
 						label={startTime}
@@ -238,7 +254,7 @@ export function EditDayScreen ({ navigation, route }: Props) {
 						onPress={() => setPicker('start')}
 					/>
 					<Text style={[styles.label, { color: colors.textSecondary }]}>
-						Время окончания
+						{t('editDay.endTime')}
 					</Text>
 					<AppButton
 						label={endTime}
@@ -246,7 +262,7 @@ export function EditDayScreen ({ navigation, route }: Props) {
 						onPress={() => setPicker('end')}
 					/>
 					<AppTextField
-						label="Перерыв, минут"
+						label={t('editDay.break')}
 						value={breakMinutes}
 						onChangeText={setBreakMinutes}
 						keyboardType="number-pad"
@@ -258,14 +274,14 @@ export function EditDayScreen ({ navigation, route }: Props) {
 			{kind === 'overtime' ? (
 				<View style={styles.fields}>
 					<AppTextField
-						label="Часы переработки"
+						label={t('editDay.overtimeHours')}
 						value={overtimeHours}
 						onChangeText={setOvertimeHours}
 						keyboardType="number-pad"
 						placeholder="1"
 					/>
 					<AppTextField
-						label="Минуты переработки"
+						label={t('editDay.overtimeMinutes')}
 						value={overtimeMins}
 						onChangeText={setOvertimeMins}
 						keyboardType="number-pad"
@@ -277,30 +293,30 @@ export function EditDayScreen ({ navigation, route }: Props) {
 			{kind === 'custom' ? (
 				<View style={styles.fields}>
 					<AppTextField
-						label="Название"
+						label={t('editDay.customName')}
 						value={customName}
 						onChangeText={setCustomName}
 						maxLength={MAX_SHIFT_NAME_LENGTH}
-						placeholder="Подмена"
+						placeholder={t('editDay.customNamePlaceholder')}
 					/>
 					<AppTextField
-						label="Коротко"
+						label={t('editDay.customShort')}
 						value={customShortName}
 						onChangeText={setCustomShortName}
 						maxLength={MAX_SHORT_NAME_LENGTH}
 						autoCapitalize="characters"
-						placeholder="ПД"
+						placeholder={t('editDay.customShortPlaceholder')}
 					/>
 					<View style={styles.workRow}>
 						<AppButton
-							label="Рабочий день"
+							label={t('override.work')}
 							variant={customIsWork ? 'primary' : 'secondary'}
 							compact
 							onPress={() => setCustomIsWork(true)}
 							style={styles.workButton}
 						/>
 						<AppButton
-							label="Нерабочий"
+							label={t('editDay.nonWork')}
 							variant={!customIsWork ? 'primary' : 'secondary'}
 							compact
 							onPress={() => setCustomIsWork(false)}
@@ -313,11 +329,11 @@ export function EditDayScreen ({ navigation, route }: Props) {
 			{kind !== 'base' ? (
 				<View style={styles.fields}>
 					<AppTextField
-						label="Заметка"
+						label={t('editDay.note')}
 						value={note}
 						onChangeText={setNote}
 						maxLength={MAX_OVERRIDE_NOTE_LENGTH}
-						placeholder="Необязательно"
+						placeholder={t('editDay.notePlaceholder')}
 						multiline
 					/>
 				</View>
@@ -342,16 +358,19 @@ export function EditDayScreen ({ navigation, route }: Props) {
 			) : null}
 
 			<View style={styles.footer}>
-				<AppButton label="Сохранить" onPress={() => void handleSave()} />
+				<AppButton
+					label={t('common.save')}
+					onPress={() => void handleSave()}
+				/>
 				{existing ? (
 					<AppButton
-						label="Вернуть по графику"
+						label={t('day.restore')}
 						variant="secondary"
 						onPress={() => void handleRestore()}
 					/>
 				) : null}
 				<AppButton
-					label="Отмена"
+					label={t('common.cancel')}
 					variant="ghost"
 					onPress={() => navigation.goBack()}
 				/>

@@ -5,6 +5,8 @@
 import { StyleSheet, Text, View } from 'react-native'
 
 import { DEFAULT_SHIFT_TYPES } from '@/src/domain'
+import { useI18n } from '@/src/i18n'
+import { localizedShiftShortName } from '@/src/i18n/shift-labels'
 import type { ShiftType } from '@/src/types'
 import {
 	radius,
@@ -24,12 +26,16 @@ export function CycleChips ({
 	shiftTypes = DEFAULT_SHIFT_TYPES,
 }: CycleChipsProps) {
 	const { colors } = useTheme()
+	const { locale } = useI18n()
 
 	return (
 		<View style={styles.row}>
 			{cycle.map((shiftId, index) => {
 				const shift = shiftTypes.find((item) => item.id === shiftId)
-				const shortName = shift?.shortName ?? '?'
+				// Built-in shifts get a localized letter; custom ones stay as typed.
+				const shortName = shift
+					? localizedShiftShortName(shift, locale)
+					: '?'
 				const palette = shiftPalette(shift?.color ?? 'day', colors)
 				return (
 					<View

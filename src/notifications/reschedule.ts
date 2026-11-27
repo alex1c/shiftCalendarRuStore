@@ -18,17 +18,23 @@ import {
 	type ScheduleProfile,
 	type ShiftNotificationPlanItem,
 } from '@/src/domain'
+import type { AppLocale } from '@/src/i18n'
+import { resolveLocaleFromPreference } from '@/src/i18n/device-locale'
+import { localizeNotificationPlanSafe } from '@/src/i18n/localize-notifications'
+import { readUiPreferences } from '@/src/i18n/preferences'
 import {
 	cancelShiftReminderNotifications,
 	configureNotificationHandling,
 	getNotificationPermissionStatus,
 	scheduleShiftReminderPlan,
 } from './NotificationService'
+import { refreshNotificationsForLocale } from './locale-refresh'
 
 export type RescheduleShiftNotificationsInput = {
 	profiles: readonly ScheduleProfile[]
 	settings: NotificationSettings | null
 	now?: Date
+	locale?: AppLocale
 }
 
 let rescheduleChain: Promise<ShiftNotificationPlanItem[]> = Promise.resolve([])
@@ -48,11 +54,18 @@ async function runReschedule (
 		if (permission !== 'granted') {
 			return []
 		}
-		const plan = buildNotificationPlan({
-			profiles: input.profiles,
-			settings,
-			now: input.now ?? new Date(),
-		})
+		const prefs = await readUiPreferences()
+		const locale =
+			input.locale ?? resolveLocaleFromPreference(prefs.locale)
+		await refreshNotificationsForLocale(locale)
+		const plan = localizeNotificationPlanSafe(
+			buildNotificationPlan({
+				profiles: input.profiles,
+				settings,
+				now: input.now ?? new Date(),
+			}),
+			locale,
+		)
 		await scheduleShiftReminderPlan(plan)
 		return plan
 	} catch (error) {

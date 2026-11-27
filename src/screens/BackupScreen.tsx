@@ -22,15 +22,31 @@ import {
 } from '@/src/backup'
 import {
 	buildBackupPayload,
-	buildBackupPreview,
+	calendarDateFromDate,
+	type BackupErrorCode,
 	type BackupPayload,
-	type BackupPreview,
 } from '@/src/domain'
 import { useAppBootstrap } from '@/src/features/bootstrap/AppBootstrap'
+import {
+	formatDayMonthYear,
+	useI18n,
+	type MessageKey,
+} from '@/src/i18n'
 import { spacing, typography, useTheme } from '@/src/theme'
+
+/** Locale-independent facts about a picked file; labels are built at render. */
+type PendingRestore = {
+	backup: BackupPayload
+}
+
+/** Maps a backup error code to its catalog key. */
+function backupErrorKey (code: BackupErrorCode): MessageKey {
+	return `backup.error.${code}` as MessageKey
+}
 
 export function BackupScreen () {
 	const { colors } = useTheme()
+	const { t, locale } = useI18n()
 	const {
 		profiles,
 		activeProfile,
@@ -42,17 +58,14 @@ export function BackupScreen () {
 	const [busy, setBusy] = useState(false)
 	const [error, setError] = useState<string | null>(null)
 	const [status, setStatus] = useState<string | null>(null)
-	const [pending, setPending] = useState<{
-		backup: BackupPayload
-		preview: BackupPreview
-	} | null>(null)
+	const [pending, setPending] = useState<PendingRestore | null>(null)
 
 	const handleCreate = useCallback(() => {
 		if (busy) {
 			return
 		}
 		if (profiles.length === 0) {
-			setError('Сначала создайте хотя бы один график.')
+			setError(t('backup.createFirst'))
 			setStatus(null)
 			return
 		}
@@ -68,12 +81,12 @@ export function BackupScreen () {
 					notificationSettings,
 				})
 				const exported = await exportAndShareBackup(payload)
-				setStatus(`Файл готов: ${exported.fileName}`)
+				setStatus(t('backup.fileReady', { fileName: exported.fileName }))
 				setPending(null)
 				trackEvent(ANALYTICS_EVENTS.backupCreated)
 			} catch (err) {
 				console.warn('[backup] export failed', err)
-				setError('Не удалось создать резервную копию.')
+				setError(t('backup.createFailed'))
 			} finally {
 				setBusy(false)
 			}
@@ -84,6 +97,7 @@ export function BackupScreen () {
 		notificationSettings,
 		profiles,
 		salarySettings,
+		t,
 	])
 
 	const handlePick = useCallback(() => {
@@ -101,22 +115,20 @@ export function BackupScreen () {
 				}
 				if (!parsed.ok) {
 					setPending(null)
-					setError(parsed.message)
+					// Use the error code, not the Russian domain message.
+					setError(t(backupErrorKey(parsed.code)))
 					return
 				}
-				setPending({
-					backup: parsed.value,
-					preview: buildBackupPreview(parsed.value),
-				})
+				setPending({ backup: parsed.value })
 			} catch (err) {
 				console.warn('[backup] pick failed', err)
 				setPending(null)
-				setError('Файл повреждён')
+				setError(t('backup.error.corrupt'))
 			} finally {
 				setBusy(false)
 			}
 		})()
-	}, [busy])
+	}, [busy, t])
 
 	const runRestore = useCallback(() => {
 		if (!pending || busy) {
@@ -128,32 +140,32 @@ export function BackupScreen () {
 			try {
 				const result = await applyBackupRestore(pending.backup)
 				if (!result.ok) {
-					setError(result.message)
+					setError(t(backupErrorKey(result.code)))
 					return
 				}
 				await reloadAfterRestore()
 				setPending(null)
-				setStatus('Данные восстановлены из резервной копии.')
+				setStatus(t('backup.restoredStatus'))
 			} catch (err) {
 				console.warn('[backup] apply restore failed', err)
-				setError('Не удалось восстановить данные')
+				setError(t('backup.error.restore_failed'))
 			} finally {
 				setBusy(false)
 			}
 		})()
-	}, [busy, pending, reloadAfterRestore])
+	}, [busy, pending, reloadAfterRestore, t])
 
 	const handleRestorePress = useCallback(() => {
 		if (!pending) {
 			return
 		}
 		Alert.alert(
-			'Восстановить данные?',
-			'Текущие данные будут заменены. Это действие нельзя отменить.',
+			t('backup.restoreConfirmTitle'),
+			t('backup.restoreConfirmBody'),
 			[
-				{ text: 'Отмена', style: 'cancel' },
+				{ text: t('common.cancel'), style: 'cancel' },
 				{
-					text: 'Восстановить',
+					text: t('backup.restore'),
 					style: 'destructive',
 					onPress: () => {
 						runRestore()
@@ -161,7 +173,35 @@ export function BackupScreen () {
 				},
 			],
 		)
-	}, [pending, runRestore])
+	}, [pending, runRestore, t])
+
+	// Preview labels are derived from the payload so they follow the locale.
+	let previewLines: {
+		createdAt: string
+		profileCount: number
+		primaryName: string
+		salary: string
+		notifications: string
+	} | null = null
+	if (pending) {
+		const data = pending.backup.data
+		const created = new Date(pending.backup.createdAt)
+		previewLines = {
+			createdAt: Number.isNaN(created.getTime())
+				? pending.backup.createdAt
+				: formatDayMonthYear(calendarDateFromDate(created), locale),
+			profileCount: data.profiles.length,
+			// Profile names are user-authored and shown as stored.
+			primaryName:
+				data.profiles.find((profile) => profile.isPrimary)?.name ?? '—',
+			salary: data.salarySettings?.enabled
+				? t('backup.valueConfigured')
+				: t('backup.valueNotConfigured'),
+			notifications: data.notificationSettings?.enabled
+				? t('backup.valueOn')
+				: t('backup.valueOff'),
+		}
+	}
 
 	return (
 		<Screen
@@ -170,20 +210,18 @@ export function BackupScreen () {
 			footer={<BannerAdSlot placement="backup" />}
 		>
 			<Text style={[styles.lead, { color: colors.textSecondary }]}>
-				Сохраните графики, оплату и уведомления в JSON-файл на устройстве
-				или восстановите их из ранее созданной копии. Облако не
-				используется.
+				{t('backup.lead')}
 			</Text>
 
 			<SurfaceCard style={styles.card}>
 				<Text style={[styles.section, { color: colors.textTertiary }]}>
-					Создание
+					{t('backup.createSection')}
 				</Text>
 				<Text style={[styles.body, { color: colors.textSecondary }]}>
-					Файл можно сохранить через системное меню «Поделиться».
+					{t('backup.createHelp')}
 				</Text>
 				<AppButton
-					label={busy ? 'Подождите…' : 'Создать резервную копию'}
+					label={busy ? t('common.wait') : t('backup.create')}
 					disabled={busy}
 					onPress={handleCreate}
 				/>
@@ -191,50 +229,55 @@ export function BackupScreen () {
 
 			<SurfaceCard style={styles.card}>
 				<Text style={[styles.section, { color: colors.textTertiary }]}>
-					Восстановление
+					{t('backup.restoreSection')}
 				</Text>
 				<Text style={[styles.body, { color: colors.textSecondary }]}>
-					Выберите JSON-файл. Текущие данные будут заменены только после
-					подтверждения.
+					{t('backup.restoreHelp')}
 				</Text>
 				<AppButton
-					label="Восстановить из файла"
+					label={t('backup.restoreFromFile')}
 					variant="secondary"
 					disabled={busy}
 					onPress={handlePick}
 				/>
 			</SurfaceCard>
 
-			{pending ? (
+			{previewLines ? (
 				<SurfaceCard style={styles.card}>
 					<Text style={[styles.section, { color: colors.textTertiary }]}>
-						Проверка файла
+						{t('backup.previewSection')}
 					</Text>
 					<Text style={[styles.bodyStrong, { color: colors.textPrimary }]}>
-						{`Резервная копия от ${pending.preview.createdAtLabel}`}
+						{t('backup.previewFrom', { date: previewLines.createdAt })}
 					</Text>
 					<Text style={[styles.body, { color: colors.textSecondary }]}>
-						{`Графиков: ${pending.preview.profileCount}`}
+						{t('backup.previewProfiles', {
+							count: previewLines.profileCount,
+						})}
 					</Text>
 					<Text style={[styles.body, { color: colors.textSecondary }]}>
-						{`Основной: ${pending.preview.primaryName}`}
+						{t('backup.previewPrimary', {
+							name: previewLines.primaryName,
+						})}
 					</Text>
 					<Text style={[styles.body, { color: colors.textSecondary }]}>
-						{`Зарплата: ${pending.preview.salaryLabel}`}
+						{t('backup.previewSalary', { value: previewLines.salary })}
 					</Text>
 					<Text style={[styles.body, { color: colors.textSecondary }]}>
-						{`Уведомления: ${pending.preview.notificationsLabel}`}
+						{t('backup.previewNotifications', {
+							value: previewLines.notifications,
+						})}
 					</Text>
 					<Text style={[styles.warn, { color: colors.danger }]}>
-						Текущие данные будут заменены.
+						{t('backup.replaceWarning')}
 					</Text>
 					<AppButton
-						label={busy ? 'Восстановление…' : 'Восстановить'}
+						label={busy ? t('backup.restoring') : t('backup.restore')}
 						disabled={busy}
 						onPress={handleRestorePress}
 					/>
 					<AppButton
-						label="Отменить"
+						label={t('common.cancel')}
 						variant="ghost"
 						disabled={busy}
 						onPress={() => {

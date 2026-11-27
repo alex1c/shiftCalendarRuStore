@@ -11,11 +11,13 @@ import { Screen } from '@/src/components/Screen'
 import { BannerAdSlot, useAdsProtectedFlow } from '@/src/ads'
 import type { SalarySettings } from '@/src/domain'
 import { useAppBootstrap } from '@/src/features/bootstrap/AppBootstrap'
+import { useI18n } from '@/src/i18n'
 import type { MoreStackParamList } from '@/src/navigation/types'
 
 type Props = NativeStackScreenProps<MoreStackParamList, 'SalarySettings'>
 
 export function SalarySettingsScreen ({ navigation }: Props) {
+	const { t } = useI18n()
 	const {
 		salarySettings,
 		persistSalarySettings,
@@ -35,12 +37,12 @@ export function SalarySettingsScreen ({ navigation }: Props) {
 			return
 		}
 		Alert.alert(
-			'Отключить расчёт?',
-			'Ставка сохранится, но расчётный заработок скрывается.',
+			t('salary.disableTitle'),
+			t('salary.disableBody'),
 			[
-				{ text: 'Отмена', style: 'cancel' },
+				{ text: t('common.cancel'), style: 'cancel' },
 				{
-					text: 'Отключить',
+					text: t('salary.disableAction'),
 					onPress: () => {
 						void (async () => {
 							await persistSalarySettings({
@@ -58,12 +60,12 @@ export function SalarySettingsScreen ({ navigation }: Props) {
 
 	const handleReset = () => {
 		Alert.alert(
-			'Сбросить настройки оплаты?',
-			'Ставка и надбавки будут удалены. График смен не изменится.',
+			t('salary.resetTitle'),
+			t('salary.resetBody'),
 			[
-				{ text: 'Отмена', style: 'cancel' },
+				{ text: t('common.cancel'), style: 'cancel' },
 				{
-					text: 'Сбросить',
+					text: t('common.reset'),
 					style: 'destructive',
 					onPress: () => {
 						void (async () => {

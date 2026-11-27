@@ -8,6 +8,8 @@ import {
 	STATS_PERIOD_OPTIONS,
 	type StatsPeriodKind,
 } from '@/src/domain'
+import { useI18n } from '@/src/i18n'
+import { STATS_PERIOD_LABEL_KEYS } from '@/src/i18n/ui-copy'
 import { radius, spacing, touchTarget, typography, useTheme } from '@/src/theme'
 
 type PeriodChipsProps = {
@@ -17,6 +19,7 @@ type PeriodChipsProps = {
 
 export function PeriodChips ({ value, onChange }: PeriodChipsProps) {
 	const { colors } = useTheme()
+	const { t } = useI18n()
 
 	return (
 		<View style={styles.chips}>
@@ -51,7 +54,8 @@ export function PeriodChips ({ value, onChange }: PeriodChipsProps) {
 								},
 							]}
 						>
-							{option.label}
+							{/* Domain labels are Russian; use the catalog instead. */}
+							{t(STATS_PERIOD_LABEL_KEYS[option.kind])}
 						</Text>
 					</Pressable>
 				)

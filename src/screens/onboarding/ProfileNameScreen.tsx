@@ -9,11 +9,11 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import { Screen } from '@/src/components/Screen'
 import { AppButton, AppTextField } from '@/src/components/ui'
 import {
-	DEFAULT_SECONDARY_PROFILE_NAME,
 	MAX_PROFILE_NAME_LENGTH,
 	sanitizeProfileName,
 } from '@/src/domain'
 import { useOnboardingDraft } from '@/src/features/onboarding/OnboardingDraft'
+import { useI18n } from '@/src/i18n'
 import type { OnboardingStackParamList } from '@/src/navigation/types'
 import { spacing, typography, useTheme } from '@/src/theme'
 
@@ -21,11 +21,15 @@ type Props = NativeStackScreenProps<OnboardingStackParamList, 'ProfileName'>
 
 export function ProfileNameScreen ({ navigation }: Props) {
 	const { colors } = useTheme()
+	const { t } = useI18n()
 	const { setProfileOwnerName } = useOnboardingDraft()
-	const [name, setName] = useState(DEFAULT_SECONDARY_PROFILE_NAME)
+	// Suggested name for the second schedule, in the UI language. The user
+	// may replace it with any text; it is never translated afterwards.
+	const defaultName = t('onboarding.profileName.examplePlaceholder')
+	const [name, setName] = useState(defaultName)
 
 	const handleNext = () => {
-		const next = sanitizeProfileName(name, DEFAULT_SECONDARY_PROFILE_NAME)
+		const next = sanitizeProfileName(name, defaultName)
 		setProfileOwnerName(next)
 		navigation.navigate('PresetSelect')
 	}
@@ -33,20 +37,20 @@ export function ProfileNameScreen ({ navigation }: Props) {
 	return (
 		<Screen>
 			<Text style={[styles.title, { color: colors.textPrimary }]}>
-				Для кого этот график?
+				{t('onboarding.profileName.question')}
 			</Text>
 			<Text style={[styles.lead, { color: colors.textSecondary }]}>
-				Например: Жена, Муж, Подработка, Работа 2.
+				{t('onboarding.profileName.examples')}
 			</Text>
 			<AppTextField
-				label="Название"
+				label={t('onboarding.profileName.fieldLabel')}
 				value={name}
 				onChangeText={setName}
-				placeholder="Жена"
+				placeholder={defaultName}
 				maxLength={MAX_PROFILE_NAME_LENGTH}
 			/>
 			<View style={styles.actions}>
-				<AppButton label="Далее" onPress={handleNext} />
+				<AppButton label={t('common.next')} onPress={handleNext} />
 			</View>
 		</Screen>
 	)

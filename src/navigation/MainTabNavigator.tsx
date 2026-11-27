@@ -1,11 +1,12 @@
 /**
- * Bottom tabs after onboarding. Calendar is the working Phase 1 surface.
+ * Bottom tabs after onboarding.
  */
 
 import { Ionicons } from '@expo/vector-icons'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 
 import { useAds } from '@/src/ads'
+import { useI18n } from '@/src/i18n'
 import { StatsScreen } from '@/src/screens/StatsScreen'
 import { TodayScreen } from '@/src/screens/TodayScreen'
 import { useTheme } from '@/src/theme'
@@ -17,6 +18,7 @@ const Tab = createBottomTabNavigator<MainTabParamList>()
 
 export function MainTabNavigator () {
 	const { colors } = useTheme()
+	const { t } = useI18n()
 	const { recordInteraction } = useAds()
 
 	return (
@@ -48,7 +50,7 @@ export function MainTabNavigator () {
 				name="Calendar"
 				component={CalendarNavigator}
 				options={{
-					title: 'Календарь',
+					title: t('tabs.calendar'),
 					tabBarIcon: ({ color, size }) => (
 						<Ionicons
 							name="calendar-outline"
@@ -62,7 +64,7 @@ export function MainTabNavigator () {
 				name="Today"
 				component={TodayScreen}
 				options={{
-					title: 'Сегодня',
+					title: t('tabs.today'),
 					tabBarIcon: ({ color, size }) => (
 						<Ionicons
 							name="sunny-outline"
@@ -76,7 +78,7 @@ export function MainTabNavigator () {
 				name="Stats"
 				component={StatsScreen}
 				options={{
-					title: 'Статистика',
+					title: t('tabs.stats'),
 					tabBarIcon: ({ color, size }) => (
 						<Ionicons
 							name="bar-chart-outline"
@@ -90,7 +92,7 @@ export function MainTabNavigator () {
 				name="More"
 				component={MoreNavigator}
 				options={{
-					title: 'Ещё',
+					title: t('tabs.more'),
 					tabBarIcon: ({ color, size }) => (
 						<Ionicons
 							name="ellipsis-horizontal-circle-outline"

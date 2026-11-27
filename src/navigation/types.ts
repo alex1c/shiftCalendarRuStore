@@ -27,6 +27,7 @@ export type MoreStackParamList = {
 	Learning: undefined
 	Privacy: undefined
 	About: undefined
+	LanguageSettings: undefined
 }
 
 export type CalendarStackParamList = {

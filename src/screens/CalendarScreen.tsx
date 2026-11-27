@@ -30,19 +30,25 @@ import {
 	computeMonthStats,
 	findNextWorkShift,
 	formatCalendarDate,
-	formatDayListInMonth,
-	formatInMonth,
-	formatMonthStats,
-	formatMonthYear,
-	formatNextWorkShift,
 	formatShiftHours,
-	formatTodaySummary,
 	getEffectiveDay,
 	parseCalendarDate,
 	todayCalendarDate,
 } from '@/src/domain'
 import { createAndShareCalendarPdf } from '@/src/export'
 import { useAppBootstrap } from '@/src/features/bootstrap/AppBootstrap'
+import {
+	formatMonthYear,
+	resolveWeekStartsOn,
+	useI18n,
+} from '@/src/i18n'
+import {
+	formatDayListInMonthLabel,
+	formatMonthStatsLabel,
+	formatNextShiftLabel,
+	formatTodaySummaryLabel,
+	localizeEffectiveShift,
+} from '@/src/i18n/ui-copy'
 import type { CalendarStackParamList } from '@/src/navigation/types'
 import {
 	radius,
@@ -56,6 +62,7 @@ type Props = NativeStackScreenProps<CalendarStackParamList, 'CalendarHome'>
 
 export function CalendarScreen ({ navigation, route }: Props) {
 	const { colors } = useTheme()
+	const { t, locale, weekStart } = useI18n()
 	const { schedule, overrides, clearDayOverride, profiles, activeProfile } =
 		useAppBootstrap()
 	const { recordInteraction, requestInterstitial, setShareSheet } = useAds()
@@ -72,6 +79,9 @@ export function CalendarScreen ({ navigation, route }: Props) {
 	const [sharingPdf, setSharingPdf] = useState(false)
 	const [shareHintVisible, setShareHintVisible] = useState(false)
 	useAdsProtectionFlag(sharingPdf)
+
+	// Week start is a display preference only; the cycle phase never shifts.
+	const weekStartsOn = resolveWeekStartsOn(weekStart, locale)
 
 	const handleSelectDate = useCallback((date: string) => {
 		const parts = parseCalendarDate(date)
@@ -110,8 +120,8 @@ export function CalendarScreen ({ navigation, route }: Props) {
 	}, [])
 
 	const cells = useMemo(
-		() => buildMonthGrid(visible.year, visible.month),
-		[visible.year, visible.month],
+		() => buildMonthGrid(visible.year, visible.month, weekStartsOn),
+		[visible.year, visible.month, weekStartsOn],
 	)
 
 	const daysByDate = useMemo(() => {
@@ -126,11 +136,16 @@ export function CalendarScreen ({ navigation, route }: Props) {
 		)
 	}, [cells, schedule, overrides])
 
+	// Localized copies of the effective shifts: built-in names are translated,
+	// user-authored custom labels stay untouched.
 	const shiftsByDate = useMemo(
 		() => Object.fromEntries(
-			Object.entries(daysByDate).map(([date, day]) => [date, day.shift]),
+			Object.entries(daysByDate).map(([date, day]) => [
+				date,
+				localizeEffectiveShift(day, locale),
+			]),
 		),
-		[daysByDate],
+		[daysByDate, locale],
 	)
 
 	const overriddenDates = useMemo(
@@ -171,12 +186,12 @@ export function CalendarScreen ({ navigation, route }: Props) {
 				peerProfile.overrides,
 			)
 			next[cell.date] = {
-				left: left.shift.shortName,
-				right: right.shift.shortName,
+				left: localizeEffectiveShift(left, locale).shortName,
+				right: localizeEffectiveShift(right, locale).shortName,
 			}
 		}
 		return next
-	}, [showCombined, activeProfile, peerProfile, cells])
+	}, [showCombined, activeProfile, peerProfile, cells, locale])
 
 	const commonOffDates = useMemo(() => {
 		if (!showCombined || !activeProfile || !peerProfile) {
@@ -221,11 +236,13 @@ export function CalendarScreen ({ navigation, route }: Props) {
 		if (!schedule) {
 			return null
 		}
-		return formatNextWorkShift(
+		return formatNextShiftLabel(
+			t,
+			locale,
 			today,
 			findNextWorkShift(schedule, today, overrides),
 		)
-	}, [schedule, today, overrides])
+	}, [schedule, today, overrides, t, locale])
 
 	const isCurrentMonth =
 		visible.year === todayParts.year &&
@@ -276,9 +293,9 @@ export function CalendarScreen ({ navigation, route }: Props) {
 			} catch (error) {
 				const message =
 					error instanceof Error && error.message === 'SHARE_UNAVAILABLE'
-						? 'Не удалось открыть меню «Поделиться»'
-						: 'Не удалось создать PDF'
-				Alert.alert('Поделиться', message)
+						? t('calendar.shareUnavailable')
+						: t('calendar.pdfFailed')
+				Alert.alert(t('calendar.shareTitle'), message)
 			} finally {
 				setShareSheet(false)
 				setSharingPdf(false)
@@ -298,6 +315,7 @@ export function CalendarScreen ({ navigation, route }: Props) {
 		setShareSheet,
 		sharingPdf,
 		showCombined,
+		t,
 		visible.month,
 		visible.year,
 	])
@@ -307,25 +325,31 @@ export function CalendarScreen ({ navigation, route }: Props) {
 			return
 		}
 		Alert.alert(
-			'Поделиться графиком',
-			'Выберите формат',
+			t('calendar.shareTitle'),
+			t('calendar.shareFormat'),
 			[
 				{
-					text: 'PDF',
+					text: t('calendar.sharePdf'),
 					onPress: () => {
 						handleSharePdf()
 					},
 				},
-				{ text: 'Отмена', style: 'cancel' },
+				{ text: t('common.cancel'), style: 'cancel' },
 			],
 		)
-	}, [handleSharePdf, sharingPdf])
+	}, [handleSharePdf, sharingPdf, t])
 
 	if (!schedule || !selectedDay || !todayDay) {
 		return null
 	}
 
 	const todayHours = formatShiftHours(todayDay.shift)
+	// Built-in profile fallback label; stored profile names are never translated.
+	const ownerName =
+		activeProfile?.name ?? t('onboarding.profileName.placeholder')
+	const selectedPeerShift = selectedPeerDay
+		? localizeEffectiveShift(selectedPeerDay, locale)
+		: null
 
 	return (
 		<Screen
@@ -334,8 +358,8 @@ export function CalendarScreen ({ navigation, route }: Props) {
 		>
 			<DiscoveryHintModal
 				visible={shareHintVisible}
-				title="Поделитесь графиком"
-				body={'Откройте нужный месяц и нажмите «Поделиться», чтобы сохранить или отправить PDF.'}
+				title={t('calendar.shareHintTitle')}
+				body={t('calendar.shareHintBody')}
 				onDismiss={handleDismissShareHint}
 			/>
 			<View style={styles.switcherRow}>
@@ -344,30 +368,30 @@ export function CalendarScreen ({ navigation, route }: Props) {
 			<View style={styles.headerRow}>
 				<HeaderIconButton
 					icon="chevron-back"
-					accessibilityLabel="Предыдущий месяц"
+					accessibilityLabel={t('a11y.previousMonth')}
 					onPress={() => goToMonth(-1)}
 				/>
 				<Text
 					style={[styles.title, { color: colors.textPrimary }]}
 					accessibilityRole="header"
 				>
-					{formatMonthYear(visible.year, visible.month)}
+					{formatMonthYear(visible.year, visible.month, locale)}
 				</Text>
 				<HeaderIconButton
 					icon="chevron-forward"
-					accessibilityLabel="Следующий месяц"
+					accessibilityLabel={t('a11y.nextMonth')}
 					onPress={() => goToMonth(1)}
 				/>
 			</View>
 			{sharingPdf ? (
 				<Text style={[styles.sharingHint, { color: colors.textSecondary }]}>
-					Создаём PDF…
+					{t('calendar.creatingPdf')}
 				</Text>
 			) : null}
 			<View style={styles.actionRow}>
 				<Pressable
 					accessibilityRole="button"
-					accessibilityLabel="Вернуться к текущему месяцу"
+					accessibilityLabel={t('calendar.backToToday')}
 					disabled={isCurrentMonth && selectedDate === today}
 					onPress={handleSelectToday}
 					style={({ pressed }) => [
@@ -390,12 +414,12 @@ export function CalendarScreen ({ navigation, route }: Props) {
 							{ color: colors.primary },
 						]}
 					>
-						Сегодня
+						{t('calendar.today')}
 					</Text>
 				</Pressable>
 				<Pressable
 					accessibilityRole="button"
-					accessibilityLabel="Поделиться графиком PDF"
+					accessibilityLabel={t('calendar.sharePdfA11y')}
 					disabled={sharingPdf}
 					onPress={handleSharePress}
 					style={({ pressed }) => [
@@ -418,7 +442,7 @@ export function CalendarScreen ({ navigation, route }: Props) {
 							{ color: colors.primary },
 						]}
 					>
-						Поделиться
+						{t('calendar.share')}
 					</Text>
 				</Pressable>
 			</View>
@@ -427,7 +451,9 @@ export function CalendarScreen ({ navigation, route }: Props) {
 				<View style={styles.modeRow}>
 					<Pressable
 						accessibilityRole="button"
-						accessibilityLabel={`График: ${activeProfile?.name ?? 'Я'}`}
+						accessibilityLabel={t('calendar.scheduleOf', {
+							name: ownerName,
+						})}
 						accessibilityState={{ selected: !combined }}
 						onPress={() => setCombined(false)}
 						style={({ pressed }) => [
@@ -453,12 +479,12 @@ export function CalendarScreen ({ navigation, route }: Props) {
 								},
 							]}
 						>
-							{activeProfile?.name ?? 'Я'}
+							{ownerName}
 						</Text>
 					</Pressable>
 					<Pressable
 						accessibilityRole="button"
-						accessibilityLabel="Совместный календарь"
+						accessibilityLabel={t('calendar.combinedA11y')}
 						accessibilityState={{ selected: combined }}
 						onPress={() => setCombined(true)}
 						style={({ pressed }) => [
@@ -494,7 +520,7 @@ export function CalendarScreen ({ navigation, route }: Props) {
 									},
 								]}
 							>
-								Совместный
+								{t('calendar.combined')}
 							</Text>
 						</View>
 					</Pressable>
@@ -568,7 +594,7 @@ export function CalendarScreen ({ navigation, route }: Props) {
 						]}
 						numberOfLines={1}
 					>
-						{formatTodaySummary(todayDay.shift)}
+						{formatTodaySummaryLabel(t, todayDay, locale)}
 					</Text>
 					{todayHours ? (
 						<Text
@@ -603,7 +629,9 @@ export function CalendarScreen ({ navigation, route }: Props) {
 								{ color: colors.textPrimary },
 							]}
 						>
-							{`Общие выходные ${formatInMonth(visible.month)}: ${commonOffDates.length}`}
+							{t('calendar.commonDaysOff', {
+								count: commonOffDates.length,
+							})}
 						</Text>
 						{commonOffDates.length > 0 ? (
 							<Text
@@ -612,7 +640,7 @@ export function CalendarScreen ({ navigation, route }: Props) {
 									{ color: colors.textSecondary },
 								]}
 							>
-								{formatDayListInMonth(commonOffDates)}
+								{formatDayListInMonthLabel(commonOffDates, locale)}
 							</Text>
 						) : null}
 					</SurfaceCard>
@@ -628,7 +656,7 @@ export function CalendarScreen ({ navigation, route }: Props) {
 					<Text
 						style={[styles.insight, { color: colors.textSecondary }]}
 					>
-						{formatMonthStats(monthStats)}
+						{formatMonthStatsLabel(t, locale, monthStats)}
 					</Text>
 				) : null}
 				<DayDetails
@@ -642,11 +670,11 @@ export function CalendarScreen ({ navigation, route }: Props) {
 							: undefined
 					}
 				/>
-				{selectedPeerDay && peerProfile ? (
+				{selectedPeerShift && peerProfile ? (
 					<Text
 						style={[styles.insight, { color: colors.textSecondary }]}
 					>
-						{`${peerProfile.name}: ${selectedPeerDay.shift.shortName} · ${selectedPeerDay.shift.name}`}
+						{`${peerProfile.name}: ${selectedPeerShift.shortName} · ${selectedPeerShift.name}`}
 					</Text>
 				) : null}
 			</View>

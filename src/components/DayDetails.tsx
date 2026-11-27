@@ -8,13 +8,16 @@ import { StyleSheet, Text, View } from 'react-native'
 import { AppButton } from '@/src/components/ui'
 import {
 	effectiveWorkMinutes,
-	formatDurationMinutes,
 	formatShiftHours,
-	formatShiftTitle,
-	formatWeekdayDayMonth,
 	isEffectiveWorkDay,
 	type EffectiveDay,
 } from '@/src/domain'
+import { formatWeekdayDayMonth, useI18n } from '@/src/i18n'
+import {
+	formatDurationLabel,
+	localizeEffectiveShift,
+	localizedEffectiveTitle,
+} from '@/src/i18n/ui-copy'
 import {
 	radius,
 	shiftPalette,
@@ -31,7 +34,11 @@ type DayDetailsProps = {
 
 export function DayDetails ({ day, onEdit, onRestore }: DayDetailsProps) {
 	const { colors } = useTheme()
-	const { shift, override, isOverridden } = day
+	const { t, locale } = useI18n()
+	const { override, isOverridden } = day
+	// Built-in and override-synthesized shifts get localized names; custom
+	// labels typed by the user are kept as they are.
+	const shift = localizeEffectiveShift(day, locale)
 	const hours = formatShiftHours(shift)
 	const palette = shiftPalette(shift.color, colors)
 	const showWork = isEffectiveWorkDay(day)
@@ -43,8 +50,8 @@ export function DayDetails ({ day, onEdit, onRestore }: DayDetailsProps) {
 		? override?.type === 'overtime'
 			? null
 			: shift.breakMinutes > 0
-				? `${formatDurationMinutes(worked)} работы`
-				: formatDurationMinutes(worked)
+				? t('day.worked', { duration: formatDurationLabel(t, worked) })
+				: formatDurationLabel(t, worked)
 		: null
 
 	return (
@@ -58,10 +65,10 @@ export function DayDetails ({ day, onEdit, onRestore }: DayDetailsProps) {
 			]}
 		>
 			<Text style={[styles.date, { color: colors.textPrimary }]}>
-				{formatWeekdayDayMonth(day.date)}
+				{formatWeekdayDayMonth(day.date, locale)}
 			</Text>
 			<AppButton
-				label={isOverridden ? 'Изменить' : 'Изменить день'}
+				label={isOverridden ? t('common.edit') : t('day.edit')}
 				onPress={onEdit}
 			/>
 			<View style={styles.row}>
@@ -85,7 +92,7 @@ export function DayDetails ({ day, onEdit, onRestore }: DayDetailsProps) {
 					<Text
 						style={[styles.name, { color: colors.textPrimary }]}
 					>
-						{formatShiftTitle(shift)}
+						{localizedEffectiveTitle(day, locale)}
 					</Text>
 					{hours ? (
 						<Text
@@ -114,7 +121,9 @@ export function DayDetails ({ day, onEdit, onRestore }: DayDetailsProps) {
 								{ color: colors.textTertiary },
 							]}
 						>
-							{`Перерыв: ${shift.breakMinutes} мин`}
+							{t('day.breakLine', {
+								duration: formatDurationLabel(t, shift.breakMinutes),
+							})}
 						</Text>
 					) : null}
 					{overtimeMinutes > 0 ? (
@@ -124,7 +133,9 @@ export function DayDetails ({ day, onEdit, onRestore }: DayDetailsProps) {
 								{ color: colors.textSecondary },
 							]}
 						>
-							{`Переработка: ${formatDurationMinutes(overtimeMinutes)}`}
+							{t('day.overtimeLine', {
+								duration: formatDurationLabel(t, overtimeMinutes),
+							})}
 						</Text>
 					) : null}
 					{isOverridden ? (
@@ -134,9 +145,10 @@ export function DayDetails ({ day, onEdit, onRestore }: DayDetailsProps) {
 								{ color: colors.accent },
 							]}
 						>
-							Изменено вручную
+							{t('day.overridden')}
 						</Text>
 					) : null}
+					{/* User-authored note: never translated. */}
 					{override?.note ? (
 						<Text
 							style={[
@@ -151,7 +163,7 @@ export function DayDetails ({ day, onEdit, onRestore }: DayDetailsProps) {
 			</View>
 			{isOverridden && onRestore ? (
 				<AppButton
-					label="Вернуть по графику"
+					label={t('day.restore')}
 					variant="secondary"
 					onPress={onRestore}
 				/>

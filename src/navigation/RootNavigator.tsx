@@ -19,7 +19,7 @@ const Stack = createNativeStackNavigator<RootStackParamList>()
 
 export function RootNavigator () {
 	const { colors, scheme } = useTheme()
-	const { ready, profiles, schedule } = useAppBootstrap()
+	const { schedule } = useAppBootstrap()
 	const hasSchedule = schedule != null
 
 	const navTheme = {

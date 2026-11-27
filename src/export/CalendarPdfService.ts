@@ -11,6 +11,11 @@ import {
 	type BuildMonthExportModelInput,
 	type CalendarExportModel,
 } from '@/src/domain'
+import type { AppLocale } from '@/src/i18n'
+import { localizeCalendarExportModel } from '@/src/i18n/localize-pdf'
+import { resolveLocaleFromPreference } from '@/src/i18n/device-locale'
+import { readUiPreferences } from '@/src/i18n/preferences'
+import { translate } from '@/src/i18n/translate'
 import { buildCalendarPdfHtml } from './buildCalendarPdfHtml'
 
 /** A4 landscape at 72 DPI (points). */
@@ -28,9 +33,15 @@ export type CreatedCalendarPdf = {
  * Generate a month PDF in the cache directory with a stable ASCII filename.
  */
 export async function createCalendarPdf (
-	input: BuildMonthExportModelInput,
+	input: BuildMonthExportModelInput & { locale?: AppLocale },
 ): Promise<CreatedCalendarPdf> {
-	const model = buildMonthExportModel(input)
+	const prefs = await readUiPreferences()
+	const locale =
+		input.locale ?? resolveLocaleFromPreference(prefs.locale)
+	const model = localizeCalendarExportModel(
+		buildMonthExportModel(input),
+		locale,
+	)
 	const html = buildCalendarPdfHtml(model)
 	const printed = await Print.printToFileAsync({
 		html,
@@ -62,9 +73,11 @@ export async function shareCalendarPdf (
 	if (!available) {
 		throw new Error('SHARE_UNAVAILABLE')
 	}
+	const prefs = await readUiPreferences()
+	const locale = resolveLocaleFromPreference(prefs.locale)
 	await Sharing.shareAsync(uri, {
 		mimeType: 'application/pdf',
-		dialogTitle: fileName,
+		dialogTitle: translate(locale, 'pdf.shareSubject'),
 		UTI: 'com.adobe.pdf',
 	})
 }

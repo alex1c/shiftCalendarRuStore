@@ -69,8 +69,11 @@ export async function getNotificationPermissionStatus (): Promise<NotificationPe
 /**
  * Create the Android channel before prompting on API 33+. Channel
  * existence is what lets the system show POST_NOTIFICATIONS.
+ * Display name/description may be localized; the channel id stays stable.
  */
-export async function ensureShiftReminderChannel (): Promise<void> {
+export async function ensureShiftReminderChannel (
+	localized?: { name?: string; description?: string },
+): Promise<void> {
 	if (Platform.OS !== 'android') {
 		return
 	}
@@ -78,8 +81,10 @@ export async function ensureShiftReminderChannel (): Promise<void> {
 	await Notifications.setNotificationChannelAsync(
 		SHIFT_REMINDERS_CHANNEL_ID,
 		{
-			name: 'Напоминания о сменах',
-			description: 'Уведомления о предстоящих рабочих сменах',
+			name: localized?.name ?? 'Shift reminders',
+			description:
+				localized?.description ??
+				'Local reminders before a work shift starts',
 			importance: Notifications.AndroidImportance.DEFAULT,
 			bypassDnd: false,
 			lockscreenVisibility:

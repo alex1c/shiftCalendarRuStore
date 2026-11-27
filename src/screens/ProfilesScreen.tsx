@@ -17,12 +17,16 @@ import { BannerAdSlot } from '@/src/ads'
 import { Screen } from '@/src/components/Screen'
 import { AppButton, AppTextField, SurfaceCard } from '@/src/components/ui'
 import {
-	formatCycleLetters,
 	getEffectiveDay,
 	MAX_PROFILE_NAME_LENGTH,
 	todayCalendarDate,
 } from '@/src/domain'
 import { useAppBootstrap } from '@/src/features/bootstrap/AppBootstrap'
+import { useI18n } from '@/src/i18n'
+import {
+	formatCycleLabel,
+	localizeEffectiveShift,
+} from '@/src/i18n/ui-copy'
 import type { MoreStackParamList } from '@/src/navigation/types'
 import {
 	profileAccentPalette,
@@ -35,6 +39,7 @@ type Props = NativeStackScreenProps<MoreStackParamList, 'MySchedules'>
 
 export function ProfilesScreen ({ navigation }: Props) {
 	const { colors, scheme } = useTheme()
+	const { t, locale } = useI18n()
 	const {
 		profiles,
 		activeProfile,
@@ -54,12 +59,12 @@ export function ProfilesScreen ({ navigation }: Props) {
 
 	const handleDelete = (id: string, name: string) => {
 		Alert.alert(
-			`Удалить график «${name}»?`,
-			'Смены и изменения этого графика будут удалены.',
+			t('profiles.deleteTitle', { name }),
+			t('profiles.deleteBody'),
 			[
-				{ text: 'Отмена', style: 'cancel' },
+				{ text: t('common.cancel'), style: 'cancel' },
 				{
-					text: 'Удалить',
+					text: t('common.delete'),
 					style: 'destructive',
 					onPress: () => {
 						void deleteProfileById(id)
@@ -78,11 +83,15 @@ export function ProfilesScreen ({ navigation }: Props) {
 				{profiles.map((profile) => {
 					const accent = profileAccentPalette(profile.accent, scheme)
 					const selected = profile.id === activeProfile?.id
-					const todayShift = getEffectiveDay(
-						profile.schedule,
-						today,
-						profile.overrides,
-					).shift
+					// Built-in shift names are localized; user labels stay as typed.
+					const todayShift = localizeEffectiveShift(
+						getEffectiveDay(
+							profile.schedule,
+							today,
+							profile.overrides,
+						),
+						locale,
+					)
 					return (
 						<SurfaceCard key={profile.id} style={styles.card}>
 							<Pressable
@@ -99,6 +108,7 @@ export function ProfilesScreen ({ navigation }: Props) {
 											{ backgroundColor: accent.foreground },
 										]}
 									/>
+									{/* Profile name is user-authored: never translated. */}
 									<Text
 										style={[
 											styles.name,
@@ -114,7 +124,7 @@ export function ProfilesScreen ({ navigation }: Props) {
 												{ color: colors.textTertiary },
 											]}
 										>
-											Основной
+											{t('profiles.primary')}
 										</Text>
 									) : null}
 									{selected ? (
@@ -124,7 +134,7 @@ export function ProfilesScreen ({ navigation }: Props) {
 												{ color: colors.primary },
 											]}
 										>
-											активен
+											{t('profiles.active')}
 										</Text>
 									) : null}
 								</View>
@@ -134,9 +144,10 @@ export function ProfilesScreen ({ navigation }: Props) {
 										{ color: colors.textSecondary },
 									]}
 								>
-									{formatCycleLetters(
+									{formatCycleLabel(
 										profile.schedule.cycle,
 										profile.schedule.shiftTypes,
+										locale,
 										' ',
 									)}
 								</Text>
@@ -146,12 +157,15 @@ export function ProfilesScreen ({ navigation }: Props) {
 										{ color: colors.textSecondary },
 									]}
 								>
-									Сегодня: {todayShift.shortName} · {todayShift.name}
+									{t('profiles.todayLine', {
+										short: todayShift.shortName,
+										name: todayShift.name,
+									})}
 								</Text>
 							</Pressable>
 							<View style={styles.actions}>
 								<AppButton
-									label="Переименовать"
+									label={t('profiles.rename')}
 									variant="secondary"
 									compact
 									onPress={() => {
@@ -161,7 +175,7 @@ export function ProfilesScreen ({ navigation }: Props) {
 								/>
 								{profile.isPrimary ? null : (
 									<AppButton
-										label="Удалить"
+										label={t('common.delete')}
 										variant="danger"
 										compact
 										onPress={() => handleDelete(
@@ -177,7 +191,7 @@ export function ProfilesScreen ({ navigation }: Props) {
 			</View>
 			<View style={styles.footer}>
 				<AppButton
-					label="Добавить график"
+					label={t('profiles.add')}
 					disabled={!canAddProfile}
 					onPress={() => {
 						navigation.getParent()?.getParent()?.navigate(
@@ -213,16 +227,16 @@ export function ProfilesScreen ({ navigation }: Props) {
 								{ color: colors.textPrimary },
 							]}
 						>
-							Имя графика
+							{t('profiles.renameTitle')}
 						</Text>
 						<AppTextField
-							label="Название"
+							label={t('profiles.fieldName')}
 							value={renameValue}
 							onChangeText={setRenameValue}
 							maxLength={MAX_PROFILE_NAME_LENGTH}
 						/>
 						<AppButton
-							label="Сохранить"
+							label={t('common.save')}
 							onPress={() => {
 								if (renameTarget) {
 									void renameProfileById(

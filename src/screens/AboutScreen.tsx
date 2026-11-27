@@ -9,10 +9,12 @@ import { BannerAdSlot } from '@/src/ads'
 import { Screen } from '@/src/components/Screen'
 import { SurfaceCard } from '@/src/components/ui'
 import { releaseConfig } from '@/src/config/release'
+import { useI18n } from '@/src/i18n'
 import { spacing, typography, useTheme } from '@/src/theme'
 
 export function AboutScreen () {
 	const { colors } = useTheme()
+	const { t } = useI18n()
 	const otherAppsUrl = releaseConfig.otherAppsUrl
 
 	return (
@@ -21,6 +23,7 @@ export function AboutScreen () {
 			footer={<BannerAdSlot placement="about" />}
 		>
 			<SurfaceCard>
+				{/* Brand and developer names come from release config. */}
 				<Text style={[styles.name, { color: colors.textPrimary }]}>
 					{releaseConfig.appDisplayName}
 				</Text>
@@ -28,17 +31,14 @@ export function AboutScreen () {
 					{releaseConfig.developerName}
 				</Text>
 				<Text style={[styles.meta, { color: colors.textSecondary }]}>
-					Версия {releaseConfig.versionName}
+					{t('common.version', { version: releaseConfig.versionName })}
 				</Text>
 				<Text style={[styles.body, { color: colors.textSecondary }]}>
-					Календарь рабочих графиков для сменной работы. Основные
-					данные графика хранятся на этом устройстве. Для аналитики и
-					рекламы используются сторонние SDK — подробности в политике
-					конфиденциальности.
+					{t('about.description')}
 				</Text>
 				<Pressable
 					accessibilityRole="link"
-					accessibilityLabel="Открыть сайт ForestMusic"
+					accessibilityLabel={t('about.openDeveloperSite')}
 					onPress={() => {
 						void Linking.openURL(releaseConfig.developerUrl)
 					}}
@@ -50,19 +50,19 @@ export function AboutScreen () {
 				</Pressable>
 				<Pressable
 					accessibilityRole="link"
-					accessibilityLabel="Открыть политику конфиденциальности"
+					accessibilityLabel={t('about.openPrivacy')}
 					onPress={() => {
 						void Linking.openURL(releaseConfig.privacyPolicyUrl)
 					}}
 					style={styles.linkRow}
 				>
 					<Text style={[styles.link, { color: colors.primary }]}>
-						Политика конфиденциальности
+						{t('about.privacy')}
 					</Text>
 				</Pressable>
 				<Pressable
 					accessibilityRole="link"
-					accessibilityLabel="Написать разработчику"
+					accessibilityLabel={t('about.writeDeveloper')}
 					onPress={() => {
 						void Linking.openURL(
 							`mailto:${releaseConfig.supportEmail}`,
@@ -77,14 +77,14 @@ export function AboutScreen () {
 				{otherAppsUrl ? (
 					<Pressable
 						accessibilityRole="link"
-						accessibilityLabel="Другие наши программы"
+						accessibilityLabel={t('about.otherApps')}
 						onPress={() => {
 							void Linking.openURL(otherAppsUrl)
 						}}
 						style={styles.linkRow}
 					>
 						<Text style={[styles.link, { color: colors.primary }]}>
-							Другие наши программы
+							{t('about.otherApps')}
 						</Text>
 					</Pressable>
 				) : null}

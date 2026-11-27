@@ -9,6 +9,7 @@ import { PresetCard } from '@/src/components/PresetCard'
 import { Screen } from '@/src/components/Screen'
 import { SCHEDULE_PRESETS } from '@/src/domain'
 import { useOnboardingDraft } from '@/src/features/onboarding/OnboardingDraft'
+import { useI18n } from '@/src/i18n'
 import type { OnboardingStackParamList } from '@/src/navigation/types'
 import {
 	elevation,
@@ -25,17 +26,18 @@ type Props = NativeStackScreenProps<
 
 export function PresetSelectScreen ({ navigation }: Props) {
 	const { colors } = useTheme()
+	const { t } = useI18n()
 	const { resetDraft } = useOnboardingDraft()
 
 	return (
 		<Screen>
 			<Text style={[styles.title, { color: colors.textPrimary }]}>
-				Как вы работаете?
+				{t('preset.howYouWork')}
 			</Text>
 			<Text
 				style={[styles.subtitle, { color: colors.textSecondary }]}
 			>
-				Выберите свой график. Его всегда можно изменить позже.
+				{t('preset.choose')}
 			</Text>
 
 			<View style={styles.list}>
@@ -53,7 +55,7 @@ export function PresetSelectScreen ({ navigation }: Props) {
 
 				<Pressable
 					accessibilityRole="button"
-					accessibilityLabel="Свой график"
+					accessibilityLabel={t('preset.customCard')}
 					onPress={() => {
 						resetDraft()
 						navigation.navigate('CustomBuilder')
@@ -73,7 +75,7 @@ export function PresetSelectScreen ({ navigation }: Props) {
 							{ color: colors.textPrimary },
 						]}
 					>
-						Свой график
+						{t('preset.customCard')}
 					</Text>
 					<Text
 						style={[
@@ -81,7 +83,7 @@ export function PresetSelectScreen ({ navigation }: Props) {
 							{ color: colors.textSecondary },
 						]}
 					>
-						Собрать последовательность смен самостоятельно.
+						{t('preset.customCardBody')}
 					</Text>
 				</Pressable>
 			</View>

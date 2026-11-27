@@ -23,12 +23,15 @@ import { releaseConfig } from '@/src/config/release'
 import { clearAllLocalAppData } from '@/src/privacy/clear-local-data'
 import { usePrivacyConsent } from '@/src/privacy/consent-context'
 import type { PurposeDecision } from '@/src/privacy/consent-types'
+import { useI18n } from '@/src/i18n'
 import { getPrivacyUiStrings } from '@/src/privacy/strings'
 import { spacing, typography, useTheme } from '@/src/theme'
 
 export function PrivacySettingsScreen () {
 	const { colors } = useTheme()
-	const copy = getPrivacyUiStrings('ru')
+	// Copy follows the active UI locale (display only, not a jurisdiction signal).
+	const { locale } = useI18n()
+	const copy = getPrivacyUiStrings(locale)
 	useAdsProtectedFlow()
 	const {
 		analytics,

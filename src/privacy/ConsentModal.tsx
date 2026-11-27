@@ -21,18 +21,16 @@ import {
 
 import { useAds } from '@/src/ads'
 import { releaseConfig } from '@/src/config/release'
+import { useI18n } from '@/src/i18n'
 import { spacing, typography, useTheme } from '@/src/theme'
 
 import { usePrivacyConsent } from './consent-context'
 import type { PurposeDecision } from './consent-types'
-import { getPrivacyUiStrings, type PrivacyUiLocale } from './strings'
+import { getPrivacyUiStrings } from './strings'
 
-type ConsentModalProps = {
-	locale?: PrivacyUiLocale
-}
-
-export function ConsentModal ({ locale = 'ru' }: ConsentModalProps) {
+export function ConsentModal () {
 	const { colors } = useTheme()
+	const { locale } = useI18n()
 	const copy = getPrivacyUiStrings(locale)
 	const { enterProtected, exitProtected } = useAds()
 	const { height: windowHeight } = useWindowDimensions()

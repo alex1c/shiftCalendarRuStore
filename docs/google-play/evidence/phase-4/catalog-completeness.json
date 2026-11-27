@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "keyCount": 507,
+  "locales": [
+    "ru",
+    "en",
+    "de",
+    "es",
+    "fr",
+    "pt-BR",
+    "it",
+    "pl",
+    "tr",
+    "id"
+  ],
+  "perLocale": {
+    "ru": 507,
+    "en": 507,
+    "de": 507,
+    "es": 507,
+    "fr": 507,
+    "pt-BR": 507,
+    "it": 507,
+    "pl": 507,
+    "tr": 507,
+    "id": 507
+  },
+  "missing": {}
+}

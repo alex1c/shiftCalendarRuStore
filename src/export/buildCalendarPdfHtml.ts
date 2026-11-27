@@ -59,9 +59,14 @@ function renderCell (cell: CalendarExportCell, combined: boolean): string {
  * - `null` → label only (no href)
  * - string → explicit href with active-store label
  */
-export function buildPdfFooter (url?: string | null): string {
-	const label = escapeHtml(releaseConfig.pdfDownloadLabel)
+export function buildPdfFooter (
+	url?: string | null,
+	labelOverride?: string,
+): string {
+	// Prefer store-config label; callers may pass a localized override.
+	const label = escapeHtml(labelOverride ?? releaseConfig.pdfDownloadLabel)
 	const href = url === undefined ? releaseConfig.pdfAppUrl : url
+	// Google Play channel may omit a live listing URL — never invent one.
 	return href
 		? `<a href="${escapeHtml(href)}">${label}</a>`
 		: label

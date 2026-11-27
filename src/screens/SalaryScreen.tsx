@@ -14,15 +14,18 @@ import { AppButton, SurfaceCard } from '@/src/components/ui'
 import { BannerAdSlot, useAdsProtectedFlow } from '@/src/ads'
 import {
 	computeSalaryForPeriod,
-	formatRublesDeltaFromMinor,
-	formatRublesFromMinor,
-	formatStatsPeriodLabel,
 	isSalaryEnabled,
 	resolveStatsPeriod,
 	type SalarySettings,
 	type StatsPeriodKind,
 } from '@/src/domain'
 import { useAppBootstrap } from '@/src/features/bootstrap/AppBootstrap'
+import {
+	formatMoneyDeltaFromMinor,
+	formatMoneyFromMinor,
+	useI18n,
+} from '@/src/i18n'
+import { formatStatsPeriodLabelLocalized } from '@/src/i18n/ui-copy'
 import type { MoreStackParamList } from '@/src/navigation/types'
 import { spacing, typography, useTheme } from '@/src/theme'
 
@@ -30,6 +33,7 @@ type Props = NativeStackScreenProps<MoreStackParamList, 'Salary'>
 
 export function SalaryScreen ({ navigation }: Props) {
 	const { colors } = useTheme()
+	const { t, locale, currency } = useI18n()
 	const {
 		schedule,
 		overrides,
@@ -85,7 +89,7 @@ export function SalaryScreen ({ navigation }: Props) {
 				footer={salaryFooter}
 			>
 				<Text style={[styles.lead, { color: colors.textPrimary }]}>
-					Сначала создайте график
+					{t('common.createScheduleFirst')}
 				</Text>
 			</Screen>
 		)
@@ -99,14 +103,13 @@ export function SalaryScreen ({ navigation }: Props) {
 			>
 				{primaryProfile ? (
 					<Text style={[styles.owner, { color: colors.textSecondary }]}>
-						{`График: ${primaryProfile.name}`}
+						{t('salary.owner', { name: primaryProfile.name })}
 					</Text>
 				) : null}
 				<Text
 					style={[styles.lead, { color: colors.textSecondary }]}
 				>
-					Укажите способ оплаты. Расчёт является ориентировочным и
-					зависит от введённых вами данных.
+					{t('salary.intro')}
 				</Text>
 				<SalarySettingsForm
 					initial={salarySettings}
@@ -121,7 +124,7 @@ export function SalaryScreen ({ navigation }: Props) {
 		return null
 	}
 
-	const periodLabel = formatStatsPeriodLabel(period, range)
+	const periodLabel = formatStatsPeriodLabelLocalized(period, range, locale)
 
 	return (
 		<Screen
@@ -130,14 +133,14 @@ export function SalaryScreen ({ navigation }: Props) {
 		>
 			{primaryProfile ? (
 				<Text style={[styles.owner, { color: colors.textSecondary }]}>
-					{`График: ${primaryProfile.name}`}
+					{t('salary.owner', { name: primaryProfile.name })}
 				</Text>
 			) : null}
 			{activeProfile &&
 			primaryProfile &&
 			activeProfile.id !== primaryProfile.id ? (
 				<Text style={[styles.owner, { color: colors.textTertiary }]}>
-					Расчёт зарплаты считается только для основного графика.
+					{t('salary.primaryOnly')}
 				</Text>
 			) : null}
 			<PeriodChips value={period} onChange={setPeriod} />
@@ -147,47 +150,61 @@ export function SalaryScreen ({ navigation }: Props) {
 
 			<SurfaceCard style={styles.totalCard}>
 				<Text style={[styles.totalLabel, { color: colors.textTertiary }]}>
-					Расчётно
+					{t('salary.estimated')}
 				</Text>
 				<Text style={[styles.totalValue, { color: colors.textPrimary }]}>
-					{formatRublesFromMinor(totals.totalPayMinor)}
+					{formatMoneyFromMinor(totals.totalPayMinor, currency, locale)}
 				</Text>
 			</SurfaceCard>
 
 			<SurfaceCard style={styles.breakdown}>
 				<BreakdownRow
-					label="Основная оплата"
-					value={formatRublesFromMinor(totals.regularPayMinor)}
+					label={t('salary.basePay')}
+					value={formatMoneyFromMinor(
+						totals.regularPayMinor,
+						currency,
+						locale,
+					)}
 				/>
 				<BreakdownRow
-					label="Ночные"
-					value={formatRublesDeltaFromMinor(totals.nightBonusMinor)}
+					label={t('salary.night')}
+					value={formatMoneyDeltaFromMinor(
+						totals.nightBonusMinor,
+						currency,
+						locale,
+					)}
 				/>
 				<BreakdownRow
-					label="Переработка"
-					value={formatRublesDeltaFromMinor(totals.overtimePayMinor)}
+					label={t('salary.overtime')}
+					value={formatMoneyDeltaFromMinor(
+						totals.overtimePayMinor,
+						currency,
+						locale,
+					)}
 				/>
 				<BreakdownRow
-					label="Доп. смены"
-					value={formatRublesDeltaFromMinor(totals.extraShiftPayMinor)}
+					label={t('salary.extra')}
+					value={formatMoneyDeltaFromMinor(
+						totals.extraShiftPayMinor,
+						currency,
+						locale,
+					)}
 				/>
 			</SurfaceCard>
 
 			<Text style={[styles.disclaimer, { color: colors.textTertiary }]}>
-				Расчёт ориентировочный и не является расчётным листком
-				работодателя.
+				{t('salary.disclaimerPayslip')}
 			</Text>
 			<Text style={[styles.disclaimer, { color: colors.textTertiary }]}>
-				Отпускные, больничные, налоги и другие начисления не
-				учитываются.
+				{t('salary.disclaimerExclusions')}
 			</Text>
 			<Text style={[styles.note, { color: colors.textSecondary }]}>
-				Отпускные и больничные в расчёт не входят.
+				{t('salary.disclaimerLeave')}
 			</Text>
 
 			<View style={styles.footer}>
 				<AppButton
-					label="Настройки оплаты"
+					label={t('salary.settings')}
 					variant="secondary"
 					onPress={() => navigation.navigate('SalarySettings')}
 				/>

@@ -5,6 +5,11 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { CycleChips } from '@/src/components/CycleChips'
+import { useI18n } from '@/src/i18n'
+import {
+	localizedPresetDescription,
+	localizedPresetName,
+} from '@/src/i18n/ui-copy'
 import type { SchedulePreset } from '@/src/types'
 import {
 	elevation,
@@ -26,12 +31,16 @@ export function PresetCard ({
 	onPress,
 }: PresetCardProps) {
 	const { colors } = useTheme()
+	const { locale } = useI18n()
+	// Preset copy comes from the catalogs; the domain strings are Russian.
+	const name = localizedPresetName(preset, locale)
+	const description = localizedPresetDescription(preset, locale)
 
 	return (
 		<Pressable
 			accessibilityRole="button"
 			accessibilityState={{ selected }}
-			accessibilityLabel={`${preset.name}. ${preset.description}`}
+			accessibilityLabel={`${name}. ${description}`}
 			onPress={onPress}
 			style={({ pressed }) => [
 				styles.card,
@@ -45,12 +54,12 @@ export function PresetCard ({
 		>
 			<View style={styles.header}>
 				<Text style={[styles.title, { color: colors.textPrimary }]}>
-					{preset.name}
+					{name}
 				</Text>
 				<Text
 					style={[styles.description, { color: colors.textSecondary }]}
 				>
-					{preset.description}
+					{description}
 				</Text>
 			</View>
 			<CycleChips cycle={preset.cycle} />
