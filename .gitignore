@@ -51,3 +51,10 @@ coverage/
 /android
 
 dist-smoke/
+
+# Internal QA APKs / large native artifacts (keep docs evidence screenshots only)
+release-artifacts/qa/*.apk
+release-artifacts/qa/*.aab
+tmp/qa-*/
+*.apk
+!docs/google-play/evidence/**/*.png

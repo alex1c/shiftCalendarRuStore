@@ -1,0 +1,87 @@
+﻿
+11-27 19:32:16.160 E/SmsApplication( 4844): com.android.mms lost android:read_cell_broadcasts:  (fixing)
+11-27 19:32:16.160 W/AppOpService( 2911): Ignored setUidMode call for runtime permission app op: uid = 10243, code = RE
+AD_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+11-27 19:32:16.165 W/AppOpService( 2911): Ignored setUidMode call for runtime permission app op: uid = 1001, code = REA
+D_SMS, mode = allow, callingUid = 1001, oldMode = allow
+11-27 19:32:16.170 W/AppOpService( 2911): Ignored setUidMode call for runtime permission app op: uid = 1001, code = REA
+D_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+11-27 19:32:16.642 W/ContentProviderHelper( 2911): Permission Denial: opening provider com.android.providers.calendar.C
+alendarProvider2 from ProcessRecord{912138e 30608:com.teslacoilsw.launcher/u0a302} (pid=30608, uid=10302) requires andr
+oid.permission.READ_CALENDAR or android.permission.WRITE_CALENDAR
+11-27 19:32:16.652 V/GrammaticalInflectionUtils( 2911): AttributionSource: android.content.AttributionSource@ff29ae7 do
+es not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-27 19:32:17.893 V/GrammaticalInflectionUtils( 2911): AttributionSource: android.content.AttributionSource@11b0865c d
+oes not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-27 19:32:18.157 E/SmsApplication( 4844): com.android.mms lost android:read_cell_broadcasts:  (fixing)
+11-27 19:32:18.159 W/AppOpService( 2911): Ignored setUidMode call for runtime permission app op: uid = 10243, code = RE
+AD_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+11-27 19:32:18.167 W/AppOpService( 2911): Ignored setUidMode call for runtime permission app op: uid = 1001, code = REA
+D_SMS, mode = allow, callingUid = 1001, oldMode = allow
+11-27 19:32:18.173 W/AppOpService( 2911): Ignored setUidMode call for runtime permission app op: uid = 1001, code = REA
+D_CELL_BROADCASTS, mode = allow, callingUid = 1001, oldMode = allow
+11-27 19:32:18.188 W/PlatformAconfigPackage( 2844): android.os.flagging.AconfigStorageReadException: ERROR_CANNOT_READ_
+STORAGE_FILE: Fail to mmap storage
+11-27 19:32:18.268 I/YandexAds(30472): [Integration] Yandex Mobile Ads 6.4.1 initialized successfully
+11-27 19:32:18.408 I/ActivityManager( 2911): Killing 20710:ru.yandex.androidkeyboard:AppMetrica/u0a490 (adj 905): empty
+ #25
+11-27 19:32:18.474 I/ActivityManager( 2911): Death received, pid = 20710, processName = ru.yandex.androidkeyboard:AppMe
+trica for thread android.os.BinderProxy@67e20fe
+11-27 19:32:19.276 I/AccessibilityNodeInfoDumper( 2844): Skipping invisible child: android.view.accessibility.Accessibi
+lityNodeInfo@7868b; boundsInParent: Rect(0, 0 - 786, 462); boundsInScreen: Rect(147, 278 - 933, -258); boundsInWindow: 
+Rect(147, 278 - 933, -258); packageName: com.calculatorplatform.shiftcalendar.qa; className: android.widget.TextView; t
+ext: Календарь смен работает офлайн без аккаунта. По желанию можно включить рекламу Yandex и техническую аналитику AppM
+etrica. Выбор независимый; отказ не блокирует график, PDF и резервные копии.; error: null; maxTextLength: -1; stateDesc
+ription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; 
+checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: f
+alse; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; im
+portantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction
+: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NE
+XT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAc
+tion: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+11-27 19:32:19.277 I/AccessibilityNodeInfoDumper( 2844): Skipping invisible child: android.view.accessibility.Accessibi
+lityNodeInfo@78a4c; boundsInParent: Rect(0, 0 - 786, 240); boundsInScreen: Rect(147, 278 - 933, 18); boundsInWindow: Re
+ct(147, 278 - 933, 18); packageName: com.calculatorplatform.shiftcalendar.qa; className: android.widget.TextView; text:
+ Отключение аналитики приложения не гарантирует полное отсутствие телеметрии внутри рекламного SDK Yandex.; error: null
+; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdR
+esName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clic
+kable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granula
+rScrollingSupported: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_SELE
+CT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, 
+AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANU
+LARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; is
+TextSelectable: false
+11-27 19:32:19.277 I/AccessibilityNodeInfoDumper( 2844): Skipping invisible child: android.view.accessibility.Accessibi
+lityNodeInfo@78e0d; boundsInParent: Rect(0, 0 - 598, 132); boundsInScreen: Rect(147, 278 - 745, 198); boundsInWindow: R
+ect(147, 278 - 745, 198); packageName: com.calculatorplatform.shiftcalendar.qa; className: android.widget.TextView; tex
+t: Реклама (Yandex Mobile Ads); error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; toolt
+ipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: f
+alse; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; 
+password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: true; visible: false;
+ actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, Accessibility
+Action: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, Accessibili
+tyAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_SET_SELECTION - null, Accessibili
+tyAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+11-27 19:32:21.476 V/GrammaticalInflectionUtils( 2911): AttributionSource: android.content.AttributionSource@7ae96fc6 d
+oes not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-27 19:32:21.645 I/YandexAds(31531): [Integration] Ad type banner was integrated successfully
+11-27 19:32:21.659 E/unknown:BridgelessReactContext(31531): 	at com.yandexmobileads.common.EventEmitter.receiveEvent(Ev
+entEmitter.kt:26)
+11-27 19:32:21.659 E/unknown:BridgelessReactContext(31531): 	at com.yandexmobileads.banner.YandexBannerView$AdEventList
+ener.onAdLoaded(YandexBannerView.kt:138)
+11-27 19:32:22.436 W/PlatformAconfigPackage( 3322): android.os.flagging.AconfigStorageReadException: ERROR_CANNOT_READ_
+STORAGE_FILE: Fail to mmap storage
+11-27 19:32:23.994 V/GrammaticalInflectionUtils( 2911): AttributionSource: android.content.AttributionSource@d5edd5c9 d
+oes not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-27 19:32:25.126 I/YandexAds(31531): [Integration] Ad type banner was integrated successfully
+11-27 19:32:25.134 E/unknown:BridgelessReactContext(31531): 	at com.yandexmobileads.common.EventEmitter.receiveEvent(Ev
+entEmitter.kt:26)
+11-27 19:32:25.134 E/unknown:BridgelessReactContext(31531): 	at com.yandexmobileads.banner.YandexBannerView$AdEventList
+ener.onAdLoaded(YandexBannerView.kt:138)
+11-27 19:32:25.160 D/InputMethodManagerService( 2911): isSecurity: attribute.packageName = com.calculatorplatform.shift
+calendar.qa mCurMethodId = ru.yandex.androidkeyboard/com.android.inputmethod.latin.LatinIME isSecurity = false ( enable
+ = false needShow = false inBlackList = false isExist = true )
+11-27 19:32:30.217 W/PlatformAconfigPackage( 3462): android.os.flagging.AconfigStorageReadException: ERROR_CANNOT_READ_
+STORAGE_FILE: Fail to mmap storage
+
+

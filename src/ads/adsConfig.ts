@@ -31,22 +31,36 @@ export const YANDEX_PRODUCTION_UNITS = yandexAdsRustoreProduction
 /** @deprecated Prefer RUSTORE_BANNER_PLACEMENT_UNITS — kept for existing tests. */
 export const BANNER_PLACEMENT_UNITS = RUSTORE_BANNER_PLACEMENT_UNITS
 
+/**
+ * Dedicated internal QA APK build (`APP_VARIANT=qa`).
+ * Compile-time EXPO_PUBLIC_APP_VARIANT is inlined by Metro — production
+ * release builds must never set this to `qa`.
+ */
+export function isInternalQaBuild (): boolean {
+	return process.env.EXPO_PUBLIC_APP_VARIANT === 'qa'
+}
+
 /** Whether this JS runtime should use demo units + SDK debug helpers. */
 export function isAdsTestMode (isDev: boolean = __DEV__): boolean {
-	return isDev
+	return isDev || isInternalQaBuild()
 }
 
 /**
- * Dev-only QA override for demo ads on a store whose production channel is off.
- * Impossible in production: requires __DEV__ and EXPO_PUBLIC_QA_DEMO_ADS=1.
+ * QA override for demo ads on a store whose production channel is off.
+ * Allowed only in Metro `__DEV__` or the internal QA APK.
+ * Impossible in production: `EXPO_PUBLIC_APP_VARIANT=production` or any
+ * non-dev / non-qa release where the env flag is absent.
  */
 export function isQaDemoAdsOverrideEnabled (
 	isDev: boolean = __DEV__,
 ): boolean {
-	if (!isDev) {
+	if (process.env.EXPO_PUBLIC_APP_VARIANT === 'production') {
 		return false
 	}
-	return process.env.EXPO_PUBLIC_QA_DEMO_ADS === '1'
+	if (process.env.EXPO_PUBLIC_QA_DEMO_ADS !== '1') {
+		return false
+	}
+	return isDev || isInternalQaBuild()
 }
 
 /**

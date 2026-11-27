@@ -10,6 +10,7 @@ export {
 	areOptionalAdsEnabledForActiveStore,
 	areStoreAdsChannelEnabled,
 	isAdsTestMode,
+	isInternalQaBuild,
 	isQaDemoAdsOverrideEnabled,
 	resolveBannerUnitId,
 	resolveInterstitialUnitId,
@@ -21,6 +22,7 @@ export { AdsLifecycleBridge } from './AdsLifecycleBridge'
 export { BannerAdSlot } from './BannerAdSlot'
 export {
 	INTERSTITIAL_GLOBAL_COOLDOWN_MS,
+	getInterstitialGlobalCooldownMs,
 	INTERSTITIAL_MAX_PER_SESSION,
 	INTERSTITIAL_MIN_INTERACTIONS,
 	INTERSTITIAL_MIN_SESSION_MS,
@@ -44,6 +46,7 @@ export {
 	ADS_LAUNCH_COUNTER_STORAGE_KEY,
 	LAUNCH_THRESHOLD_MAX,
 	LAUNCH_THRESHOLD_MIN,
+	getLaunchThresholdBounds,
 	applyColdLaunchIncrement,
 	clearLaunchCounterState,
 	pickLaunchThreshold,

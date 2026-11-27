@@ -1,0 +1,124 @@
+﻿#Requires -Version 5.1
+<#
+.SYNOPSIS
+  Build a standalone internal QA APK (embedded JS, demo ads, separate package).
+
+.DESCRIPTION
+  Produces a release-signed-with-debug-keystore APK that:
+  - Uses applicationId com.calculatorplatform.shiftcalendar.qa
+  - Embeds the JS bundle (no Metro / no Expo Dev Client runtime dependency)
+  - Forces Yandex demo ad units via EXPO_PUBLIC_APP_VARIANT=qa
+  - Keeps Google Play production ads disabled (store channel + demo units)
+  - Never touches production signing credentials
+
+.EXAMPLE
+  .\scripts\build-qa-apk.ps1
+  .\scripts\build-qa-apk.ps1 -Store googleplay
+  .\scripts\build-qa-apk.ps1 -SkipPrebuild
+#>
+[CmdletBinding()]
+param(
+	[ValidateSet('rustore', 'googleplay')]
+	[string]$Store = 'rustore',
+	[switch]$SkipPrebuild,
+	[switch]$SkipInstall,
+	[string]$DeviceSerial = '',
+	[int]$LaunchThreshold = 2,
+	[int]$InterstitialCooldownMs = 5000
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+$Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+Set-Location -LiteralPath $Root
+
+$sdkPath = Join-Path $env:LOCALAPPDATA 'Android\Sdk'
+$adb = Join-Path $sdkPath 'platform-tools\adb.exe'
+if (-not (Test-Path $adb)) {
+	throw "adb.exe not found at $adb"
+}
+$env:Path = "$(Join-Path $sdkPath 'platform-tools');$env:Path"
+$env:ANDROID_HOME = $sdkPath
+$env:ANDROID_SDK_ROOT = $sdkPath
+
+# Compile-time QA flags (inlined into the JS bundle). Impossible in production.
+$env:APP_VARIANT = 'qa'
+$env:APP_STORE = $Store
+$env:EXPO_PUBLIC_APP_VARIANT = 'qa'
+$env:EXPO_PUBLIC_QA_DEMO_ADS = '1'
+$env:EXPO_PUBLIC_QA_LAUNCH_THRESHOLD = [string]$LaunchThreshold
+$env:EXPO_PUBLIC_QA_INTERSTITIAL_COOLDOWN_MS = [string]$InterstitialCooldownMs
+# Keep production AppMetrica key out of noisy QA — empty disables custom events path.
+$env:EXPO_PUBLIC_APPMETRICA_API_KEY = ''
+
+$QaPackage = 'com.calculatorplatform.shiftcalendar.qa'
+$OutDir = Join-Path $Root 'release-artifacts\qa'
+New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+
+Write-Host "=== Phase 3.1 QA APK build ==="
+Write-Host "Store=$Store  package=$QaPackage  SDK=yandex-mobile-ads@8.7.0"
+
+if (-not $SkipPrebuild) {
+	Write-Host 'Running expo prebuild --clean (android)...'
+	npx expo prebuild --platform android --clean --no-install
+	if ($LASTEXITCODE -ne 0) { throw 'expo prebuild failed' }
+}
+
+$localProps = Join-Path $Root 'android\local.properties'
+$escapedSdk = $sdkPath.Replace('\', '\\')
+Set-Content -Path $localProps -Value "sdk.dir=$escapedSdk" -Encoding ASCII
+
+Write-Host 'Assembling release APK (debug keystore for QA)...'
+Push-Location (Join-Path $Root 'android')
+try {
+	& .\gradlew.bat app:assembleRelease --console=plain
+	if ($LASTEXITCODE -ne 0) { throw 'assembleRelease failed' }
+} finally {
+	Pop-Location
+}
+
+$apkSrc = Join-Path $Root 'android\app\build\outputs\apk\release\app-release.apk'
+if (-not (Test-Path $apkSrc)) {
+	throw "APK missing: $apkSrc"
+}
+
+$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$apkDest = Join-Path $OutDir "shiftcalendar-qa-$Store-$stamp.apk"
+Copy-Item -Force $apkSrc $apkDest
+$latest = Join-Path $OutDir "shiftcalendar-qa-$Store-latest.apk"
+Copy-Item -Force $apkSrc $latest
+
+Write-Host "APK: $apkDest"
+Write-Host ("Size: {0:N0} bytes" -f (Get-Item $apkDest).Length)
+
+# Capture dependency evidence (non-sensitive).
+$depOut = Join-Path $OutDir "gradle-deps-$Store-$stamp.txt"
+Push-Location (Join-Path $Root 'android')
+try {
+	& .\gradlew.bat app:dependencies --configuration releaseRuntimeClasspath --console=plain |
+		Out-File -FilePath $depOut -Encoding utf8
+} finally {
+	Pop-Location
+}
+
+if (-not $SkipInstall) {
+	$devices = & $adb devices | Select-String -Pattern "`tdevice$"
+	if (-not $devices) {
+		Write-Warning 'No adb device — APK built but not installed.'
+		Write-Host "Install later: adb install -r `"$apkDest`""
+		exit 0
+	}
+	$serialArgs = @()
+	if ($DeviceSerial) { $serialArgs = @('-s', $DeviceSerial) }
+	Write-Host "Installing on device..."
+	& $adb @serialArgs install -r $apkDest
+	if ($LASTEXITCODE -ne 0) { throw 'adb install failed' }
+	& $adb @serialArgs shell am start -n "$QaPackage/.MainActivity"
+	Write-Host "Launched $QaPackage"
+}
+
+Write-Host '=== QA APK READY ==='
+Write-Host "Package: $QaPackage"
+Write-Host "APK:     $latest"
+Write-Host "Store:   $Store (demo ads only; GP production channel still false)"

@@ -12,8 +12,9 @@ channel in the **same** repository.
 | Phase 1 multi-store architecture | Implemented |
 | Phase 2 privacy/consent foundation | Implemented — **CMP decision / runtime validation still required** |
 | Consent / CMP | First-party durable gate hardened in Phase 2.2; certified CMP **not** registered |
-| Phase 2.2 | `PHASE_2_2_REPORT.md`, `ANDROID_PRIVACY_QA.md` — runtime device QA **PENDING** |
-| Phase 3 | `PHASE_3_REPORT.md`, `AD_PLACEMENT_MATRIX.md`, `ADS_SDK_UPGRADE.md`, `ADS_RUNTIME_QA.md` — GP ads still disabled |
+| Phase 2.2 | `PHASE_2_2_REPORT.md`, `ANDROID_PRIVACY_QA.md` — hardened; device QA continued in 3.1 |
+| Phase 3 | `PHASE_3_REPORT.md`, `AD_PLACEMENT_MATRIX.md`, `ADS_SDK_UPGRADE.md` — GP ads still disabled |
+| Phase 3.1 | `PHASE_3_1_REPORT.md`, updated `ADS_RUNTIME_QA.md` / `ANDROID_PRIVACY_QA.md` — OPPO Android 16 QA APK; **PASS WITH CONDITIONS** |
 | app-ads.txt | https://forest-music.ru/app-ads.txt (Landing SHA `06b862b1…`) |
 | Full i18n | RU+EN privacy strings only; 10 locales still planned |
 | Play listing live | Not published |

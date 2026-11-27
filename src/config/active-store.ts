@@ -49,12 +49,13 @@ export function requiresExplicitStoreId (
 	appVariant: string | undefined = readEmbeddedAppVariant(),
 	isDev: boolean = typeof __DEV__ === 'boolean' ? __DEV__ : true,
 ): boolean {
-	if (appVariant === 'production') {
+	if (appVariant === 'production' || appVariant === 'qa') {
 		return true
 	}
 	if (
 		typeof process !== 'undefined' &&
-		process.env.APP_VARIANT === 'production'
+		(process.env.APP_VARIANT === 'production' ||
+			process.env.APP_VARIANT === 'qa')
 	) {
 		return true
 	}

@@ -155,11 +155,15 @@ export type InterstitialUnitKind = 'share' | 'launch'
  * Resolves whether release-like ad IDs should be used.
  * Production prebuild sets APP_VARIANT=production; release JS also treats
  * `!__DEV__` as production so demo units never ship in release AABs.
+ * Internal `qa` APKs always stay on demo units.
  */
 export function resolveAdRuntimeVariant (
 	appVariant: string | undefined,
 	isDev: boolean = __DEV__,
 ): AdRuntimeVariant {
+	if (appVariant === 'qa') {
+		return 'development'
+	}
 	if (appVariant === 'production' || !isDev) {
 		return 'production'
 	}

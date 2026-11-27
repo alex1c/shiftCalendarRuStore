@@ -302,6 +302,29 @@ if (!pkg.dependencies || pkg.dependencies['yandex-mobile-ads'] !== '8.7.0') {
 }
 ok('Google Play ads channel disabled + native init/location/backup/maven plugins present')
 
+// Production release validation must never allow the internal QA package id or
+// QA compile-time ads overrides to be treated as shippable configuration.
+if (appJson.expo?.android?.package?.endsWith?.('.qa')) {
+	fail('app.json must not use the internal .qa applicationId')
+}
+if (!exists('plugins/withQaApplicationId.js')) {
+	fail('withQaApplicationId plugin missing (QA applicationId isolation)')
+}
+const qaPluginSrc = read('plugins/withQaApplicationId.js')
+if (!qaPluginSrc.includes(PACKAGE_ID + '.qa')) {
+	fail('QA applicationId plugin must target com.calculatorplatform.shiftcalendar.qa')
+}
+ok('production package id is not the internal QA applicationId')
+
+const adsConfigSrc = read('src/ads/adsConfig.ts')
+if (!adsConfigSrc.includes('isInternalQaBuild')) {
+	fail('adsConfig must gate internal QA demo mode explicitly')
+}
+if (!adsConfigSrc.includes("EXPO_PUBLIC_APP_VARIANT === 'production'")) {
+	fail('QA demo override must hard-deny production APP_VARIANT')
+}
+ok('QA demo ads override is production-impossible')
+
 if (!releaseSrc.includes(`versionName: '${VERSION_NAME}'`)) {
 	fail('releaseIdentity versionName mismatch')
 }

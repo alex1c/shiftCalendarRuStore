@@ -42,7 +42,8 @@
       "./plugins/withYandexAdsManualInit",
       "./plugins/withYandexAdsMavenRepo",
       "./plugins/withBlockedPermissions",
-      "./plugins/withAndroidBackupControls"
+      "./plugins/withAndroidBackupControls",
+      "./plugins/withQaApplicationId"
     ],
     "extra": {
       "appMetricaApiKey": "e0b1b59c-bed2-4f4f-a8e3-b14603f56a32",

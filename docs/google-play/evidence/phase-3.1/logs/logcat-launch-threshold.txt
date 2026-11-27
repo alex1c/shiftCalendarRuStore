@@ -1,0 +1,10 @@
+﻿
+11-27 19:35:31.220 I/ReactNativeJS( 6181): Running "main"
+11-27 19:35:31.497 I/YandexAds( 6181): [Integration] Yandex Mobile Ads 8.7.0 initialized successfully
+11-27 19:35:32.144 I/YandexAds( 6181): [Integration] Ad type banner was integrated successfully
+11-27 19:35:32.667 I/YandexAds( 6181): [Integration] Ad type interstitial was integrated successfully
+11-27 19:35:39.046 I/ReactNativeJS( 6602): Running "main"
+11-27 19:35:39.262 I/YandexAds( 6602): [Integration] Yandex Mobile Ads 8.7.0 initialized successfully
+11-27 19:35:39.978 I/YandexAds( 6602): [Integration] Ad type banner was integrated successfully
+
+

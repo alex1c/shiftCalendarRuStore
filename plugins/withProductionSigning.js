@@ -53,9 +53,15 @@ def hasProductionSigning = hasSigningProperties && releaseStoreFile.isFile()
 			throw new Error('withProductionSigning: signingConfigs block not found')
 		}
 		contents = contents.replace(signingConfigPattern, `$1\n${productionSigningConfig}$2\n    buildTypes {`)
+		// QA APKs (`APP_VARIANT=qa`) always use the debug keystore so device
+		// installs work without production credentials. Production builds still
+		// require SHIFT_CALENDAR_SIGNING_PROPERTIES — no silent debug fallback.
 		const withReleaseSigning = `        release {
-            if (hasProductionSigning) {
+            def isQaBuild = (System.getenv("APP_VARIANT") ?: "").equalsIgnoreCase("qa")
+            if (hasProductionSigning && !isQaBuild) {
                 signingConfig signingConfigs.release
+            } else if (isQaBuild) {
+                signingConfig signingConfigs.debug
             }`
 
 		const releaseBlockPattern = /        release \{\r?\n            \/\/ Caution![\s\S]*?\r?\n            signingConfig signingConfigs\.debug/m

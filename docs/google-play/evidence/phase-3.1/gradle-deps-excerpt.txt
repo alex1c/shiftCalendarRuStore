@@ -1,0 +1,2 @@
+﻿|         |    \--- com.google.android.gms:play-services-ads-identifier:18.1.0
+|    \--- com.yandex.android:mobileads:8.7.0

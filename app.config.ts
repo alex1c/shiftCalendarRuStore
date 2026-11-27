@@ -36,23 +36,41 @@ function resolveStoreIdForConfig (
 }
 
 export default ({ config }: ConfigContext): ExpoConfig => {
-	const isProduction = process.env.APP_VARIANT === 'production'
+	const variantRaw = process.env.APP_VARIANT?.trim().toLowerCase()
+	const isProduction = variantRaw === 'production'
+	// Internal device-QA APK: separate package, demo ads, embedded JS.
+	// Never used for store submission.
+	const isQa = variantRaw === 'qa'
 	const storeId = resolveStoreIdForConfig(process.env.APP_STORE, {
-		requireExplicit: isProduction,
+		requireExplicit: isProduction || isQa,
 		developmentDefault: 'rustore',
 	})
 
 	const previousExtra =
 		config.extra && typeof config.extra === 'object' ? config.extra : {}
 
-	// `config` from app.json is a partial ExpoConfig at the TS level; spreading
-	// preserves runtime fields while satisfying ExpoConfig's required `name`.
+	const appVariant = isProduction
+		? 'production'
+		: isQa
+			? 'qa'
+			: 'development'
+
+	// Keep android.package (= Java/Kotlin namespace + BuildConfig) unchanged for
+	// QA. applicationId is overridden to *.qa by withQaApplicationId so the
+	// installed package never replaces production RuStore.
 	const next: ExpoConfig = {
 		...(config as ExpoConfig),
+		name: isQa
+			? `${(config as ExpoConfig).name ?? 'Shift Calendar'} QA`
+			: (config as ExpoConfig).name,
+		scheme: isQa ? 'shiftcalendarqa' : config.scheme,
 		extra: {
 			...previousExtra,
-			appVariant: isProduction ? 'production' : 'development',
+			appVariant,
 			storeId,
+			qaApplicationId: isQa
+				? 'com.calculatorplatform.shiftcalendar.qa'
+				: undefined,
 		},
 	}
 	return next

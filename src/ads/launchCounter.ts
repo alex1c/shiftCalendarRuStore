@@ -22,18 +22,50 @@ export type LaunchCounterState = {
 	nextThreshold: number
 }
 
-const DEFAULT_STATE = (): LaunchCounterState => ({
-	schemaVersion: ADS_LAUNCH_COUNTER_SCHEMA_VERSION,
-	launchCount: 0,
-	nextThreshold: LAUNCH_THRESHOLD_MIN,
-})
+/**
+ * Production / normal bounds are always 10–15.
+ * Internal QA APKs may pin a smaller threshold via EXPO_PUBLIC_QA_LAUNCH_THRESHOLD
+ * (compile-time; impossible when EXPO_PUBLIC_APP_VARIANT=production).
+ */
+export function getLaunchThresholdBounds (): {
+	min: number
+	max: number
+} {
+	if (process.env.EXPO_PUBLIC_APP_VARIANT === 'production') {
+		return { min: LAUNCH_THRESHOLD_MIN, max: LAUNCH_THRESHOLD_MAX }
+	}
+	if (process.env.EXPO_PUBLIC_APP_VARIANT === 'qa') {
+		const forced = Number(process.env.EXPO_PUBLIC_QA_LAUNCH_THRESHOLD)
+		if (
+			Number.isFinite(forced) &&
+			forced >= 1 &&
+			forced <= LAUNCH_THRESHOLD_MAX
+		) {
+			const value = Math.floor(forced)
+			return { min: value, max: value }
+		}
+	}
+	return { min: LAUNCH_THRESHOLD_MIN, max: LAUNCH_THRESHOLD_MAX }
+}
 
-/** Inclusive random integer in [min, max]. */
+const DEFAULT_STATE = (): LaunchCounterState => {
+	const bounds = getLaunchThresholdBounds()
+	return {
+		schemaVersion: ADS_LAUNCH_COUNTER_SCHEMA_VERSION,
+		launchCount: 0,
+		nextThreshold: bounds.min,
+	}
+}
+
+/** Inclusive random integer in [min, max] (bounds injectable for QA). */
 export function pickLaunchThreshold (
 	random: () => number = Math.random,
+	bounds: { min: number; max: number } = getLaunchThresholdBounds(),
 ): number {
-	const span = LAUNCH_THRESHOLD_MAX - LAUNCH_THRESHOLD_MIN + 1
-	return LAUNCH_THRESHOLD_MIN + Math.floor(random() * span)
+	const min = bounds.min
+	const max = bounds.max
+	const span = max - min + 1
+	return min + Math.floor(random() * span)
 }
 
 function parseState (raw: unknown): LaunchCounterState | null {
@@ -47,9 +79,10 @@ function parseState (raw: unknown): LaunchCounterState | null {
 	if (typeof obj.launchCount !== 'number' || typeof obj.nextThreshold !== 'number') {
 		return null
 	}
+	const bounds = getLaunchThresholdBounds()
 	if (
-		obj.nextThreshold < LAUNCH_THRESHOLD_MIN ||
-		obj.nextThreshold > LAUNCH_THRESHOLD_MAX
+		obj.nextThreshold < bounds.min ||
+		obj.nextThreshold > Math.max(bounds.max, LAUNCH_THRESHOLD_MAX)
 	) {
 		return null
 	}
@@ -104,12 +137,13 @@ export function applyColdLaunchIncrement (
 	current: LaunchCounterState,
 	random: () => number = Math.random,
 ): ColdLaunchIncrementResult {
+	const bounds = getLaunchThresholdBounds()
 	const nextCount = current.launchCount + 1
 	const threshold =
-		current.nextThreshold >= LAUNCH_THRESHOLD_MIN &&
-		current.nextThreshold <= LAUNCH_THRESHOLD_MAX
+		current.nextThreshold >= bounds.min &&
+		current.nextThreshold <= Math.max(bounds.max, LAUNCH_THRESHOLD_MAX)
 			? current.nextThreshold
-			: pickLaunchThreshold(random)
+			: pickLaunchThreshold(random, bounds)
 
 	if (nextCount >= threshold) {
 		return {

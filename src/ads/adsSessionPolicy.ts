@@ -57,6 +57,24 @@ export const INTERSTITIAL_GLOBAL_COOLDOWN_MS = 120_000
 /** Maximum interstitial impressions per JS process session. */
 export const INTERSTITIAL_MAX_PER_SESSION = 3
 
+/**
+ * Effective cooldown. Internal QA APKs may lower via
+ * EXPO_PUBLIC_QA_INTERSTITIAL_COOLDOWN_MS (compile-time only).
+ * Production builds ignore the QA override.
+ */
+export function getInterstitialGlobalCooldownMs (): number {
+	if (process.env.EXPO_PUBLIC_APP_VARIANT === 'production') {
+		return INTERSTITIAL_GLOBAL_COOLDOWN_MS
+	}
+	if (process.env.EXPO_PUBLIC_APP_VARIANT === 'qa') {
+		const forced = Number(process.env.EXPO_PUBLIC_QA_INTERSTITIAL_COOLDOWN_MS)
+		if (Number.isFinite(forced) && forced >= 0 && forced <= INTERSTITIAL_GLOBAL_COOLDOWN_MS) {
+			return Math.floor(forced)
+		}
+	}
+	return INTERSTITIAL_GLOBAL_COOLDOWN_MS
+}
+
 /** @deprecated Prefer INTERSTITIAL_GLOBAL_COOLDOWN_MS — kept for older tests. */
 export const INTERSTITIAL_MIN_SESSION_MS = INTERSTITIAL_GLOBAL_COOLDOWN_MS
 
@@ -223,7 +241,7 @@ export function evaluateInterstitialEligibility (
 	}
 	if (
 		state.lastInterstitialAt != null &&
-		now - state.lastInterstitialAt < INTERSTITIAL_GLOBAL_COOLDOWN_MS
+		now - state.lastInterstitialAt < getInterstitialGlobalCooldownMs()
 	) {
 		return { allowed: false, reason: 'global_cooldown' }
 	}

@@ -1,0 +1,36 @@
+﻿
+11-27 19:36:39.959 W/PlatformAconfigPackage( 7023): android.os.flagging.AconfigStorageReadException: ERROR_CANNOT_READ_
+STORAGE_FILE: Fail to mmap storage
+11-27 19:36:40.172 I/YandexAds( 6602): [Integration] Ad type banner was integrated successfully
+11-27 19:36:42.609 V/GrammaticalInflectionUtils( 2911): AttributionSource: android.content.AttributionSource@4bb54b7a d
+oes not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-27 19:36:42.634 V/GrammaticalInflectionUtils( 2911): AttributionSource: android.content.AttributionSource@4bb54b7a d
+oes not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-27 19:36:43.012 V/GrammaticalInflectionUtils( 2911): AttributionSource: android.content.AttributionSource@809b86bb d
+oes not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-27 19:36:43.103 V/GrammaticalInflectionUtils( 2911): AttributionSource: android.content.AttributionSource@ea55d791 d
+oes not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-27 19:36:43.436 V/GrammaticalInflectionUtils( 2911): AttributionSource: android.content.AttributionSource@24bd5ef do
+es not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-27 19:36:43.540 D/cryptoeng_hidl( 2002): upload_dcs_device_unlock
+11-27 19:36:51.645 W/PlatformAconfigPackage( 7264): android.os.flagging.AconfigStorageReadException: ERROR_CANNOT_READ_
+STORAGE_FILE: Fail to mmap storage
+11-27 19:36:52.737 E/Diag_Lib( 3539): [IMS_AP]"ims-rtp-daemon ims_rtp_qmi_handler_thread_func waiting on select thread>
+"
+11-27 19:36:54.618 D/cryptoeng_hidl( 2002): upload_dcs_device_unlock
+11-27 19:36:54.901 I/YandexAds( 6602): [Integration] Ad type interstitial was integrated successfully
+11-27 19:36:54.913 V/GrammaticalInflectionUtils( 2911): AttributionSource: android.content.AttributionSource@891aaf00 d
+oes not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+11-27 19:36:55.137 I/CCodecConfig( 6602): query failed after returning 17 values (BAD_INDEX)
+11-27 19:36:55.152 I/CCodecConfig( 6602): query failed after returning 17 values (BAD_INDEX)
+11-27 19:36:55.169 D/Codec2Client( 6602): setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+11-27 19:36:55.195 I/CCodecConfig( 6602): query failed after returning 21 values (BAD_INDEX)
+11-27 19:36:55.200 I/CCodecConfig( 6602): query failed after returning 21 values (BAD_INDEX)
+11-27 19:36:55.209 D/Codec2Client( 6602): setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)
+11-27 19:36:55.399 I/COUIVerticalSeekBar( 4349): updateBehavior * normalSeekBarHeight = -66.0,mPaddingVertical = 33.0,m
+IsPhysicsEnable = true,mPhysicalAnimator = null,mFlingBehavior = null,Thread_name = main,hashCode = 52492852,time = 179
+5797415398
+11-27 19:36:55.681 W/InteractionJankMonitor( 6602): Initializing without READ_DEVICE_CONFIG permission. enabled=false, 
+interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=com.calculatorplatform.shiftcalendar.qa
+
+

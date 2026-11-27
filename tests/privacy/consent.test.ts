@@ -334,16 +334,46 @@ describe('optional SDK sync + ads gate', () => {
 		expect(resolveBannerUnitId('calendar', false)).toBeNull()
 	})
 
-	it('QA demo ads override is impossible when isDev is false', () => {
-		const previous = process.env.EXPO_PUBLIC_QA_DEMO_ADS
+	it('QA demo ads override is impossible in non-dev production-like builds', () => {
+		const previousDemo = process.env.EXPO_PUBLIC_QA_DEMO_ADS
+		const previousVariant = process.env.EXPO_PUBLIC_APP_VARIANT
 		process.env.EXPO_PUBLIC_QA_DEMO_ADS = '1'
+		delete process.env.EXPO_PUBLIC_APP_VARIANT
 		try {
 			expect(isQaDemoAdsOverrideEnabled(false)).toBe(false)
 		} finally {
-			if (previous === undefined) {
+			if (previousDemo === undefined) {
 				delete process.env.EXPO_PUBLIC_QA_DEMO_ADS
 			} else {
-				process.env.EXPO_PUBLIC_QA_DEMO_ADS = previous
+				process.env.EXPO_PUBLIC_QA_DEMO_ADS = previousDemo
+			}
+			if (previousVariant === undefined) {
+				delete process.env.EXPO_PUBLIC_APP_VARIANT
+			} else {
+				process.env.EXPO_PUBLIC_APP_VARIANT = previousVariant
+			}
+		}
+	})
+
+	it('QA demo ads override works on internal QA APK even when isDev is false', () => {
+		const previousDemo = process.env.EXPO_PUBLIC_QA_DEMO_ADS
+		const previousVariant = process.env.EXPO_PUBLIC_APP_VARIANT
+		process.env.EXPO_PUBLIC_QA_DEMO_ADS = '1'
+		process.env.EXPO_PUBLIC_APP_VARIANT = 'qa'
+		try {
+			expect(isQaDemoAdsOverrideEnabled(false)).toBe(true)
+			process.env.EXPO_PUBLIC_APP_VARIANT = 'production'
+			expect(isQaDemoAdsOverrideEnabled(false)).toBe(false)
+		} finally {
+			if (previousDemo === undefined) {
+				delete process.env.EXPO_PUBLIC_QA_DEMO_ADS
+			} else {
+				process.env.EXPO_PUBLIC_QA_DEMO_ADS = previousDemo
+			}
+			if (previousVariant === undefined) {
+				delete process.env.EXPO_PUBLIC_APP_VARIANT
+			} else {
+				process.env.EXPO_PUBLIC_APP_VARIANT = previousVariant
 			}
 		}
 	})
