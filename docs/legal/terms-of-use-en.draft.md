@@ -18,7 +18,7 @@ Salary estimates are approximate user tools only. They are **not** employer pays
 
 ## 4. Offline product
 
-Core schedules are stored on your device. Optional ads/analytics require your choices. ForestMusic does not provide cloud sync or accounts in this version.
+Core schedules are stored on your device. Optional ads/analytics require your choices (first-party durable gate — not a certified CMP). ForestMusic does not provide cloud sync or accounts in this version. Google Play builds disable Android Auto Backup of app data; RuStore may follow platform defaults. Explicit JSON backup/restore remains user-initiated.
 
 ## 5. Stores
 

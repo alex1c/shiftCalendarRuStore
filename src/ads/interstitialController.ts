@@ -28,6 +28,11 @@ export async function tryShowInterstitial (
 		now?: number
 		/** Injected for unit tests — skip native when provided. */
 		showNative?: (unitId: string) => Promise<void>
+		/**
+		 * Rechecked after async load. When true, the ad must not display
+		 * (withdrawal / pending / channel disabled mid-flight).
+		 */
+		shouldAbort?: () => boolean
 	} = {},
 ): Promise<{ result: ShowInterstitialResult; state: AdsSessionState }> {
 	const decision = evaluateInterstitialEligibility(
@@ -38,6 +43,13 @@ export async function tryShowInterstitial (
 	if (!decision.allowed) {
 		return {
 			result: { shown: false, reason: decision.reason },
+			state,
+		}
+	}
+
+	if (options.shouldAbort?.()) {
+		return {
+			result: { shown: false, reason: 'consent_aborted' },
 			state,
 		}
 	}
@@ -63,6 +75,13 @@ export async function tryShowInterstitial (
 			}
 			const loader = await sdk.InterstitialAdLoader.create()
 			const ad = await loader.loadAd({ adUnitId: unitId })
+			// Consent may have been withdrawn while the creative loaded.
+			if (options.shouldAbort?.()) {
+				return {
+					result: { shown: false, reason: 'consent_aborted_after_load' },
+					state,
+				}
+			}
 			await ad.show()
 		}
 		return {

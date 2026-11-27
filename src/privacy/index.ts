@@ -45,8 +45,11 @@ export {
 export {
 	applyYandexLocationConsentDenied,
 	applyYandexUserConsent,
+	applyYandexUserConsentDenied,
 	mayInitializeAds,
 	mayInitializeAnalytics,
+	resolveYandexUserConsentFlag,
 	resetSdkConsentBridgeForTests,
 } from './sdk-consent-bridge'
+export { listAppOwnedAsyncStorageKeys } from './clear-local-data'
 export { getPrivacyUiStrings, type PrivacyUiLocale } from './strings'

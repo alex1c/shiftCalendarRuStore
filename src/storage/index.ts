@@ -528,8 +528,12 @@ export async function saveDayOverrides (
 	)
 }
 
-/** Test helper — wipe calendar, profile and salary keys. */
-export async function clearAllStorageForTests (): Promise<void> {
+/**
+ * Wipes versioned product AsyncStorage keys (profiles, schedules, salary,
+ * notifications, legacy schedule/overrides, meta). Used by Privacy → clear
+ * local data and by tests.
+ */
+export async function clearAllAppOwnedStorage (): Promise<void> {
 	await AsyncStorage.multiRemove([
 		STORAGE_KEYS.meta,
 		STORAGE_KEYS.schedule,
@@ -540,6 +544,11 @@ export async function clearAllStorageForTests (): Promise<void> {
 		STORAGE_KEYS.activeProfile,
 	])
 	migrated = false
+}
+
+/** @deprecated Prefer clearAllAppOwnedStorage — kept for existing tests. */
+export async function clearAllStorageForTests (): Promise<void> {
+	await clearAllAppOwnedStorage()
 }
 
 export { STORAGE_KEYS, STORAGE_SCHEMA_VERSION } from './keys'

@@ -1,11 +1,16 @@
 /**
- * AppMetrica wrapper — activates only when a real API key is configured.
+ * AppMetrica wrapper — activates only when a real API key is configured AND
+ * optional analytics consent + store flag allow it.
  * Failures never throw to callers; missing key is a quiet no-op.
  *
  * Uses AppMetrica.activate() from @appmetrica/react-native-analytics@4.2.0
  * (activateWithConfig is outdated README API and must not be used).
+ * setDataSendingEnabled is supported on the installed native bridge.
  *
  * ZERO LOCATION: locationTracking is always forced false at activate + runtime.
+ *
+ * Limitation: Disabling application AppMetrica does not stop telemetry that
+ * may be embedded inside Yandex Mobile Ads when ads are initialized.
  */
 
 import { getOptionalSdkPermissions } from '@/src/privacy/optional-sdk-sync'
@@ -109,12 +114,17 @@ function analyticsRuntimeAllowed (): boolean {
 }
 
 /**
- * Activate AppMetrica once on success. Safe when the key is missing or the
+ * Activate AppMetrica once on success. Defensive consent check — callers must
+ * not rely solely on provider wiring. Safe when the key is missing or the
  * native module is unavailable (Expo Go / incomplete native build).
  */
 export function activateAnalytics (
 	options: { locationTracking?: boolean } = {},
 ): { ok: boolean; reason?: string } {
+	if (!analyticsRuntimeAllowed()) {
+		setAnalyticsDataSendingEnabled(false)
+		return { ok: false, reason: 'consent_or_store_denied' }
+	}
 	if (activated) {
 		setAnalyticsLocationTracking(false)
 		return { ok: true }
@@ -129,6 +139,11 @@ export function activateAnalytics (
 	const sdk = loadAppMetrica()
 	if (!sdk) {
 		return { ok: false, reason: 'sdk_unavailable' }
+	}
+	// Recheck immediately before native activate (race with withdrawal).
+	if (!analyticsRuntimeAllowed()) {
+		setAnalyticsDataSendingEnabled(false)
+		return { ok: false, reason: 'consent_or_store_denied' }
 	}
 	try {
 		sdk.activate({
@@ -183,7 +198,7 @@ export function trackEvent (
 		if (!activated && hasAppMetricaApiKey()) {
 			activateAnalytics({ locationTracking: false })
 		}
-		if (!activated || !dataSendingEnabled) {
+		if (!activated || !dataSendingEnabled || !analyticsRuntimeAllowed()) {
 			return
 		}
 		const sdk = loadAppMetrica()

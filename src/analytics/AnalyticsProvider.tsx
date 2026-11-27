@@ -34,9 +34,18 @@ export function AnalyticsProvider ({ children }: AnalyticsProviderProps) {
 			const allowed = storeAllows && analyticsAllowed
 			if (!allowed) {
 				setAnalyticsDataSendingEnabled(false)
+				setAnalyticsLocationTracking(false)
 				return
 			}
-			activateAnalytics({ locationTracking: false })
+			const activated = activateAnalytics({ locationTracking: false })
+			// Recheck after activate — withdrawal may have raced the call.
+			if (
+				!getOptionalSdkPermissions().analyticsAllowed ||
+				!activated.ok
+			) {
+				setAnalyticsDataSendingEnabled(false)
+				return
+			}
 			setAnalyticsLocationTracking(false)
 			setAnalyticsDataSendingEnabled(true)
 			trackEvent(ANALYTICS_EVENTS.appOpen)

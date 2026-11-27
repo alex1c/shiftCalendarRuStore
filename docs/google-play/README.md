@@ -11,7 +11,8 @@ channel in the **same** repository.
 | Phase 0 audit | Accepted |
 | Phase 1 multi-store architecture | Implemented |
 | Phase 2 privacy/consent foundation | Implemented — **CMP decision / runtime validation still required** |
-| Consent / CMP | First-party durable gate shipped; certified CMP **not** registered |
+| Consent / CMP | First-party durable gate hardened in Phase 2.2; certified CMP **not** registered |
+| Phase 2.2 | `PHASE_2_2_REPORT.md`, `ANDROID_PRIVACY_QA.md` — runtime device QA **PENDING** |
 | Full i18n | RU+EN privacy strings only; 10 locales still planned |
 | Play listing live | Not published |
 | Policy eligibility | **Provisional** |

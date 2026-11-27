@@ -1,6 +1,7 @@
 /**
  * Ads React context — session policy, SDK init, protected flows, interstitial.
  * Initializes Yandex only after store channel + consent ads purpose allow it.
+ * Generation guards ignore stale initialize() completions after withdrawal.
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -21,9 +22,11 @@ import {
 } from '@/src/privacy/sdk-consent-bridge'
 import {
 	getOptionalSdkPermissions,
+	getOptionalSdkSyncGeneration,
 	subscribeOptionalSdkPermissions,
 } from '@/src/privacy/optional-sdk-sync'
 
+import { ADS_FIRST_LAUNCH_STORAGE_KEY } from './adsStorageKeys'
 import {
 	areStoreAdsChannelEnabled,
 	isAdsTestMode,
@@ -39,8 +42,6 @@ import {
 } from './adsSessionPolicy'
 import { tryShowInterstitial } from './interstitialController'
 import { loadYandexAds } from './yandexAdsNative'
-
-const FIRST_LAUNCH_KEY = 'ads.has_reached_main'
 
 type AdsContextValue = {
 	ready: boolean
@@ -94,7 +95,9 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 			if (!next.adsAllowed) {
 				// Withdrawal — tear down availability; in-flight BannerAdSlot
 				// checks unitId / sdkAvailable and renders null.
+				initGeneration.current += 1
 				setSdkAvailable(false)
+				applyYandexUserConsent('denied')
 			}
 		})
 	}, [])
@@ -103,7 +106,9 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 		let cancelled = false
 		void (async () => {
 			try {
-				const seen = await AsyncStorage.getItem(FIRST_LAUNCH_KEY)
+				const seen = await AsyncStorage.getItem(
+					ADS_FIRST_LAUNCH_STORAGE_KEY,
+				)
 				if (!cancelled) {
 					setSession((current) => ({
 						...current,
@@ -122,12 +127,14 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 	useEffect(() => {
 		let cancelled = false
 		const generation = ++initGeneration.current
+		const syncGenerationAtStart = getOptionalSdkSyncGeneration()
 
 		void (async () => {
 			applyYandexLocationConsentDenied()
 
 			const channelEnabled = areStoreAdsChannelEnabled()
 			if (!channelEnabled || !adsAllowed) {
+				applyYandexUserConsent('denied')
 				if (!cancelled && generation === initGeneration.current) {
 					setSdkAvailable(false)
 					setReady(true)
@@ -152,8 +159,18 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 					sdk.MobileAds.enableDebugErrorIndicator(true)
 				}
 				await sdk.MobileAds.initialize()
-				if (!cancelled && generation === initGeneration.current) {
+				// Recheck consent after async init — ignore stale completions.
+				const stillAllowed =
+					generation === initGeneration.current &&
+					!cancelled &&
+					getOptionalSdkPermissions().adsAllowed &&
+					getOptionalSdkSyncGeneration() >= syncGenerationAtStart &&
+					areStoreAdsChannelEnabled()
+				if (stillAllowed) {
 					setSdkAvailable(true)
+				} else {
+					setSdkAvailable(false)
+					applyYandexUserConsent('denied')
 				}
 			} catch {
 				if (!cancelled && generation === initGeneration.current) {
@@ -189,7 +206,7 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 
 	const markMainReached = useCallback(async () => {
 		try {
-			await AsyncStorage.setItem(FIRST_LAUNCH_KEY, '1')
+			await AsyncStorage.setItem(ADS_FIRST_LAUNCH_STORAGE_KEY, '1')
 		} catch {
 			// Ignore persistence failures.
 		}
@@ -205,10 +222,18 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 			return false
 		}
 		showingRef.current = true
+		const syncGenerationAtStart = getOptionalSdkSyncGeneration()
 		try {
 			const { result, state: next } = await tryShowInterstitial(
 				sessionRef.current,
 				trigger,
+				{
+					// Abort show if consent was withdrawn while loading.
+					shouldAbort: () =>
+						!getOptionalSdkPermissions().adsAllowed ||
+						getOptionalSdkSyncGeneration() !== syncGenerationAtStart ||
+						!areStoreAdsChannelEnabled(),
+				},
 			)
 			setSession(next)
 			sessionRef.current = next

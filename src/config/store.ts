@@ -47,17 +47,16 @@ export type StoreConfig = {
 	privacyPolicyUrlStatus: PrivacyPolicyUrlStatus
 	/**
 	 * Optional ads/analytics SDKs for this store.
-	 * Google Play stays disabled until the consent phase ships.
+	 * Google Play ads stay disabled until owner approves ads implementation.
 	 */
 	optionalAdsEnabled: boolean
 	optionalAnalyticsEnabled: boolean
 	/**
-	 * Future consent module flags — not enforced in Phase 1 beyond SDK disable.
-	 * Do not treat as a final CMP / session-gate product decision.
+	 * Consent expectations mirrored by PrivacyConsentProvider (durable restore).
+	 * First-party gate only — not a certified CMP.
 	 */
 	futureConsent: {
 		requiresConsentBeforeOptionalSdks: boolean
-		/** null = undecided; do not copy BP Diary session-only restore as final. */
 		restoresPersistedConsentOnColdStart: boolean | null
 	}
 }

@@ -79,6 +79,9 @@ jest.mock('yandex-mobile-ads', () => ({
 		initialize: jest.fn(async () => undefined),
 		enableLogging: jest.fn(),
 		enableDebugErrorIndicator: jest.fn(),
+		setUserConsent: jest.fn(),
+		setLocationConsent: jest.fn(),
+		setAgeRestrictedUser: jest.fn(),
 	},
 	BannerView: () => null,
 	BannerAdSize: {
@@ -98,6 +101,8 @@ jest.mock('@appmetrica/react-native-analytics', () => ({
 	default: {
 		activate: jest.fn(),
 		reportEvent: jest.fn(),
+		setLocationTracking: jest.fn(),
+		setDataSendingEnabled: jest.fn(),
 	},
 }))
 

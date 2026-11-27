@@ -1,6 +1,6 @@
 /**
  * Privacy settings — policy link, purpose controls, withdraw, contact, local wipe.
- * No BannerAdSlot on this screen (protected privacy surface).
+ * No BannerAdSlot on this screen; interstitials blocked via protected flow.
  */
 
 import { useState } from 'react'
@@ -14,6 +14,7 @@ import {
 	View,
 } from 'react-native'
 
+import { useAdsProtectedFlow } from '@/src/ads'
 import { Screen } from '@/src/components/Screen'
 import { SurfaceCard } from '@/src/components/ui'
 import { releaseConfig } from '@/src/config/release'
@@ -26,6 +27,8 @@ import { spacing, typography, useTheme } from '@/src/theme'
 export function PrivacySettingsScreen () {
 	const { colors } = useTheme()
 	const copy = getPrivacyUiStrings('ru')
+	// Block interstitials while privacy controls / deletion confirmations are open.
+	useAdsProtectedFlow()
 	const {
 		analytics,
 		ads,

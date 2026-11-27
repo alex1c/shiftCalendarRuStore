@@ -43,10 +43,19 @@ ForestMusic does **not** receive these files unless the user explicitly sends th
 
 **IP-derived approximate location by vendors:** possible per vendor infrastructure — **not disproven** by absence of Android location permissions. Mark Data Safety approximate location only after owner verifies current Yandex/AppMetrica guides for shipped SDK versions.
 
+## Android backup
+
+| Channel | Behavior |
+|---------|----------|
+| Google Play | `allowBackup=false` via config plugin — Auto Backup disabled for app data |
+| RuStore | Platform default left unchanged (evaluated separately) |
+
+`allowBackup=false` does not alone prove all OEM device-to-device transfer paths are off.
+
 ## Deletion
 
 | Scope | Mechanism | Limitation |
 |-------|-----------|------------|
-| Local app data | Privacy settings → clear local data / uninstall | Does not erase shared PDF/backup copies |
-| Consent | Withdraw / clear local | Re-prompt when required |
+| Local app data | Privacy settings → clear local data (schedules, profiles, salary, notifications, hints, ads first-launch flag, consent) / uninstall | Does not erase shared PDF/backup copies |
+| Consent | Withdraw / clear local | Re-prompt when required; wipe disables optional SDKs first |
 | Vendor servers | Email `rustore-alex1c@yandex.ru` request path | Developer cannot wipe Yandex backends unilaterally |

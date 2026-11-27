@@ -1,5 +1,5 @@
 /**
- * Durable consent persistence, policy, and optional SDK sync.
+ * Durable consent persistence, policy, SDK sync, wipe, and race regressions.
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -25,18 +25,56 @@ import {
 import {
 	applyOptionalSdkPermissionsSync,
 	getOptionalSdkPermissions,
+	getOptionalSdkSyncGeneration,
 	resetOptionalSdkSyncForTests,
 } from '@/src/privacy/optional-sdk-sync'
+import {
+	applyYandexUserConsent,
+	resetSdkConsentBridgeForTests,
+	resolveYandexUserConsentFlag,
+} from '@/src/privacy/sdk-consent-bridge'
+import {
+	clearAllLocalAppData,
+	listAppOwnedAsyncStorageKeys,
+} from '@/src/privacy/clear-local-data'
 import { sanitizeAnalyticsProperties } from '@/src/analytics/events'
-import { resolveBannerUnitId } from '@/src/ads/adsConfig'
+import {
+	__resetAnalyticsForTests,
+	activateAnalytics,
+	isAnalyticsDataSendingEnabled,
+	setAnalyticsDataSendingEnabled,
+	trackEvent,
+} from '@/src/analytics/analytics'
+import {
+	isQaDemoAdsOverrideEnabled,
+	resolveBannerUnitId,
+} from '@/src/ads/adsConfig'
+import { tryShowInterstitial } from '@/src/ads/interstitialController'
+import {
+	createAdsSessionState,
+	evaluateInterstitialEligibility,
+} from '@/src/ads/adsSessionPolicy'
 import { setActiveStoreIdForTests } from '@/src/config/active-store'
+import { ADS_FIRST_LAUNCH_STORAGE_KEY } from '@/src/ads/adsStorageKeys'
+import { UI_HINTS_STORAGE_KEY } from '@/src/learning/uiHints'
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const yandexAds = require('yandex-mobile-ads') as {
+	MobileAds: {
+		setUserConsent: jest.Mock
+		setLocationConsent: jest.Mock
+	}
+}
 
 describe('consent persistence', () => {
 	beforeEach(async () => {
 		resetConsentWriteQueueForTests()
 		resetOptionalSdkSyncForTests()
+		resetSdkConsentBridgeForTests()
 		await clearPersistedPrivacyConsent()
 		await AsyncStorage.clear()
+		yandexAds.MobileAds.setUserConsent.mockClear()
+		yandexAds.MobileAds.setLocationConsent.mockClear()
 	})
 
 	it('starts pending with no record', async () => {
@@ -68,12 +106,138 @@ describe('consent persistence', () => {
 		expect(record.ads).toBeNull()
 	})
 
+	it('rejects missing schemaVersion without silent upgrade', async () => {
+		const keys = getConsentStorageKeysForTests()
+		await AsyncStorage.setItem(
+			keys.main,
+			JSON.stringify({
+				policyVersion: CONSENT_POLICY_VERSION,
+				analytics: 'granted',
+				ads: 'granted',
+				updatedAtIso: new Date().toISOString(),
+			}),
+		)
+		const record = await readPersistedPrivacyConsent()
+		expect(record.storageStatus).toBe('corrupt')
+		expect(isPersistedConsentValidForRestore(record)).toBe(false)
+	})
+
+	it('rejects missing policyVersion without silent upgrade', async () => {
+		const keys = getConsentStorageKeysForTests()
+		await AsyncStorage.setItem(
+			keys.main,
+			JSON.stringify({
+				schemaVersion: CONSENT_SCHEMA_VERSION,
+				analytics: 'granted',
+				ads: 'granted',
+				updatedAtIso: new Date().toISOString(),
+			}),
+		)
+		const record = await readPersistedPrivacyConsent()
+		expect(record.storageStatus).toBe('corrupt')
+	})
+
+	it('rejects outdated policyVersion and forces re-consent', async () => {
+		const keys = getConsentStorageKeysForTests()
+		await AsyncStorage.setItem(
+			keys.main,
+			JSON.stringify({
+				schemaVersion: CONSENT_SCHEMA_VERSION,
+				policyVersion: CONSENT_POLICY_VERSION - 1,
+				analytics: 'granted',
+				ads: 'granted',
+				updatedAtIso: new Date().toISOString(),
+			}),
+		)
+		const record = await readPersistedPrivacyConsent()
+		expect(record.policyVersion).toBe(CONSENT_POLICY_VERSION - 1)
+		expect(isPersistedConsentValidForRestore(record)).toBe(false)
+	})
+
+	it('rejects malformed purpose values', async () => {
+		const keys = getConsentStorageKeysForTests()
+		await AsyncStorage.setItem(
+			keys.main,
+			JSON.stringify({
+				schemaVersion: CONSENT_SCHEMA_VERSION,
+				policyVersion: CONSENT_POLICY_VERSION,
+				analytics: 'maybe',
+				ads: 'granted',
+				updatedAtIso: new Date().toISOString(),
+			}),
+		)
+		const record = await readPersistedPrivacyConsent()
+		expect(record.storageStatus).toBe('corrupt')
+	})
+
 	it('overlays deny journal over older grants', async () => {
 		await writePersistedPrivacyConsent({
 			analytics: 'granted',
 			ads: 'granted',
 		})
 		const keys = getConsentStorageKeysForTests()
+		await AsyncStorage.setItem(
+			keys.denyIntent,
+			JSON.stringify({
+				schemaVersion: CONSENT_SCHEMA_VERSION,
+				policyVersion: CONSENT_POLICY_VERSION,
+				analytics: 'denied',
+				ads: 'denied',
+				updatedAtIso: new Date().toISOString(),
+			}),
+		)
+		const record = await readPersistedPrivacyConsent()
+		expect(record.analytics).toBe('denied')
+		expect(record.ads).toBe('denied')
+	})
+
+	it('serializes concurrent writes so the last decision wins', async () => {
+		const first = writePersistedPrivacyConsent({
+			analytics: 'granted',
+			ads: 'granted',
+		})
+		const second = writePersistedPrivacyConsent({
+			analytics: 'denied',
+			ads: 'denied',
+		})
+		await Promise.all([first, second])
+		const record = await readPersistedPrivacyConsent()
+		expect(record.analytics).toBe('denied')
+		expect(record.ads).toBe('denied')
+	})
+
+	it('does not revive grants when only a deny journal remains (partial write)', async () => {
+		const keys = getConsentStorageKeysForTests()
+		// Simulate: denial journal committed, main grant record scrubbed/missing.
+		await AsyncStorage.setItem(
+			keys.denyIntent,
+			JSON.stringify({
+				schemaVersion: CONSENT_SCHEMA_VERSION,
+				policyVersion: CONSENT_POLICY_VERSION,
+				analytics: 'denied',
+				ads: 'denied',
+				updatedAtIso: new Date().toISOString(),
+			}),
+		)
+		await AsyncStorage.removeItem(keys.main)
+		const record = await readPersistedPrivacyConsent()
+		expect(record.analytics).toBe('denied')
+		expect(record.ads).toBe('denied')
+		expect(isPersistedConsentValidForRestore(record)).toBe(true)
+	})
+
+	it('deny journal overrides a stale main grant left after interrupted withdrawal', async () => {
+		const keys = getConsentStorageKeysForTests()
+		await AsyncStorage.setItem(
+			keys.main,
+			JSON.stringify({
+				schemaVersion: CONSENT_SCHEMA_VERSION,
+				policyVersion: CONSENT_POLICY_VERSION,
+				analytics: 'granted',
+				ads: 'granted',
+				updatedAtIso: new Date().toISOString(),
+			}),
+		)
 		await AsyncStorage.setItem(
 			keys.denyIntent,
 			JSON.stringify({
@@ -126,6 +290,21 @@ describe('consent policy', () => {
 	})
 })
 
+describe('sdk consent bridge', () => {
+	beforeEach(() => {
+		resetSdkConsentBridgeForTests()
+		yandexAds.MobileAds.setUserConsent.mockClear()
+	})
+
+	it('treats null / pending as false user consent', () => {
+		expect(resolveYandexUserConsentFlag(null)).toBe(false)
+		expect(resolveYandexUserConsentFlag('denied')).toBe(false)
+		expect(resolveYandexUserConsentFlag('granted')).toBe(true)
+		applyYandexUserConsent(null)
+		expect(yandexAds.MobileAds.setUserConsent).toHaveBeenCalledWith(false)
+	})
+})
+
 describe('optional SDK sync + ads gate', () => {
 	afterEach(() => {
 		setActiveStoreIdForTests(null)
@@ -154,6 +333,129 @@ describe('optional SDK sync + ads gate', () => {
 		})
 		expect(resolveBannerUnitId('calendar', false)).toBeNull()
 	})
+
+	it('QA demo ads override is impossible when isDev is false', () => {
+		const previous = process.env.EXPO_PUBLIC_QA_DEMO_ADS
+		process.env.EXPO_PUBLIC_QA_DEMO_ADS = '1'
+		try {
+			expect(isQaDemoAdsOverrideEnabled(false)).toBe(false)
+		} finally {
+			if (previous === undefined) {
+				delete process.env.EXPO_PUBLIC_QA_DEMO_ADS
+			} else {
+				process.env.EXPO_PUBLIC_QA_DEMO_ADS = previous
+			}
+		}
+	})
+
+	it('bumps generation on rapid permission flips', () => {
+		const g1 = applyOptionalSdkPermissionsSync({
+			adsAllowed: true,
+			analyticsAllowed: true,
+		})
+		const g2 = applyOptionalSdkPermissionsSync({
+			adsAllowed: false,
+			analyticsAllowed: false,
+		})
+		expect(g2).toBeGreaterThan(g1)
+		expect(getOptionalSdkSyncGeneration()).toBe(g2)
+	})
+})
+
+describe('analytics consent defense', () => {
+	beforeEach(() => {
+		__resetAnalyticsForTests()
+		resetOptionalSdkSyncForTests()
+		setActiveStoreIdForTests('rustore')
+	})
+
+	afterEach(() => {
+		setActiveStoreIdForTests(null)
+		resetOptionalSdkSyncForTests()
+		applyOptionalSdkPermissionsSync({
+			adsAllowed: true,
+			analyticsAllowed: true,
+		})
+		__resetAnalyticsForTests()
+	})
+
+	it('refuses activateAnalytics and trackEvent when analytics denied', () => {
+		applyOptionalSdkPermissionsSync({
+			adsAllowed: true,
+			analyticsAllowed: false,
+		})
+		expect(activateAnalytics().ok).toBe(false)
+		trackEvent('app_open')
+		expect(isAnalyticsDataSendingEnabled()).toBe(false)
+	})
+
+	it('stops events after setDataSendingEnabled(false)', () => {
+		applyOptionalSdkPermissionsSync({
+			adsAllowed: false,
+			analyticsAllowed: true,
+		})
+		setAnalyticsDataSendingEnabled(false)
+		trackEvent('app_open')
+		expect(isAnalyticsDataSendingEnabled()).toBe(false)
+	})
+})
+
+describe('interstitial consent abort', () => {
+	it('does not show when shouldAbort flips after eligibility', async () => {
+		const now = Date.now()
+		const warmed = {
+			...createAdsSessionState({ isFirstLaunchSession: false }),
+			isFirstLaunchSession: false,
+			isOnboardingActive: false,
+			protectedDepth: 0,
+			interactionCount: 100,
+			startedAt: now - 60 * 60 * 1000,
+			interstitialShownThisSession: false,
+		}
+		setActiveStoreIdForTests('rustore')
+		applyOptionalSdkPermissionsSync({
+			adsAllowed: true,
+			analyticsAllowed: true,
+		})
+		const { result } = await tryShowInterstitial(
+			warmed,
+			'statistics_viewed',
+			{
+				isDev: true,
+				now,
+				shouldAbort: () => true,
+				showNative: async () => {
+					throw new Error('should_not_run')
+				},
+			},
+		)
+		expect(result.shown).toBe(false)
+		if (!result.shown) {
+			expect(result.reason).toBe('consent_aborted')
+		}
+		setActiveStoreIdForTests(null)
+	})
+
+	it('blocks interstitials while protectedDepth > 0', () => {
+		const now = Date.now()
+		const protectedState = {
+			...createAdsSessionState({ isFirstLaunchSession: false }),
+			isFirstLaunchSession: false,
+			isOnboardingActive: false,
+			protectedDepth: 1,
+			interactionCount: 100,
+			startedAt: now - 60 * 60 * 1000,
+		}
+		const decision = evaluateInterstitialEligibility(
+			protectedState,
+			'statistics_viewed',
+			now,
+		)
+		expect(decision.allowed).toBe(false)
+		if (!decision.allowed) {
+			expect(decision.reason).toBe('protected_flow')
+		}
+	})
 })
 
 describe('analytics allowlist', () => {
@@ -164,5 +466,42 @@ describe('analytics allowlist', () => {
 			salary_amount: 100,
 		})
 		expect(clean).toEqual({ feature_enabled: true })
+	})
+})
+
+describe('local data deletion', () => {
+	beforeEach(async () => {
+		resetConsentWriteQueueForTests()
+		resetOptionalSdkSyncForTests()
+		await AsyncStorage.clear()
+		applyOptionalSdkPermissionsSync({
+			adsAllowed: true,
+			analyticsAllowed: true,
+		})
+	})
+
+	it('lists known ancillary keys and disables SDKs on wipe', async () => {
+		await AsyncStorage.setItem(UI_HINTS_STORAGE_KEY, '{"schemaVersion":1}')
+		await AsyncStorage.setItem(ADS_FIRST_LAUNCH_STORAGE_KEY, '1')
+		await writePersistedPrivacyConsent({
+			analytics: 'granted',
+			ads: 'granted',
+		})
+		const keys = listAppOwnedAsyncStorageKeys()
+		expect(keys).toEqual(
+			expect.arrayContaining([
+				UI_HINTS_STORAGE_KEY,
+				ADS_FIRST_LAUNCH_STORAGE_KEY,
+			]),
+		)
+		const result = await clearAllLocalAppData()
+		expect(result.ok).toBe(true)
+		expect(getOptionalSdkPermissions().adsAllowed).toBe(false)
+		expect(getOptionalSdkPermissions().analyticsAllowed).toBe(false)
+		expect(await AsyncStorage.getItem(UI_HINTS_STORAGE_KEY)).toBeNull()
+		expect(await AsyncStorage.getItem(ADS_FIRST_LAUNCH_STORAGE_KEY)).toBeNull()
+		const consent = await readPersistedPrivacyConsent()
+		expect(consent.analytics).toBeNull()
+		expect(consent.ads).toBeNull()
 	})
 })

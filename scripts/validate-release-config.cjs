@@ -280,7 +280,10 @@ if (!exists('plugins/withYandexAdsManualInit.js')) {
 if (!exists('plugins/withBlockedPermissions.js')) {
 	fail('withBlockedPermissions plugin missing')
 }
-ok('Google Play ads channel disabled + native init/location plugins present')
+if (!exists('plugins/withAndroidBackupControls.js')) {
+	fail('withAndroidBackupControls plugin missing')
+}
+ok('Google Play ads channel disabled + native init/location/backup plugins present')
 
 if (!releaseSrc.includes(`versionName: '${VERSION_NAME}'`)) {
 	fail('releaseIdentity versionName mismatch')

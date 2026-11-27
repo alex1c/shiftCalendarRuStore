@@ -1,8 +1,9 @@
 /**
  * App-wide privacy consent gate — durable restore of valid decisions.
  *
- * Owner model (Phase 2): independent ads + analytics; restore on cold start;
- * fail closed on corrupt storage; no every-launch dialog when a valid record exists.
+ * Owner model (Phase 2.2): independent ads + analytics; restore on cold start;
+ * fail closed on corrupt / outdated storage; grants activate only after durable
+ * persist succeeds; withdrawals disable SDK gates immediately.
  *
  * Architecture adapted from bloodPressureDiaryRuStore consent-context
  * (SHA 8d74ef20) without the Play session-only temporary gate.
@@ -36,11 +37,13 @@ import {
 } from './consent-policy'
 import {
 	applyOptionalSdkPermissionsSync,
+	getOptionalSdkPermissions,
 	subscribeOptionalSdkPermissions,
 } from './optional-sdk-sync'
 import {
 	applyYandexLocationConsentDenied,
 	applyYandexUserConsent,
+	applyYandexUserConsentDenied,
 } from './sdk-consent-bridge'
 
 type ConsentContextValue = {
@@ -73,6 +76,31 @@ function isProductionRuntime (): boolean {
 		return true
 	}
 	return !__DEV__
+}
+
+/** Immediate gate snapshot that never newly enables unpersisted grants. */
+function gatesWithoutNewGrants (input: {
+	analytics: PurposeDecision
+	ads: PurposeDecision
+	previousAnalytics: PurposeDecision | null
+	previousAds: PurposeDecision | null
+}): { analyticsAllowed: boolean; adsAllowed: boolean } {
+	return {
+		analyticsAllowed:
+			input.analytics === 'granted' &&
+			input.previousAnalytics === 'granted',
+		adsAllowed:
+			input.ads === 'granted' && input.previousAds === 'granted',
+	}
+}
+
+function failClosedOptionalSdks (): void {
+	applyYandexLocationConsentDenied()
+	applyYandexUserConsentDenied()
+	applyOptionalSdkPermissionsSync({
+		analyticsAllowed: false,
+		adsAllowed: false,
+	})
 }
 
 export function PrivacyConsentProvider ({
@@ -114,8 +142,9 @@ export function PrivacyConsentProvider ({
 	useEffect(() => {
 		let cancelled = false
 		void (async () => {
-			// ZERO LOCATION — deny advertising location consent every cold start.
+			// Fail closed signals before any optional SDK work.
 			applyYandexLocationConsentDenied()
+			applyYandexUserConsentDenied()
 
 			const persisted = await readPersistedPrivacyConsent()
 			if (cancelled) {
@@ -140,6 +169,7 @@ export function PrivacyConsentProvider ({
 				const adsDecision = persisted.ads as PurposeDecision
 				setAnalytics(analyticsDecision)
 				setAds(adsDecision)
+				applyYandexLocationConsentDenied()
 				applyYandexUserConsent(adsDecision)
 				applyOptionalSdkPermissionsSync({
 					analyticsAllowed: analyticsDecision === 'granted',
@@ -149,19 +179,17 @@ export function PrivacyConsentProvider ({
 				// Development: optional SDKs follow store flags without a modal.
 				setAnalytics('granted')
 				setAds('granted')
+				applyYandexLocationConsentDenied()
 				applyYandexUserConsent('granted')
 				applyOptionalSdkPermissionsSync({
 					analyticsAllowed: true,
 					adsAllowed: true,
 				})
 			} else {
-				// Fail closed — pending until explicit save.
+				// Pending / outdated / corrupt — null is never permission.
 				setAnalytics(null)
 				setAds(null)
-				applyOptionalSdkPermissionsSync({
-					analyticsAllowed: false,
-					adsAllowed: false,
-				})
+				failClosedOptionalSdks()
 			}
 
 			setReady(true)
@@ -177,34 +205,71 @@ export function PrivacyConsentProvider ({
 	const savePurposes = useCallback(
 		async (input: { analytics: PurposeDecision; ads: PurposeDecision }) => {
 			const generation = ++saveGeneration.current
+			const previousAnalytics = analytics
+			const previousAds = ads
 
-			setAnalytics(input.analytics)
-			setAds(input.ads)
 			setPersistError(null)
-			setPendingRetry(null)
-			applyYandexLocationConsentDenied()
-			applyYandexUserConsent(input.ads)
-			applyOptionalSdkPermissionsSync({
-				analyticsAllowed: input.analytics === 'granted',
-				adsAllowed: input.ads === 'granted',
+
+			// Withdrawals / denials disable immediately. New grants wait for disk.
+			const immediate = gatesWithoutNewGrants({
+				analytics: input.analytics,
+				ads: input.ads,
+				previousAnalytics,
+				previousAds,
 			})
+			applyYandexLocationConsentDenied()
+			if (input.ads !== 'granted') {
+				applyYandexUserConsentDenied()
+			} else if (previousAds === 'granted') {
+				// Keep prior grant signal until persist confirms (or fails closed).
+				applyYandexUserConsent('granted')
+			} else {
+				applyYandexUserConsentDenied()
+			}
+			applyOptionalSdkPermissionsSync(immediate)
+
+			// Optimistic UI for denials; grants show only after durable success.
+			setAnalytics(
+				input.analytics === 'denied' || previousAnalytics === 'granted'
+					? input.analytics
+					: previousAnalytics,
+			)
+			setAds(
+				input.ads === 'denied' || previousAds === 'granted'
+					? input.ads
+					: previousAds,
+			)
 
 			try {
 				const saved = await writePersistedPrivacyConsent(input)
 				if (generation !== saveGeneration.current) {
+					// A newer save owns the runtime gates — do not re-enable.
 					return
 				}
+				setAnalytics(saved.analytics)
+				setAds(saved.ads)
 				setStorageStatus(saved.storageStatus)
 				setUpdatedAtIso(saved.updatedAtIso)
+				setPendingRetry(null)
+				applyYandexLocationConsentDenied()
+				applyYandexUserConsent(saved.ads)
+				applyOptionalSdkPermissionsSync({
+					analyticsAllowed: saved.analytics === 'granted',
+					adsAllowed: saved.ads === 'granted',
+				})
 			} catch {
 				if (generation !== saveGeneration.current) {
 					return
 				}
+				// Persistence failure — fail closed; never leave unpersisted grants on.
+				failClosedOptionalSdks()
+				setAnalytics(null)
+				setAds(null)
 				setPersistError('persist_failed')
 				setPendingRetry(input)
 			}
 		},
-		[],
+		[analytics, ads],
 	)
 
 	const retryPersist = useCallback(async () => {
@@ -285,4 +350,9 @@ export function usePrivacyConsent (): ConsentContextValue {
 /** Soft accessor for optional UI that may render outside the provider in tests. */
 export function usePrivacyConsentOptional (): ConsentContextValue | null {
 	return useContext(ConsentContext)
+}
+
+/** Test helper — inspect whether gates were newly enabled without persist. */
+export function __peekOptionalSdkPermissionsForTests () {
+	return getOptionalSdkPermissions()
 }

@@ -1,9 +1,10 @@
 /**
  * First-run / pending consent dialog — no ads on this surface.
  * Equal accept / decline paths; independent purpose toggles before Save.
+ * Protected from interstitials while visible.
  */
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
 	Linking,
 	Modal,
@@ -14,6 +15,7 @@ import {
 	View,
 } from 'react-native'
 
+import { useAds } from '@/src/ads'
 import { releaseConfig } from '@/src/config/release'
 import { spacing, typography, useTheme } from '@/src/theme'
 
@@ -28,6 +30,7 @@ type ConsentModalProps = {
 export function ConsentModal ({ locale = 'ru' }: ConsentModalProps) {
 	const { colors } = useTheme()
 	const copy = getPrivacyUiStrings(locale)
+	const { enterProtected, exitProtected } = useAds()
 	const {
 		ready,
 		pending,
@@ -47,6 +50,17 @@ export function ConsentModal ({ locale = 'ru' }: ConsentModalProps) {
 		ready &&
 		requirement.requiresExplicitConsent &&
 		(pending || persistError != null)
+
+	// Hold interstitial protection for the entire consent surface lifetime.
+	useEffect(() => {
+		if (!visible) {
+			return
+		}
+		enterProtected()
+		return () => {
+			exitProtected()
+		}
+	}, [visible, enterProtected, exitProtected])
 
 	if (!visible) {
 		return null

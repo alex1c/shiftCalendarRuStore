@@ -1,8 +1,12 @@
 /**
  * Applies purpose consent to Yandex Mobile Ads privacy APIs.
  *
- * Per Yandex GDPR docs, setUserConsent must be passed on every cold launch
- * when a decision exists. Location consent is always forced false (ZERO LOCATION).
+ * Per Yandex GDPR docs, setUserConsent must be passed on every cold launch.
+ * Undecided / pending / null is treated as false (never as permission).
+ * Location consent is always forced false (ZERO LOCATION).
+ *
+ * Verified against installed yandex-mobile-ads@8.4.0:
+ * MobileAds.setUserConsent / setLocationConsent / initialize.
  *
  * Does not call MobileAds.initialize() — AdsProvider owns init after gates.
  */
@@ -20,14 +24,21 @@ export function resetSdkConsentBridgeForTests (): void {
 }
 
 /**
+ * Resolves Yandex userConsent boolean. Null / undecided → false (fail closed).
+ */
+export function resolveYandexUserConsentFlag (
+	ads: PurposeDecision | null,
+): boolean {
+	return ads === 'granted'
+}
+
+/**
  * Pushes GDPR-style userConsent into Yandex Mobile Ads.
+ * Null / pending / denied all apply false — never treat null as permission.
  * Safe when the native module is unavailable (Jest / incomplete native build).
  */
 export function applyYandexUserConsent (ads: PurposeDecision | null): void {
-	if (ads === null) {
-		return
-	}
-	const enabled = ads === 'granted'
+	const enabled = resolveYandexUserConsentFlag(ads)
 	if (lastAppliedAdsConsent === enabled) {
 		return
 	}
@@ -41,6 +52,13 @@ export function applyYandexUserConsent (ads: PurposeDecision | null): void {
 	} catch {
 		/* Native module may be unavailable */
 	}
+}
+
+/**
+ * Explicit denial helper for pending / fail-closed paths.
+ */
+export function applyYandexUserConsentDenied (): void {
+	applyYandexUserConsent('denied')
 }
 
 /**

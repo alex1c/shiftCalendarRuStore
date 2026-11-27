@@ -34,10 +34,28 @@ export function isAdsTestMode (isDev: boolean = __DEV__): boolean {
 }
 
 /**
+ * Dev-only QA override for demo ads on a store whose production channel is off
+ * (e.g. Google Play). Impossible in production: requires __DEV__ and the
+ * explicit EXPO_PUBLIC_QA_DEMO_ADS=1 env flag. Never enable for release AABs.
+ */
+export function isQaDemoAdsOverrideEnabled (
+	isDev: boolean = __DEV__,
+): boolean {
+	if (!isDev) {
+		return false
+	}
+	return process.env.EXPO_PUBLIC_QA_DEMO_ADS === '1'
+}
+
+/**
  * Store-level ads channel flag (Play stays off until CMP/units approved).
+ * QA demo override is __DEV__-only and cannot activate in production builds.
  */
 export function areStoreAdsChannelEnabled (): boolean {
-	return getActiveStoreConfig().optionalAdsEnabled
+	if (getActiveStoreConfig().optionalAdsEnabled) {
+		return true
+	}
+	return isQaDemoAdsOverrideEnabled()
 }
 
 /**

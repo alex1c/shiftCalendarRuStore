@@ -2,8 +2,11 @@
  * Durable AsyncStorage persistence for independent ads / analytics purposes.
  *
  * Deny journal is written before the main record so a failed preference write
- * cannot revive an older grant. Corrupt / untrusted reads fail closed
- * (undecided purposes) so optional SDKs stay off.
+ * cannot revive an older grant. Corrupt / untrusted / version-mismatched reads
+ * fail closed (undecided purposes) so optional SDKs stay off.
+ *
+ * Version fields are mandatory — missing schema/policy versions are never
+ * silently upgraded to the current constants.
  *
  * Pattern adapted from bloodPressureDiaryRuStore consent-persistence
  * (SHA 8d74ef20) — AsyncStorage instead of FileSystem to match this app.
@@ -35,20 +38,26 @@ const UNDECIDED: PersistedPrivacyConsent = {
 
 let writeChain: Promise<unknown> = Promise.resolve()
 
+/**
+ * Parses a disk document. Returns null for any malformed / incomplete record
+ * (including missing version fields). Does not coerce versions to current.
+ */
 function parsePurposes (raw: unknown): PersistedPrivacyConsent | null {
 	if (!raw || typeof raw !== 'object') {
 		return null
 	}
 	const obj = raw as Record<string, unknown>
 
-	const schemaVersion =
-		typeof obj.schemaVersion === 'number'
-			? obj.schemaVersion
-			: CONSENT_SCHEMA_VERSION
-	const policyVersion =
-		typeof obj.policyVersion === 'number'
-			? obj.policyVersion
-			: CONSENT_POLICY_VERSION
+	// Strict: missing versions must never be silently upgraded.
+	if (typeof obj.schemaVersion !== 'number') {
+		return null
+	}
+	if (typeof obj.policyVersion !== 'number') {
+		return null
+	}
+	if (!Number.isFinite(obj.schemaVersion) || !Number.isFinite(obj.policyVersion)) {
+		return null
+	}
 
 	const analytics =
 		obj.analytics === 'granted' || obj.analytics === 'denied'
@@ -57,6 +66,7 @@ function parsePurposes (raw: unknown): PersistedPrivacyConsent | null {
 	const ads =
 		obj.ads === 'granted' || obj.ads === 'denied' ? obj.ads : null
 
+	// Malformed purpose values (present but not granted/denied) reject the record.
 	if (
 		obj.analytics !== undefined &&
 		obj.analytics !== null &&
@@ -69,8 +79,8 @@ function parsePurposes (raw: unknown): PersistedPrivacyConsent | null {
 	}
 
 	return {
-		schemaVersion,
-		policyVersion,
+		schemaVersion: obj.schemaVersion,
+		policyVersion: obj.policyVersion,
 		analytics,
 		ads,
 		updatedAtIso:
@@ -81,7 +91,7 @@ function parsePurposes (raw: unknown): PersistedPrivacyConsent | null {
 
 /**
  * True when a persisted record is usable for durable restore.
- * Schema/policy version mismatches force re-consent.
+ * Schema/policy version mismatches force re-consent (not silent upgrade).
  */
 export function isPersistedConsentValidForRestore (
 	record: PersistedPrivacyConsent,
@@ -171,8 +181,24 @@ export type WritePrivacyConsentInput = {
 }
 
 /**
+ * Best-effort: remove the main grant record so a failed denial cannot revive
+ * an older grant on the next cold start. Deny journal may still remain.
+ */
+async function scrubMainGrantRecord (): Promise<void> {
+	try {
+		await AsyncStorage.removeItem(STORAGE_KEY)
+	} catch {
+		/* ignore — fail closed at runtime regardless */
+	}
+}
+
+/**
  * Persists the independent purpose pair. Write failures propagate —
- * callers must not claim success or enable SDKs after a failed write.
+ * callers must not enable SDKs after a failed write.
+ *
+ * Limitation: AsyncStorage is not transactional across keys. The deny journal
+ * reduces (does not mathematically eliminate) grant-revival races under
+ * abrupt process death between journal and main writes.
  */
 export async function writePersistedPrivacyConsent (
 	input: WritePrivacyConsentInput,
@@ -205,7 +231,7 @@ export async function writePersistedPrivacyConsent (
 				try {
 					await AsyncStorage.setItem(STORAGE_KEY, payload)
 				} catch (error) {
-					await AsyncStorage.removeItem(STORAGE_KEY).catch(() => undefined)
+					await scrubMainGrantRecord()
 					throw error
 				}
 				await AsyncStorage.removeItem(DENY_INTENT_KEY).catch(
@@ -215,7 +241,15 @@ export async function writePersistedPrivacyConsent (
 			}
 		}
 
-		await AsyncStorage.setItem(STORAGE_KEY, payload)
+		try {
+			await AsyncStorage.setItem(STORAGE_KEY, payload)
+		} catch (error) {
+			if (hasDeny) {
+				// Deny journal already written — keep it; scrub stale grant body.
+				await scrubMainGrantRecord()
+			}
+			throw error
+		}
 		await AsyncStorage.removeItem(DENY_INTENT_KEY).catch(() => undefined)
 		return next
 	}

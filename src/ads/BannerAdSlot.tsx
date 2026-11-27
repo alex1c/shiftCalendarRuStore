@@ -22,7 +22,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { spacing } from '@/src/theme'
 
+import { getOptionalSdkPermissions } from '@/src/privacy/optional-sdk-sync'
+
 import {
+	areOptionalAdsEnabledForActiveStore,
 	resolveBannerUnitId,
 	type BannerPlacement,
 } from './adsConfig'
@@ -56,7 +59,8 @@ export function BannerAdSlot ({
 	const [requestKey, setRequestKey] = useState(0)
 	// Bumped only on real focus entries that may start a load (not on failed).
 	const [focusEpoch, setFocusEpoch] = useState(0)
-	const unitId = resolveBannerUnitId(placement)
+	const adsStillAllowed = areOptionalAdsEnabledForActiveStore()
+	const unitId = adsStillAllowed ? resolveBannerUnitId(placement) : null
 
 	// Empty deps: only real navigation focus / blur may drive retry.
 	// Do NOT depend on `failed` — that re-created the infinite retry loop.
@@ -89,8 +93,14 @@ export function BannerAdSlot ({
 
 	useEffect(() => {
 		let cancelled = false
-		// Null unitId = store ads disabled / unconfigured (e.g. Google Play Phase 1).
-		if (!ready || !sdkAvailable || focusEpoch === 0 || !unitId) {
+		// Null unitId = store ads disabled / unconfigured / consent withdrawn.
+		if (
+			!ready ||
+			!sdkAvailable ||
+			focusEpoch === 0 ||
+			!unitId ||
+			!getOptionalSdkPermissions().adsAllowed
+		) {
 			return
 		}
 		const session = sessionRef.current
@@ -114,7 +124,8 @@ export function BannerAdSlot ({
 				if (
 					cancelled ||
 					session.isDisposed() ||
-					session.getRequestKey() !== activeRequestKey
+					session.getRequestKey() !== activeRequestKey ||
+					!getOptionalSdkPermissions().adsAllowed
 				) {
 					return
 				}
@@ -152,7 +163,15 @@ export function BannerAdSlot ({
 	// Ads must never block layout — render nothing until focused + sized.
 	// Blurred tabs return null so one shared unit ID has one live BannerView.
 	// Missing unitId keeps Google Play builds ad-free until units + consent land.
-	if (!isFocused || !ready || !sdkAvailable || failed || !adSize || !unitId) {
+	if (
+		!isFocused ||
+		!ready ||
+		!sdkAvailable ||
+		failed ||
+		!adSize ||
+		!unitId ||
+		!getOptionalSdkPermissions().adsAllowed
+	) {
 		return null
 	}
 
