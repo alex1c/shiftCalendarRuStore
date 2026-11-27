@@ -123,6 +123,7 @@ describe('AppMetrica activate API (4.2.0)', () => {
 			sessionTimeout: 120,
 			firstActivationAsUpdate: false,
 			logs: expect.any(Boolean),
+			locationTracking: false,
 		})
 		expect(
 			Object.prototype.hasOwnProperty.call(

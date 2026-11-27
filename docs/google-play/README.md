@@ -9,11 +9,12 @@ channel in the **same** repository.
 | Item | State |
 |------|--------|
 | Phase 0 audit | Accepted |
-| Phase 1 multi-store architecture | Implemented on `feature/google-play-adaptation` |
-| Consent / CMP | Not implemented (Phase 2+) |
-| Full i18n | Not implemented |
+| Phase 1 multi-store architecture | Implemented |
+| Phase 2 privacy/consent foundation | Implemented — **CMP decision / runtime validation still required** |
+| Consent / CMP | First-party durable gate shipped; certified CMP **not** registered |
+| Full i18n | RU+EN privacy strings only; 10 locales still planned |
 | Play listing live | Not published |
-| Policy eligibility | **Provisional** — verify current Google Play requirements and developer account eligibility before any Play upload |
+| Policy eligibility | **Provisional** |
 
 ## Build-time store selection
 

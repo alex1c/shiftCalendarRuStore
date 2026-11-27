@@ -1,0 +1,32 @@
+/**
+ * Shared consent vocabulary for Shift Calendar privacy gate.
+ * Purposes are independent: advertising (Yandex Ads) vs app analytics (AppMetrica).
+ */
+
+export type PurposeDecision = 'granted' | 'denied'
+
+export type ConsentPurposeState = PurposeDecision | 'pending'
+
+export type ConsentStorageStatus =
+	| 'ok'
+	| 'unavailable'
+	| 'corrupt'
+	| 'untrusted'
+
+/** Bump when persisted schema is incompatible (forces re-consent). */
+export const CONSENT_SCHEMA_VERSION = 1
+
+/**
+ * Bump when legal/policy text materially changes and users must re-confirm.
+ * Independent of schema version.
+ */
+export const CONSENT_POLICY_VERSION = 1
+
+export type PersistedPrivacyConsent = {
+	schemaVersion: number
+	policyVersion: number
+	analytics: PurposeDecision | null
+	ads: PurposeDecision | null
+	updatedAtIso: string | null
+	storageStatus: ConsentStorageStatus
+}

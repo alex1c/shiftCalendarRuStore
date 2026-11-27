@@ -5,11 +5,11 @@
  * Uses AppMetrica.activate() from @appmetrica/react-native-analytics@4.2.0
  * (activateWithConfig is outdated README API and must not be used).
  *
- * Hermes/Metro runtime shape for 4.2.0:
- *   require(...) → { default: class/function AppMetrica }
- *   typeof default === 'function' (not 'object')
- *   default.activate / default.reportEvent are static methods
+ * ZERO LOCATION: locationTracking is always forced false at activate + runtime.
  */
+
+import { getOptionalSdkPermissions } from '@/src/privacy/optional-sdk-sync'
+import { getActiveStoreConfig } from '@/src/config/active-store'
 
 import {
 	hasAppMetricaApiKey,
@@ -26,6 +26,7 @@ type AppMetricaActivationConfig = {
 	sessionTimeout?: number
 	firstActivationAsUpdate?: boolean
 	logs?: boolean
+	locationTracking?: boolean
 }
 
 type AppMetricaModule = {
@@ -34,9 +35,12 @@ type AppMetricaModule = {
 		name: string,
 		params?: Record<string, string | number | boolean>,
 	) => void
+	setLocationTracking?: (enabled: boolean) => void
+	setDataSendingEnabled?: (enabled: boolean) => void
 }
 
 let activated = false
+let dataSendingEnabled = false
 /**
  * Set only after native activate() throws — avoids hammering a broken SDK.
  * SDK-unavailable / missing-key do NOT lock retries forever.
@@ -97,12 +101,22 @@ function loadAppMetrica (): AppMetricaModule | null {
 	}
 }
 
+function analyticsRuntimeAllowed (): boolean {
+	if (!getActiveStoreConfig().optionalAnalyticsEnabled) {
+		return false
+	}
+	return getOptionalSdkPermissions().analyticsAllowed
+}
+
 /**
  * Activate AppMetrica once on success. Safe when the key is missing or the
  * native module is unavailable (Expo Go / incomplete native build).
  */
-export function activateAnalytics (): { ok: boolean; reason?: string } {
+export function activateAnalytics (
+	options: { locationTracking?: boolean } = {},
+): { ok: boolean; reason?: string } {
 	if (activated) {
+		setAnalyticsLocationTracking(false)
 		return { ok: true }
 	}
 	if (activationFailedPermanently) {
@@ -114,7 +128,6 @@ export function activateAnalytics (): { ok: boolean; reason?: string } {
 	}
 	const sdk = loadAppMetrica()
 	if (!sdk) {
-		// Do not lock retries — Metro/native may become available later.
 		return { ok: false, reason: 'sdk_unavailable' }
 	}
 	try {
@@ -123,13 +136,38 @@ export function activateAnalytics (): { ok: boolean; reason?: string } {
 			sessionTimeout: 120,
 			firstActivationAsUpdate: false,
 			logs: __DEV__,
+			// ZERO LOCATION — never enable AppMetrica location tracking.
+			locationTracking: options.locationTracking === true ? false : false,
 		})
 		activated = true
+		dataSendingEnabled = true
+		setAnalyticsLocationTracking(false)
 		return { ok: true }
 	} catch {
 		activationFailedPermanently = true
 		activated = false
 		return { ok: false, reason: 'activation_threw' }
+	}
+}
+
+/** Force AppMetrica location tracking off (idempotent, best-effort). */
+export function setAnalyticsLocationTracking (enabled: boolean): void {
+	try {
+		const sdk = loadAppMetrica()
+		sdk?.setLocationTracking?.(enabled)
+	} catch {
+		/* ignore */
+	}
+}
+
+/** Toggle AppMetrica data sending after withdrawal / restore. */
+export function setAnalyticsDataSendingEnabled (enabled: boolean): void {
+	dataSendingEnabled = enabled
+	try {
+		const sdk = loadAppMetrica()
+		sdk?.setDataSendingEnabled?.(enabled)
+	} catch {
+		/* ignore */
 	}
 }
 
@@ -139,10 +177,13 @@ export function trackEvent (
 	properties?: Record<string, unknown>,
 ): void {
 	try {
-		if (!activated && hasAppMetricaApiKey()) {
-			activateAnalytics()
+		if (!analyticsRuntimeAllowed() || !dataSendingEnabled) {
+			return
 		}
-		if (!activated) {
+		if (!activated && hasAppMetricaApiKey()) {
+			activateAnalytics({ locationTracking: false })
+		}
+		if (!activated || !dataSendingEnabled) {
 			return
 		}
 		const sdk = loadAppMetrica()
@@ -164,8 +205,13 @@ export function trackEvent (
 export function __resetAnalyticsForTests (): void {
 	activated = false
 	activationFailedPermanently = false
+	dataSendingEnabled = false
 }
 
 export function isAnalyticsActivated (): boolean {
 	return activated
+}
+
+export function isAnalyticsDataSendingEnabled (): boolean {
+	return dataSendingEnabled
 }

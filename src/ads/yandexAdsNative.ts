@@ -10,6 +10,9 @@ export type YandexAdsBridge = {
 		initialize: () => Promise<void>
 		enableLogging: (enable: boolean) => void
 		enableDebugErrorIndicator: (enable: boolean) => void
+		setUserConsent: (consent: boolean) => void
+		setLocationConsent: (consent: boolean) => void
+		setAgeRestrictedUser: (restricted: boolean) => void
 		pluginVersion: string
 	}
 	BannerView: ComponentType<{

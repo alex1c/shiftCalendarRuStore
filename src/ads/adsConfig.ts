@@ -2,8 +2,9 @@
  * Ads façade used by BannerAdSlot / interstitial controller.
  * Store-specific unit maps live in `src/config/ads.ts`.
  *
- * RuStore production behavior is preserved.
- * Google Play optional ads stay disabled (no invented block IDs).
+ * Runtime ads require BOTH:
+ * - store.optionalAdsEnabled (Google Play stays false until CMP/legal approval)
+ * - consent ads purpose granted (or development gate bypass)
  */
 
 import { getActiveStoreConfig, getActiveStoreId } from '@/src/config/active-store'
@@ -16,6 +17,7 @@ import {
 	resolveProductionInterstitialUnitId,
 	type BannerPlacement,
 } from '@/src/config/ads'
+import { getOptionalSdkPermissions } from '@/src/privacy/optional-sdk-sync'
 
 export { YANDEX_ADS_APP_ID, YANDEX_DEMO_UNITS }
 export type { BannerPlacement }
@@ -32,40 +34,48 @@ export function isAdsTestMode (isDev: boolean = __DEV__): boolean {
 }
 
 /**
- * True when the active store may initialize / request ads.
- * Google Play remains false until consent + real units land.
+ * Store-level ads channel flag (Play stays off until CMP/units approved).
  */
-export function areOptionalAdsEnabledForActiveStore (): boolean {
+export function areStoreAdsChannelEnabled (): boolean {
 	return getActiveStoreConfig().optionalAdsEnabled
 }
 
 /**
+ * True when store channel + consent allow ads requests.
+ */
+export function areOptionalAdsEnabledForActiveStore (): boolean {
+	if (!areStoreAdsChannelEnabled()) {
+		return false
+	}
+	return getOptionalSdkPermissions().adsAllowed
+}
+
+/**
  * Resolve the banner unit for a placement.
- * Returns null when the store disables ads or units are unconfigured.
+ * Returns null when the store/consent disables ads or units are unconfigured.
  */
 export function resolveBannerUnitId (
 	placement: BannerPlacement,
 	isDev: boolean = __DEV__,
 ): string | null {
-	if (isAdsTestMode(isDev)) {
-		// Dev always uses official demo units — never production traffic.
-		return YANDEX_DEMO_UNITS.banner
-	}
 	if (!areOptionalAdsEnabledForActiveStore()) {
 		return null
+	}
+	if (isAdsTestMode(isDev)) {
+		return YANDEX_DEMO_UNITS.banner
 	}
 	return resolveProductionBannerUnitId(placement, getActiveStoreId())
 }
 
-/** Resolve interstitial unit (demo in development; null when disabled). */
+/** Resolve interstitial unit (null when disabled). */
 export function resolveInterstitialUnitId (
 	isDev: boolean = __DEV__,
 ): string | null {
-	if (isAdsTestMode(isDev)) {
-		return YANDEX_DEMO_UNITS.interstitial
-	}
 	if (!areOptionalAdsEnabledForActiveStore()) {
 		return null
+	}
+	if (isAdsTestMode(isDev)) {
+		return YANDEX_DEMO_UNITS.interstitial
 	}
 	return resolveProductionInterstitialUnitId(getActiveStoreId())
 }
@@ -74,11 +84,11 @@ export function resolveInterstitialUnitId (
 export function resolveRewardedUnitId (
 	isDev: boolean = __DEV__,
 ): string | null {
-	if (isAdsTestMode(isDev)) {
-		return YANDEX_DEMO_UNITS.rewarded
-	}
 	if (!areOptionalAdsEnabledForActiveStore()) {
 		return null
+	}
+	if (isAdsTestMode(isDev)) {
+		return YANDEX_DEMO_UNITS.rewarded
 	}
 	if (getActiveStoreId() === 'rustore') {
 		return yandexAdsRustoreProduction.rewarded

@@ -1,6 +1,6 @@
 /**
- * Privacy-safe analytics event names and property sanitization.
- * Never attach salary amounts, notes, names, dates, or backup contents.
+ * Privacy-safe analytics event names and property allowlisting.
+ * Only explicitly allowed keys may leave the device via AppMetrica.
  */
 
 export const ANALYTICS_EVENTS = {
@@ -23,7 +23,19 @@ export const ANALYTICS_EVENTS = {
 export type AnalyticsEventName =
 	(typeof ANALYTICS_EVENTS)[keyof typeof ANALYTICS_EVENTS]
 
-/** Keys that must never leave the device via analytics. */
+/**
+ * Explicit allowlist — anything else is dropped (fail closed for free text).
+ * Values must stay coarse enums / buckets, never salaries, notes, or names.
+ */
+export const ALLOWED_ANALYTICS_PROPERTY_KEYS = [
+	'feature_enabled',
+	'period_type',
+	'schedule_type',
+	'profile_count',
+	'override_type',
+] as const
+
+/** Keys that must never leave the device via analytics (defense in depth). */
 export const SENSITIVE_ANALYTICS_KEYS = [
 	'salary',
 	'salary_amount',
@@ -72,7 +84,7 @@ export function bucketProfileCount (count: number): string {
 }
 
 /**
- * Strip sensitive keys and non-primitive values from event properties.
+ * Allowlist-only sanitizer with sensitive-key denylist as defense in depth.
  */
 export function sanitizeAnalyticsProperties (
 	input: Record<string, unknown> | undefined,
@@ -80,6 +92,9 @@ export function sanitizeAnalyticsProperties (
 	if (!input) {
 		return undefined
 	}
+	const allowed = new Set<string>(
+		ALLOWED_ANALYTICS_PROPERTY_KEYS.map((key) => key.toLowerCase()),
+	)
 	const blocked = new Set<string>(
 		SENSITIVE_ANALYTICS_KEYS.map((key) => key.toLowerCase()),
 	)
@@ -89,7 +104,8 @@ export function sanitizeAnalyticsProperties (
 		if (!key) {
 			continue
 		}
-		if (blocked.has(key.toLowerCase())) {
+		const lower = key.toLowerCase()
+		if (blocked.has(lower) || !allowed.has(lower)) {
 			continue
 		}
 		if (
@@ -97,8 +113,7 @@ export function sanitizeAnalyticsProperties (
 			typeof value === 'number' ||
 			typeof value === 'boolean'
 		) {
-			// Reject long free-text strings that look like notes.
-			if (typeof value === 'string' && value.length > 64) {
+			if (typeof value === 'string' && value.length > 32) {
 				continue
 			}
 			result[key] = value

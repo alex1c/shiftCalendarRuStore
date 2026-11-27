@@ -96,7 +96,7 @@ export const STORE_CONFIGS: Record<StoreId, StoreConfig> = {
 		optionalAdsEnabled: true,
 		optionalAnalyticsEnabled: true,
 		futureConsent: {
-			requiresConsentBeforeOptionalSdks: false,
+			requiresConsentBeforeOptionalSdks: true,
 			restoresPersistedConsentOnColdStart: true,
 		},
 	},
@@ -112,12 +112,12 @@ export const STORE_CONFIGS: Record<StoreId, StoreConfig> = {
 		otherAppsUrl: null,
 		privacyPolicyUrl: PLANNED_PRIVACY_POLICY_URL,
 		privacyPolicyUrlStatus: 'planned',
+		// Stay false until CMP/legal approval + real Play ad units + runtime QA.
 		optionalAdsEnabled: false,
-		optionalAnalyticsEnabled: false,
+		optionalAnalyticsEnabled: true,
 		futureConsent: {
 			requiresConsentBeforeOptionalSdks: true,
-			// Undecided — international privacy phase must choose durable consent.
-			restoresPersistedConsentOnColdStart: null,
+			restoresPersistedConsentOnColdStart: true,
 		},
 	},
 }

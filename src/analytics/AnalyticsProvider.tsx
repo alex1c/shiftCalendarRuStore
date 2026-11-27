@@ -1,13 +1,22 @@
 /**
- * Analytics provider — activate AppMetrica (if key present) and track app_open.
- * Google Play keeps optional analytics disabled until the consent phase.
+ * Analytics provider — activates AppMetrica only when store + consent allow it.
+ * Location tracking is always disabled (ZERO LOCATION).
  */
 
 import { useEffect, type ReactNode } from 'react'
 
 import { getActiveStoreConfig } from '@/src/config/active-store'
+import {
+	getOptionalSdkPermissions,
+	subscribeOptionalSdkPermissions,
+} from '@/src/privacy/optional-sdk-sync'
 
-import { activateAnalytics, trackEvent } from './analytics'
+import {
+	activateAnalytics,
+	setAnalyticsDataSendingEnabled,
+	setAnalyticsLocationTracking,
+	trackEvent,
+} from './analytics'
 import { ANALYTICS_EVENTS } from './events'
 
 type AnalyticsProviderProps = {
@@ -16,12 +25,27 @@ type AnalyticsProviderProps = {
 
 export function AnalyticsProvider ({ children }: AnalyticsProviderProps) {
 	useEffect(() => {
-		// Phase 1 store gate — not a CMP. RuStore keeps current activation.
-		if (!getActiveStoreConfig().optionalAnalyticsEnabled) {
-			return
+		// Hard deny location tracking regardless of consent.
+		setAnalyticsLocationTracking(false)
+
+		const apply = (analyticsAllowed: boolean) => {
+			const storeAllows =
+				getActiveStoreConfig().optionalAnalyticsEnabled
+			const allowed = storeAllows && analyticsAllowed
+			if (!allowed) {
+				setAnalyticsDataSendingEnabled(false)
+				return
+			}
+			activateAnalytics({ locationTracking: false })
+			setAnalyticsLocationTracking(false)
+			setAnalyticsDataSendingEnabled(true)
+			trackEvent(ANALYTICS_EVENTS.appOpen)
 		}
-		activateAnalytics()
-		trackEvent(ANALYTICS_EVENTS.appOpen)
+
+		apply(getOptionalSdkPermissions().analyticsAllowed)
+		return subscribeOptionalSdkPermissions((next) => {
+			apply(next.analyticsAllowed)
+		})
 	}, [])
 
 	return children

@@ -112,3 +112,19 @@ jest.mock('expo-constants', () => ({
 	},
 }))
 
+// Existing ads/analytics unit tests expect optional SDKs available unless a
+// case explicitly withdraws consent via applyOptionalSdkPermissionsSync.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const optionalSdkSync = require('@/src/privacy/optional-sdk-sync') as {
+	applyOptionalSdkPermissionsSync: (next: {
+		adsAllowed: boolean
+		analyticsAllowed: boolean
+	}) => number
+	resetOptionalSdkSyncForTests: () => void
+}
+optionalSdkSync.resetOptionalSdkSyncForTests()
+optionalSdkSync.applyOptionalSdkPermissionsSync({
+	adsAllowed: true,
+	analyticsAllowed: true,
+})
+

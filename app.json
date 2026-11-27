@@ -38,7 +38,9 @@
       ],
       "expo-sharing",
       "./plugins/withAppMetricaAutolinking",
-      "./plugins/withProductionSigning"
+      "./plugins/withProductionSigning",
+      "./plugins/withYandexAdsManualInit",
+      "./plugins/withBlockedPermissions"
     ],
     "extra": {
       "appMetricaApiKey": "e0b1b59c-bed2-4f4f-a8e3-b14603f56a32",

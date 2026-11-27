@@ -164,9 +164,9 @@ describe('advertising configuration', () => {
 		expect(resolveProductionInterstitialUnitId('googleplay')).toBeNull()
 	})
 
-	it('disables Google Play optional ads and analytics until consent', () => {
+	it('keeps Google Play ads channel off; analytics consent-gated', () => {
 		expect(STORE_CONFIGS.googleplay.optionalAdsEnabled).toBe(false)
-		expect(STORE_CONFIGS.googleplay.optionalAnalyticsEnabled).toBe(false)
+		expect(STORE_CONFIGS.googleplay.optionalAnalyticsEnabled).toBe(true)
 		expect(
 			STORE_CONFIGS.googleplay.futureConsent
 				.requiresConsentBeforeOptionalSdks,
@@ -174,7 +174,7 @@ describe('advertising configuration', () => {
 		expect(
 			STORE_CONFIGS.googleplay.futureConsent
 				.restoresPersistedConsentOnColdStart,
-		).toBeNull()
+		).toBe(true)
 	})
 })
 

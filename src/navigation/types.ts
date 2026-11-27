@@ -25,6 +25,7 @@ export type MoreStackParamList = {
 	Notifications: undefined
 	Backup: undefined
 	Learning: undefined
+	Privacy: undefined
 	About: undefined
 }
 

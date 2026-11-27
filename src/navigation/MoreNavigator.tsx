@@ -10,6 +10,7 @@ import { LearningScreen } from '@/src/screens/LearningScreen'
 import { MoreScreen } from '@/src/screens/MoreScreen'
 import { MyScheduleScreen } from '@/src/screens/MyScheduleScreen'
 import { NotificationsScreen } from '@/src/screens/NotificationsScreen'
+import { PrivacySettingsScreen } from '@/src/screens/PrivacySettingsScreen'
 import { ProfilesScreen } from '@/src/screens/ProfilesScreen'
 import { SalaryScreen } from '@/src/screens/SalaryScreen'
 import { SalarySettingsScreen } from '@/src/screens/SalarySettingsScreen'
@@ -70,6 +71,11 @@ export function MoreNavigator () {
 				name="Learning"
 				component={LearningScreen}
 				options={{ title: 'Обучение' }}
+			/>
+			<Stack.Screen
+				name="Privacy"
+				component={PrivacySettingsScreen}
+				options={{ title: 'Конфиденциальность' }}
 			/>
 			<Stack.Screen
 				name="About"

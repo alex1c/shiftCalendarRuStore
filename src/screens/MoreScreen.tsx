@@ -51,6 +51,10 @@ export function MoreScreen ({ navigation }: Props) {
 						onPress={() => navigation.navigate('Learning')}
 					/>
 					<SecondaryLink
+						label="Конфиденциальность"
+						onPress={() => navigation.navigate('Privacy')}
+					/>
+					<SecondaryLink
 						label="О приложении"
 						onPress={() => navigation.navigate('About')}
 					/>

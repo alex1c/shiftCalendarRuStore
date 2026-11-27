@@ -82,7 +82,8 @@ function resolveStore (storeId) {
 		pdfAppUrl: PLAY_URL,
 		privacyPolicyUrl: PLANNED_PLAY_PRIVACY,
 		optionalAdsEnabled: false,
-		optionalAnalyticsEnabled: false,
+		// Analytics channel may exist but still requires consent at runtime.
+		optionalAnalyticsEnabled: true,
 	}
 }
 
@@ -190,12 +191,12 @@ if (storeId === 'rustore') {
 		fail('Google Play resolved PDF/CTA must be Play-only')
 	}
 	if (resolved.optionalAdsEnabled !== false) {
-		fail('Google Play optional ads must stay disabled until consent phase')
+		fail('Google Play optional ads must stay disabled until CMP/legal approval')
 	}
-	if (resolved.optionalAnalyticsEnabled !== false) {
-		fail('Google Play optional analytics must stay disabled until consent phase')
+	if (resolved.optionalAnalyticsEnabled !== true) {
+		fail('Google Play analytics channel should be consent-gated (enabled flag true)')
 	}
-	ok('Google Play PDF/store CTA + optional SDKs disabled')
+	ok('Google Play PDF/store CTA + ads channel disabled (analytics consent-gated)')
 }
 
 // Cross-store leakage: resolved CTA for this store must not include the other host.
@@ -273,10 +274,13 @@ ok('RuStore production map free of demo IDs')
 if (!storeSrc.includes('optionalAdsEnabled: false')) {
 	fail('Google Play optionalAdsEnabled: false missing')
 }
-if (!storeSrc.includes('optionalAnalyticsEnabled: false')) {
-	fail('Google Play optionalAnalyticsEnabled: false missing')
+if (!exists('plugins/withYandexAdsManualInit.js')) {
+	fail('withYandexAdsManualInit plugin missing')
 }
-ok('Google Play optional SDK disable flags present in store config')
+if (!exists('plugins/withBlockedPermissions.js')) {
+	fail('withBlockedPermissions plugin missing')
+}
+ok('Google Play ads channel disabled + native init/location plugins present')
 
 if (!releaseSrc.includes(`versionName: '${VERSION_NAME}'`)) {
 	fail('releaseIdentity versionName mismatch')

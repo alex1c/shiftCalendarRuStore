@@ -1,5 +1,6 @@
 /**
  * Ads React context — session policy, SDK init, protected flows, interstitial.
+ * Initializes Yandex only after store channel + consent ads purpose allow it.
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -14,7 +15,19 @@ import {
 	type ReactNode,
 } from 'react'
 
-import { areOptionalAdsEnabledForActiveStore, isAdsTestMode } from './adsConfig'
+import {
+	applyYandexLocationConsentDenied,
+	applyYandexUserConsent,
+} from '@/src/privacy/sdk-consent-bridge'
+import {
+	getOptionalSdkPermissions,
+	subscribeOptionalSdkPermissions,
+} from '@/src/privacy/optional-sdk-sync'
+
+import {
+	areStoreAdsChannelEnabled,
+	isAdsTestMode,
+} from './adsConfig'
 import {
 	createAdsSessionState,
 	enterProtectedFlow,
@@ -64,12 +77,27 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 	)
 	const [ready, setReady] = useState(false)
 	const [sdkAvailable, setSdkAvailable] = useState(false)
+	const [adsAllowed, setAdsAllowed] = useState(
+		() => getOptionalSdkPermissions().adsAllowed,
+	)
 	const sessionRef = useRef(session)
 	const showingRef = useRef(false)
+	const initGeneration = useRef(0)
 
 	useEffect(() => {
 		sessionRef.current = session
 	}, [session])
+
+	useEffect(() => {
+		return subscribeOptionalSdkPermissions((next) => {
+			setAdsAllowed(next.adsAllowed)
+			if (!next.adsAllowed) {
+				// Withdrawal — tear down availability; in-flight BannerAdSlot
+				// checks unitId / sdkAvailable and renders null.
+				setSdkAvailable(false)
+			}
+		})
+	}, [])
 
 	useEffect(() => {
 		let cancelled = false
@@ -85,20 +113,33 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 			} catch {
 				// Default to cautious first-launch blocking.
 			}
+		})()
+		return () => {
+			cancelled = true
+		}
+	}, [])
 
-			// Google Play optional ads stay off until consent + real units
-			// (Phase 1 store gate — not a CMP implementation).
-			if (!areOptionalAdsEnabledForActiveStore()) {
-				if (!cancelled) {
+	useEffect(() => {
+		let cancelled = false
+		const generation = ++initGeneration.current
+
+		void (async () => {
+			applyYandexLocationConsentDenied()
+
+			const channelEnabled = areStoreAdsChannelEnabled()
+			if (!channelEnabled || !adsAllowed) {
+				if (!cancelled && generation === initGeneration.current) {
 					setSdkAvailable(false)
 					setReady(true)
 				}
 				return
 			}
 
+			applyYandexUserConsent('granted')
+
 			const sdk = loadYandexAds()
 			if (!sdk) {
-				if (!cancelled) {
+				if (!cancelled && generation === initGeneration.current) {
 					setSdkAvailable(false)
 					setReady(true)
 				}
@@ -111,23 +152,24 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 					sdk.MobileAds.enableDebugErrorIndicator(true)
 				}
 				await sdk.MobileAds.initialize()
-				if (!cancelled) {
+				if (!cancelled && generation === initGeneration.current) {
 					setSdkAvailable(true)
 				}
 			} catch {
-				if (!cancelled) {
+				if (!cancelled && generation === initGeneration.current) {
 					setSdkAvailable(false)
 				}
 			} finally {
-				if (!cancelled) {
+				if (!cancelled && generation === initGeneration.current) {
 					setReady(true)
 				}
 			}
 		})()
+
 		return () => {
 			cancelled = true
 		}
-	}, [])
+	}, [adsAllowed])
 
 	const recordInteraction = useCallback((amount: number = 1) => {
 		setSession((current) => recordAdsInteraction(current, amount))
@@ -156,6 +198,9 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 	const requestInterstitial = useCallback(async (
 		trigger: InterstitialTrigger,
 	) => {
+		if (!adsAllowed || !areStoreAdsChannelEnabled()) {
+			return false
+		}
 		if (showingRef.current) {
 			return false
 		}
@@ -171,7 +216,7 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 		} finally {
 			showingRef.current = false
 		}
-	}, [])
+	}, [adsAllowed])
 
 	const value = useMemo<AdsContextValue>(
 		() => ({
