@@ -272,16 +272,19 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 		showingRef.current = true
 		const syncGenerationAtStart = getOptionalSdkSyncGeneration()
 		try {
+			const snapshot = sessionRef.current
 			const { result, state: next } = await tryShowInterstitial(
-				sessionRef.current,
+				snapshot,
 				trigger,
 				{
+					getCurrentState: () => sessionRef.current,
 					shouldAbort: () =>
 						!getOptionalSdkPermissions().adsAllowed ||
 						getOptionalSdkSyncGeneration() !== syncGenerationAtStart ||
 						!areStoreAdsChannelEnabled(),
 				},
 			)
+			// Controller already merged impression fields onto live state.
 			setSession(next)
 			sessionRef.current = next
 			return result.shown

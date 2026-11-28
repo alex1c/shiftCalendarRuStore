@@ -127,14 +127,14 @@ describe('PDF footer configuration', () => {
 		expect(buildPdfFooter()).toContain('Мой график смен в RuStore')
 	})
 
-	it('switches PDF CTA to Google Play when store is googleplay', () => {
+	it('suppresses unverified Google Play listing href in PDF footer', () => {
 		setActiveStoreIdForTests('googleplay')
 		const html = buildPdfFooter()
-		expect(html).toContain(
-			`https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE_ID}`,
-		)
 		expect(html).toContain('Мой график смен в Google Play')
+		expect(html).not.toContain('play.google.com')
+		expect(html).not.toContain('href=')
 		expect(html).not.toContain('rustore.ru')
+		expect(releaseConfig.pdfAppUrl).toBeNull()
 	})
 })
 

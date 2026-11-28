@@ -44,6 +44,7 @@ import {
 	configureNotificationHandling,
 	rescheduleShiftNotifications,
 } from '@/src/notifications'
+import { registerLocalDataMemoryReset } from '@/src/privacy/clear-local-data'
 import {
 	clearSalarySettings,
 	clearWorkSchedule,
@@ -84,6 +85,8 @@ type AppBootstrapValue = {
 	resetSchedule: () => Promise<void>
 	/** Reload all persisted state after a successful backup restore. */
 	reloadAfterRestore: () => Promise<void>
+	/** Wipe in-memory product state after clear-local-data. */
+	resetAllLocalState: () => Promise<void>
 }
 
 const AppBootstrapContext = createContext<AppBootstrapValue>({
@@ -109,6 +112,7 @@ const AppBootstrapContext = createContext<AppBootstrapValue>({
 	resetSalarySettings: async () => undefined,
 	resetSchedule: async () => undefined,
 	reloadAfterRestore: async () => undefined,
+	resetAllLocalState: async () => undefined,
 })
 
 type AppBootstrapProviderProps = {
@@ -355,6 +359,24 @@ export function AppBootstrapProvider ({
 		})
 	}, [queueReschedule])
 
+	const resetAllLocalState = useCallback(async () => {
+		setProfiles([])
+		setActiveId(null)
+		setSalarySettings(null)
+		setNotificationSettings(null)
+		// Cancel reminders with empty profiles so deleted data cannot rebuild.
+		queueReschedule([], null)
+	}, [queueReschedule])
+
+	useEffect(() => {
+		registerLocalDataMemoryReset(() => {
+			void resetAllLocalState()
+		})
+		return () => {
+			registerLocalDataMemoryReset(null)
+		}
+	}, [resetAllLocalState])
+
 	useEffect(() => {
 		configureNotificationHandling()
 	}, [])
@@ -403,8 +425,9 @@ export function AppBootstrapProvider ({
 	const { locale } = useOptionalI18n()
 
 	// Rebuild reminder channel + copy when the UI language changes mid-session.
+	// Skip when memory was wiped (no profiles) to avoid resurrecting reminders.
 	useEffect(() => {
-		if (!ready) {
+		if (!ready || profiles.length === 0) {
 			return
 		}
 		queueReschedule(profiles, notificationSettings)
@@ -436,6 +459,7 @@ export function AppBootstrapProvider ({
 			resetSalarySettings,
 			resetSchedule,
 			reloadAfterRestore,
+			resetAllLocalState,
 		}),
 		[
 			profiles,
@@ -460,6 +484,7 @@ export function AppBootstrapProvider ({
 			resetSalarySettings,
 			resetSchedule,
 			reloadAfterRestore,
+			resetAllLocalState,
 		],
 	)
 

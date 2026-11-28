@@ -76,9 +76,12 @@ export function PrivacySettingsScreen () {
 							try {
 								await withdrawOptional()
 								const result = await clearAllLocalAppData()
-								if (!result.ok) {
+								if (!result.ok || !result.cancelledNotifications) {
 									Alert.alert(copy.persistError)
+									return
 								}
+								// Memory reset is registered by AppBootstrap;
+								// empty profiles returns the user to onboarding.
 							} finally {
 								setBusy(false)
 							}

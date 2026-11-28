@@ -8,6 +8,12 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
+import {
+	isProductionAppIdentity,
+	isQaAppIdentity,
+	resolveAuthoritativeAppVariant,
+} from '@/src/config/app-identity'
+
 export const ADS_LAUNCH_COUNTER_STORAGE_KEY =
 	'@shiftcalendar/ads-launch-counter-v1'
 
@@ -31,10 +37,11 @@ export function getLaunchThresholdBounds (): {
 	min: number
 	max: number
 } {
-	if (process.env.EXPO_PUBLIC_APP_VARIANT === 'production') {
+	const variant = resolveAuthoritativeAppVariant()
+	if (isProductionAppIdentity(variant)) {
 		return { min: LAUNCH_THRESHOLD_MIN, max: LAUNCH_THRESHOLD_MAX }
 	}
-	if (process.env.EXPO_PUBLIC_APP_VARIANT === 'qa') {
+	if (isQaAppIdentity(variant)) {
 		const forced = Number(process.env.EXPO_PUBLIC_QA_LAUNCH_THRESHOLD)
 		if (
 			Number.isFinite(forced) &&

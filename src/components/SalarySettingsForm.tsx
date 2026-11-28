@@ -264,6 +264,8 @@ export function SalarySettingsForm ({
 			overtimeMultiplierHundredths: overtimeHundredths,
 			overtimeHourlyRateMinor: overtimeRateMinor,
 			extraShiftMultiplierHundredths: extraHundredths,
+			currencyCode: seed.currencyCode ?? 'RUB',
+			currencyMinorScale: seed.currencyMinorScale ?? 100,
 			createdAt: seed.createdAt || now,
 			updatedAt: now,
 			profileId: seed.profileId ?? null,

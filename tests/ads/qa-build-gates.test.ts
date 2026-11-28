@@ -23,6 +23,7 @@ import {
 	YANDEX_DEMO_UNITS,
 } from '@/src/config/ads'
 import { setActiveStoreIdForTests } from '@/src/config/active-store'
+import { setAppVariantForTests } from '@/src/config/app-identity'
 import {
 	applyOptionalSdkPermissionsSync,
 	resetOptionalSdkSyncForTests,
@@ -59,6 +60,7 @@ function withEnv (
 describe('internal QA build gates', () => {
 	beforeEach(() => {
 		resetOptionalSdkSyncForTests()
+		setAppVariantForTests(null)
 		setActiveStoreIdForTests('rustore')
 		applyOptionalSdkPermissionsSync({
 			adsAllowed: true,
@@ -67,25 +69,26 @@ describe('internal QA build gates', () => {
 	})
 
 	afterEach(() => {
+		setAppVariantForTests(null)
 		setActiveStoreIdForTests(null)
 		resetOptionalSdkSyncForTests()
 	})
 
-	it('detects internal QA build only when EXPO_PUBLIC_APP_VARIANT=qa', () => {
-		withEnv({ EXPO_PUBLIC_APP_VARIANT: 'qa' }, () => {
-			expect(isInternalQaBuild()).toBe(true)
-			expect(isAdsTestMode(false)).toBe(true)
-		})
-		withEnv({ EXPO_PUBLIC_APP_VARIANT: 'production' }, () => {
-			expect(isInternalQaBuild()).toBe(false)
-			expect(isAdsTestMode(false)).toBe(false)
-		})
+	it('detects internal QA build from authoritative qa identity', () => {
+		setAppVariantForTests('qa')
+		expect(isInternalQaBuild()).toBe(true)
+		expect(isAdsTestMode(false)).toBe(true)
+		setAppVariantForTests('production')
+		expect(isInternalQaBuild()).toBe(false)
+		expect(isAdsTestMode(false)).toBe(false)
+		setAppVariantForTests('development')
 		withEnv({ EXPO_PUBLIC_APP_VARIANT: undefined }, () => {
 			expect(isInternalQaBuild()).toBe(false)
 		})
 	})
 
 	it('resolves demo banner units on QA APK even when isDev is false', () => {
+		setAppVariantForTests('qa')
 		withEnv(
 			{
 				EXPO_PUBLIC_APP_VARIANT: 'qa',
@@ -101,6 +104,7 @@ describe('internal QA build gates', () => {
 	})
 
 	it('keeps Google Play production resolution null without QA override', () => {
+		setAppVariantForTests('production')
 		setActiveStoreIdForTests('googleplay')
 		withEnv(
 			{
@@ -115,6 +119,7 @@ describe('internal QA build gates', () => {
 	})
 
 	it('allows Google Play demo channel only on QA APK with override flag', () => {
+		setAppVariantForTests('qa')
 		setActiveStoreIdForTests('googleplay')
 		withEnv(
 			{
@@ -131,6 +136,7 @@ describe('internal QA build gates', () => {
 	})
 
 	it('pins launch threshold for QA acceleration and restores production bounds', () => {
+		setAppVariantForTests('qa')
 		withEnv(
 			{
 				EXPO_PUBLIC_APP_VARIANT: 'qa',
@@ -141,6 +147,7 @@ describe('internal QA build gates', () => {
 				expect(pickLaunchThreshold(() => 0.99)).toBe(2)
 			},
 		)
+		setAppVariantForTests('production')
 		withEnv(
 			{
 				EXPO_PUBLIC_APP_VARIANT: 'production',
@@ -156,6 +163,7 @@ describe('internal QA build gates', () => {
 	})
 
 	it('allows lower interstitial cooldown only on QA APK', () => {
+		setAppVariantForTests('qa')
 		withEnv(
 			{
 				EXPO_PUBLIC_APP_VARIANT: 'qa',
@@ -165,6 +173,7 @@ describe('internal QA build gates', () => {
 				expect(getInterstitialGlobalCooldownMs()).toBe(5000)
 			},
 		)
+		setAppVariantForTests('production')
 		withEnv(
 			{
 				EXPO_PUBLIC_APP_VARIANT: 'production',

@@ -55,6 +55,8 @@ export const de: MessageCatalog = {
 	'currency.disclaimer':
 		'Die Verdienstschätzung ist keine Lohnabrechnung und kein Buchhaltungsdokument.',
 
+	'currency.changeConfirmTitle': 'Währung ändern?',
+	'currency.changeConfirmBody': 'Beträge werden nicht umgerechnet. Dieselben Zahlen werden als {code} angezeigt.',
 	// More menu
 	'more.title': 'Mehr',
 	'more.profiles': 'Meine Schichtpläne',
@@ -379,6 +381,18 @@ export const de: MessageCatalog = {
 	'pdf.footerDownload': 'App herunterladen',
 	'pdf.shareSubject': 'Mein Schichtplan',
 
+	// PDF summary semantics
+	'pdf.summary.workShifts': 'Schichten',
+	'pdf.summary.workHours': 'Arbeitsstunden',
+	'pdf.summary.offDays': 'Freie Tage',
+	'pdf.summary.vacation': 'Urlaub',
+	'pdf.summary.sick': 'Krankheit',
+	'pdf.summary.dayOff': 'Freistellung',
+	'pdf.summary.extraShifts': 'Zusatzschichten',
+	'pdf.summary.overtime': 'Überstunden',
+	'pdf.commonOff': 'Gemeinsame freie Tage: {count}',
+	'pdf.combinedHint': 'In jeder Zelle: erste Zeile — {primary}, zweite — {secondary}.',
+
 	// Counts / plurals (templates with {count})
 	'count.shifts.one': '{count} Schicht',
 	'count.shifts.few': '{count} Schichten',
@@ -643,6 +657,26 @@ export const de: MessageCatalog = {
 	'onboarding.combinedHint.body':
 		'Öffne „Kalender“ → „Gemeinsam“, um die Schichten nebeneinander zu sehen und gemeinsame freie Tage zu finden.',
 	'onboarding.nav.newSchedule': 'Neuer Schichtplan',
-	'preset.customCard': 'Eigener Plan',
+
+	// Custom cycle builder
+	'custom.title': 'Eigenen Zyklus erstellen',
+	'custom.subtitle': 'Add shifts in the order they repeat.',
+	'custom.cycleMeta': 'Cycle: {count} · max {max}',
+	'custom.empty': 'Empty so far',
+	'custom.addDay': '+ Day',
+	'custom.addNight': '+ Night',
+	'custom.addOff': '+ Day off',
+	'custom.addCustom': '+ Custom shift',
+	'custom.alertTitle': 'Cycle',
+	'custom.shiftTitle': 'Eigene Schicht',
+	'custom.fieldName': 'Name',
+	'custom.fieldShort': 'Short',
+	'custom.startTime': 'Start time',
+	'custom.endTime': 'End time',
+	'custom.breakMinutes': 'Break, minutes',
+	'custom.color': 'Color',
+	'custom.namePlaceholder': 'Evening',
+	'custom.shortPlaceholder': 'Ev',
+'preset.customCard': 'Eigener Plan',
 	'preset.customCardBody': 'Stelle deine Schichtfolge selbst zusammen.',
 }

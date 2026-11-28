@@ -14,7 +14,6 @@ import {
 } from 'react'
 
 import type { CurrencyCode } from './currency'
-import { suggestCurrencyForLocale } from './currency'
 import { resolveLocaleFromPreference } from './device-locale'
 import type { WeekStartPreference } from './format'
 import {
@@ -95,14 +94,10 @@ export function I18nProvider ({
 
 	const setLocalePreference = useCallback(
 		async (next: LocalePreference) => {
-			const resolved = resolveLocaleFromPreference(next)
-			// Suggest currency only when still on legacy default RUB and leaving RU —
-			// never silently convert amounts; only change the display code if unused.
-			const currency =
-				prefs.currency === 'RUB' && next !== 'ru' && next !== 'system'
-					? suggestCurrencyForLocale(resolved)
-					: prefs.currency
-			await applyPrefs({ ...prefs, locale: next, currency })
+			// Language must never reinterpret or rewrite monetary denomination.
+			// Currency changes are explicit via setCurrencyPreference only.
+			void resolveLocaleFromPreference(next)
+			await applyPrefs({ ...prefs, locale: next })
 		},
 		[applyPrefs, prefs],
 	)

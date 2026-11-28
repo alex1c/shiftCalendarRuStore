@@ -7,9 +7,17 @@
  * - consent ads purpose granted (or development gate bypass)
  *
  * Configured GP production IDs must never bypass the channel flag.
+ * Authoritative app identity (embedded extra.appVariant) hard-denies QA
+ * demo overrides whenever the build is production — conflicting
+ * EXPO_PUBLIC_* flags cannot reopen demo units.
  */
 
 import { getActiveStoreConfig, getActiveStoreId } from '@/src/config/active-store'
+import {
+	isProductionAppIdentity,
+	isQaAppIdentity,
+	resolveAuthoritativeAppVariant,
+} from '@/src/config/app-identity'
 import {
 	RUSTORE_BANNER_PLACEMENT_UNITS,
 	YANDEX_ADS_APP_ID,
@@ -32,29 +40,32 @@ export const YANDEX_PRODUCTION_UNITS = yandexAdsRustoreProduction
 export const BANNER_PLACEMENT_UNITS = RUSTORE_BANNER_PLACEMENT_UNITS
 
 /**
- * Dedicated internal QA APK build (`APP_VARIANT=qa`).
- * Compile-time EXPO_PUBLIC_APP_VARIANT is inlined by Metro — production
- * release builds must never set this to `qa`.
+ * Dedicated internal QA APK build.
+ * Uses authoritative embedded identity — never EXPO_PUBLIC alone.
  */
 export function isInternalQaBuild (): boolean {
-	return process.env.EXPO_PUBLIC_APP_VARIANT === 'qa'
+	return isQaAppIdentity(resolveAuthoritativeAppVariant())
 }
 
 /** Whether this JS runtime should use demo units + SDK debug helpers. */
 export function isAdsTestMode (isDev: boolean = __DEV__): boolean {
+	// Production identity never uses demo units, even if public flags conflict.
+	if (isProductionAppIdentity()) {
+		return false
+	}
 	return isDev || isInternalQaBuild()
 }
 
 /**
  * QA override for demo ads on a store whose production channel is off.
  * Allowed only in Metro `__DEV__` or the internal QA APK.
- * Impossible in production: `EXPO_PUBLIC_APP_VARIANT=production` or any
- * non-dev / non-qa release where the env flag is absent.
+ * Hard-denied whenever authoritative identity is production — including
+ * Codex conflict: APP_VARIANT=production + EXPO_PUBLIC_APP_VARIANT=qa.
  */
 export function isQaDemoAdsOverrideEnabled (
 	isDev: boolean = __DEV__,
 ): boolean {
-	if (process.env.EXPO_PUBLIC_APP_VARIANT === 'production') {
+	if (isProductionAppIdentity()) {
 		return false
 	}
 	if (process.env.EXPO_PUBLIC_QA_DEMO_ADS !== '1') {

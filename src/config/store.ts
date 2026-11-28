@@ -36,7 +36,8 @@ export type StoreConfig = {
 	 */
 	appUrlVerifiedLive: boolean
 	/** PDF footer CTA href (may diverge from appUrl later). */
-	pdfAppUrl: string
+	/** Null when the store listing is not verified live yet. */
+	pdfAppUrl: string | null
 	pdfDownloadLabel: string
 	/** Developer site. */
 	developerUrl: string
@@ -103,9 +104,10 @@ export const STORE_CONFIGS: Record<StoreId, StoreConfig> = {
 		storeId: 'googleplay',
 		storeName: 'Google Play',
 		...SHARED,
+		// Listing not verified live yet — suppress clickable Play URLs.
 		appUrl: GOOGLE_PLAY_APP_URL,
 		appUrlVerifiedLive: false,
-		pdfAppUrl: GOOGLE_PLAY_APP_URL,
+		pdfAppUrl: null,
 		pdfDownloadLabel: 'Мой график смен в Google Play',
 		// No Play developer catalog id invented — leave null until known.
 		otherAppsUrl: null,

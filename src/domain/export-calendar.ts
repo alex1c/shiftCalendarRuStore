@@ -42,9 +42,23 @@ export type CalendarExportMode = 'single' | 'combined'
 export type CalendarExportLegendItem = {
 	shortName: string
 	label: string
+	/** Built-in or custom shift type id — used for safe localization. */
+	shiftTypeId: string
 }
 
+export type CalendarExportSummaryId =
+	| 'workShifts'
+	| 'workHours'
+	| 'offDays'
+	| 'vacation'
+	| 'sick'
+	| 'dayOff'
+	| 'extraShifts'
+	| 'overtime'
+
 export type CalendarExportSummaryLine = {
+	/** Stable semantic id — localize by this, never by array index. */
+	id: CalendarExportSummaryId
 	label: string
 	value: string
 }
@@ -57,6 +71,8 @@ export type CalendarExportCell = {
 	primaryShortName: string
 	/** Right profile short name when combined; null otherwise. */
 	secondaryShortName: string | null
+	primaryShiftTypeId: string
+	secondaryShiftTypeId: string | null
 	isOverridden: boolean
 	/** Soft tint hint — never the only meaning carrier. */
 	kind: ShiftType['kind'] | 'mixed'
@@ -76,6 +92,12 @@ export type CalendarExportModel = {
 	summaryLines: CalendarExportSummaryLine[]
 	commonOffCount: number
 	commonOffList: string
+	/** Localized “shared days off” heading; filled by i18n overlay. */
+	commonOffLabel?: string | null
+	/** Localized combined-mode hint; filled by i18n overlay. */
+	combinedHint?: string | null
+	/** Localized footer CTA label; filled by i18n overlay. */
+	footerLabel?: string | null
 	fileName: string
 }
 
@@ -150,66 +172,85 @@ export function buildCalendarPdfFileName (input: {
 	return `Moi_grafik_smen_${ym}.pdf`
 }
 
+type LegendEntry = { shortName: string; label: string; shiftTypeId: string }
+
 function addLegend (
-	map: Map<string, string>,
+	map: Map<string, LegendEntry>,
 	shortName: string,
 	label: string,
+	shiftTypeId: string,
 ): void {
 	const key = shortName.trim()
 	if (!key || map.has(key)) {
 		return
 	}
-	map.set(key, label)
+	map.set(key, { shortName: key, label, shiftTypeId })
 }
 
-function legendFromDay (map: Map<string, string>, day: EffectiveDay): void {
+function legendFromDay (
+	map: Map<string, LegendEntry>,
+	day: EffectiveDay,
+): void {
 	const shift = day.shift
-	addLegend(map, shift.shortName, shift.name)
+	addLegend(map, shift.shortName, shift.name, shift.id)
 	if (day.override?.type === 'extraShift') {
-		addLegend(map, shift.shortName, OVERRIDE_TYPE_LABELS.extraShift)
+		addLegend(
+			map,
+			shift.shortName,
+			OVERRIDE_TYPE_LABELS.extraShift,
+			shift.id,
+		)
 	}
 }
 
 function buildSummaryLines (stats: PeriodStats): CalendarExportSummaryLine[] {
 	const lines: CalendarExportSummaryLine[] = []
 	lines.push({
+		id: 'workShifts',
 		label: 'Смен',
 		value: String(stats.workShifts),
 	})
 	lines.push({
+		id: 'workHours',
 		label: 'Рабочих часов',
 		value: formatDurationMinutes(stats.workMinutes),
 	})
 	lines.push({
+		id: 'offDays',
 		label: 'Выходных',
 		value: String(stats.offDays),
 	})
 	if (stats.vacationDays > 0) {
 		lines.push({
+			id: 'vacation',
 			label: 'Отпуск',
 			value: `${stats.vacationDays} ${ruPlural(stats.vacationDays, 'день', 'дня', 'дней')}`,
 		})
 	}
 	if (stats.sickDays > 0) {
 		lines.push({
+			id: 'sick',
 			label: 'Больничный',
 			value: `${stats.sickDays} ${ruPlural(stats.sickDays, 'день', 'дня', 'дней')}`,
 		})
 	}
 	if (stats.dayOffDays > 0) {
 		lines.push({
+			id: 'dayOff',
 			label: 'Отгул',
 			value: `${stats.dayOffDays} ${ruPlural(stats.dayOffDays, 'день', 'дня', 'дней')}`,
 		})
 	}
 	if (stats.extraShifts > 0) {
 		lines.push({
+			id: 'extraShifts',
 			label: 'Доп. смены',
 			value: String(stats.extraShifts),
 		})
 	}
 	if (stats.overtimeMinutes > 0) {
 		lines.push({
+			id: 'overtime',
 			label: 'Переработка',
 			value: formatDurationMinutes(stats.overtimeMinutes),
 		})
@@ -229,6 +270,8 @@ function cellFromDay (
 			inCurrentMonth: gridCell.inCurrentMonth,
 			primaryShortName: day.shift.shortName,
 			secondaryShortName: secondary.shift.shortName,
+			primaryShiftTypeId: day.shift.id,
+			secondaryShiftTypeId: secondary.shift.id,
 			isOverridden: day.isOverridden || secondary.isOverridden,
 			kind:
 				day.shift.kind === secondary.shift.kind
@@ -242,6 +285,8 @@ function cellFromDay (
 		inCurrentMonth: gridCell.inCurrentMonth,
 		primaryShortName: day.shift.shortName,
 		secondaryShortName: null,
+		primaryShiftTypeId: day.shift.id,
+		secondaryShiftTypeId: null,
 		isOverridden: day.isOverridden,
 		kind: day.shift.kind,
 	}
@@ -268,7 +313,7 @@ export function buildMonthExportModel (
 		input.combined && input.secondary ? input.secondary : null
 	const mode: CalendarExportMode = secondary ? 'combined' : 'single'
 	const cellsGrid = buildMonthGrid(year, month)
-	const legendMap = new Map<string, string>()
+	const legendMap = new Map<string, LegendEntry>()
 	const cells: CalendarExportCell[] = []
 
 	for (const gridCell of cellsGrid) {
@@ -303,9 +348,7 @@ export function buildMonthExportModel (
 		? commonDaysOffInMonth(primary, secondary, year, month)
 		: []
 
-	const legend: CalendarExportLegendItem[] = [...legendMap.entries()].map(
-		([shortName, label]) => ({ shortName, label }),
-	)
+	const legend: CalendarExportLegendItem[] = [...legendMap.values()]
 	legend.sort((a, b) => a.shortName.localeCompare(b.shortName, 'ru'))
 
 	return {

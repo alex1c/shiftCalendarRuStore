@@ -60,6 +60,13 @@ export type ShiftReminderData = {
 	profileId: string
 	date: string
 	offsetMinutes: number
+	/** Stable shift type id for localized reminder copy. */
+	shiftTypeId: string
+	/** Domain shift kind for fallback labeling. */
+	shiftKind: string
+	/** Stored (possibly custom) shift name — preserved verbatim when custom. */
+	shiftName: string
+	isExtra: boolean
 }
 
 export type ShiftNotificationPlanItem = {
@@ -344,6 +351,10 @@ export function buildNotificationPlan (
 					profileId: profile.id,
 					date: day.date,
 					offsetMinutes,
+					shiftTypeId: day.shift.id,
+					shiftKind: day.shift.kind,
+					shiftName: day.shift.name,
+					isExtra: day.override?.type === 'extraShift',
 				},
 			})
 		}

@@ -55,6 +55,8 @@ export const tr: MessageCatalog = {
 	'currency.disclaimer':
 		'Kazanç tahmini bir bordro hesabı veya muhasebe belgesi değildir.',
 
+	'currency.changeConfirmTitle': 'Para birimi değiştirilsin mi?',
+	'currency.changeConfirmBody': 'Tutarlar dönüştürülmez. Aynı sayılar {code} olarak gösterilir.',
 	// More menu
 	'more.title': 'Daha fazla',
 	'more.profiles': 'Çalışma programlarım',
@@ -377,6 +379,18 @@ export const tr: MessageCatalog = {
 	'pdf.footerDownload': 'Uygulamayı indir',
 	'pdf.shareSubject': 'Vardiya programım',
 
+	// PDF summary semantics
+	'pdf.summary.workShifts': 'Vardiyalar',
+	'pdf.summary.workHours': 'Çalışma saatleri',
+	'pdf.summary.offDays': 'İzin günleri',
+	'pdf.summary.vacation': 'İzin',
+	'pdf.summary.sick': 'Hastalık',
+	'pdf.summary.dayOff': 'İdari izin',
+	'pdf.summary.extraShifts': 'Ek vardiyalar',
+	'pdf.summary.overtime': 'Fazla mesai',
+	'pdf.commonOff': 'Ortak izin günleri: {count}',
+	'pdf.combinedHint': 'Her hücrede: ilk satır — {primary}, ikinci — {secondary}.',
+
 	// Counts / plurals (templates with {count})
 	'count.shifts.one': '{count} vardiya',
 	'count.shifts.few': '{count} vardiya',
@@ -640,6 +654,26 @@ export const tr: MessageCatalog = {
 	'onboarding.combinedHint.body':
 		'Vardiyaları yan yana görmek ve ortak izin günlerini bulmak için “Takvim” → “Ortak” bölümünü açın.',
 	'onboarding.nav.newSchedule': 'Yeni program',
-	'preset.customCard': 'Özel program',
+
+	// Custom cycle builder
+	'custom.title': 'Kendi döngünüzü oluşturun',
+	'custom.subtitle': 'Add shifts in the order they repeat.',
+	'custom.cycleMeta': 'Cycle: {count} · max {max}',
+	'custom.empty': 'Empty so far',
+	'custom.addDay': '+ Day',
+	'custom.addNight': '+ Night',
+	'custom.addOff': '+ Day off',
+	'custom.addCustom': '+ Custom shift',
+	'custom.alertTitle': 'Cycle',
+	'custom.shiftTitle': 'Custom shift',
+	'custom.fieldName': 'Name',
+	'custom.fieldShort': 'Short',
+	'custom.startTime': 'Start time',
+	'custom.endTime': 'End time',
+	'custom.breakMinutes': 'Break, minutes',
+	'custom.color': 'Color',
+	'custom.namePlaceholder': 'Evening',
+	'custom.shortPlaceholder': 'Ev',
+'preset.customCard': 'Özel program',
 	'preset.customCardBody': 'Vardiya sırasını kendiniz oluşturun.',
 }

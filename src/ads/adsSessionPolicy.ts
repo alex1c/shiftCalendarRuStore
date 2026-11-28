@@ -6,6 +6,12 @@
  * frequency. Configurable starting limits — not permanent business law.
  */
 
+import {
+	isProductionAppIdentity,
+	isQaAppIdentity,
+	resolveAuthoritativeAppVariant,
+} from '@/src/config/app-identity'
+
 export type InterstitialTrigger =
 	| 'schedule_share_return'
 	| 'launch_threshold'
@@ -63,10 +69,11 @@ export const INTERSTITIAL_MAX_PER_SESSION = 3
  * Production builds ignore the QA override.
  */
 export function getInterstitialGlobalCooldownMs (): number {
-	if (process.env.EXPO_PUBLIC_APP_VARIANT === 'production') {
+	const variant = resolveAuthoritativeAppVariant()
+	if (isProductionAppIdentity(variant)) {
 		return INTERSTITIAL_GLOBAL_COOLDOWN_MS
 	}
-	if (process.env.EXPO_PUBLIC_APP_VARIANT === 'qa') {
+	if (isQaAppIdentity(variant)) {
 		const forced = Number(process.env.EXPO_PUBLIC_QA_INTERSTITIAL_COOLDOWN_MS)
 		if (Number.isFinite(forced) && forced >= 0 && forced <= INTERSTITIAL_GLOBAL_COOLDOWN_MS) {
 			return Math.floor(forced)

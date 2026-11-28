@@ -1,13 +1,19 @@
 /**
  * Language, week-start and currency preferences.
- * UI language never influences ads/privacy jurisdiction.
+ * UI language never influences ads/privacy jurisdiction or salary denomination.
  */
 
-import { Pressable, StyleSheet, Text } from 'react-native'
+import { Alert, Pressable, StyleSheet, Text } from 'react-native'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 
 import { Screen } from '@/src/components/Screen'
 import { SurfaceCard } from '@/src/components/ui'
+import {
+	salaryHasMonetaryRates,
+	withSalaryCurrency,
+	type SalaryCurrencyCode,
+} from '@/src/domain'
+import { useAppBootstrap } from '@/src/features/bootstrap/AppBootstrap'
 import {
 	LOCALE_PREFERENCES,
 	SUPPORTED_CURRENCIES,
@@ -64,12 +70,52 @@ export function LanguageSettingsScreen (_props: Props) {
 		setCurrencyPreference,
 		nativeName,
 	} = useI18n()
+	const { salarySettings, persistSalarySettings } = useAppBootstrap()
+
+	// Salary denomination is authoritative when salary settings exist.
+	const activeCurrency: CurrencyCode =
+		salarySettings?.currencyCode ?? currency
 
 	const weekOptions: { id: WeekStartPreference; label: string }[] = [
 		{ id: 'locale', label: t('weekStart.locale') },
 		{ id: 'monday', label: t('weekStart.monday') },
 		{ id: 'sunday', label: t('weekStart.sunday') },
 	]
+
+	const applyCurrency = async (code: CurrencyCode) => {
+		await setCurrencyPreference(code)
+		if (salarySettings) {
+			await persistSalarySettings(
+				withSalaryCurrency(
+					salarySettings,
+					code as SalaryCurrencyCode,
+				),
+			)
+		}
+	}
+
+	const handleCurrencyPress = (code: CurrencyCode) => {
+		if (code === activeCurrency) {
+			return
+		}
+		if (salaryHasMonetaryRates(salarySettings)) {
+			Alert.alert(
+				t('currency.changeConfirmTitle'),
+				t('currency.changeConfirmBody', { code }),
+				[
+					{ text: t('common.cancel'), style: 'cancel' },
+					{
+						text: t('common.save'),
+						onPress: () => {
+							void applyCurrency(code)
+						},
+					},
+				],
+			)
+			return
+		}
+		void applyCurrency(code)
+	}
 
 	return (
 		<Screen>
@@ -128,9 +174,9 @@ export function LanguageSettingsScreen (_props: Props) {
 					<ChoiceRow
 						key={code}
 						label={code}
-						selected={currency === code}
+						selected={activeCurrency === code}
 						onPress={() => {
-							void setCurrencyPreference(code)
+							handleCurrencyPress(code)
 						}}
 						colors={colors}
 					/>

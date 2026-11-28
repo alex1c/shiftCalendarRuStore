@@ -52,6 +52,8 @@ export const ru = {
 	'currency.disclaimer':
 		'Оценка заработка — не расчёт зарплаты и не бухгалтерский документ.',
 
+	'currency.changeConfirmTitle': 'Сменить валюту?',
+	'currency.changeConfirmBody': 'Суммы в настройках оплаты не конвертируются. Числа останутся теми же, но будут показаны как {code}.',
 	// More menu
 	'more.title': 'Ещё',
 	'more.profiles': 'Мои графики',
@@ -372,6 +374,18 @@ export const ru = {
 	'pdf.footerDownload': 'Скачать приложение',
 	'pdf.shareSubject': 'Мой график смен',
 
+	// PDF summary semantics
+	'pdf.summary.workShifts': 'Смен',
+	'pdf.summary.workHours': 'Рабочих часов',
+	'pdf.summary.offDays': 'Выходных',
+	'pdf.summary.vacation': 'Отпуск',
+	'pdf.summary.sick': 'Больничный',
+	'pdf.summary.dayOff': 'Отгул',
+	'pdf.summary.extraShifts': 'Доп. смены',
+	'pdf.summary.overtime': 'Переработка',
+	'pdf.commonOff': 'Общие выходные: {count}',
+	'pdf.combinedHint': 'В каждой ячейке: первая строка — {primary}, вторая — {secondary}.',
+
 	// Counts / plurals (templates with {count})
 	'count.shifts.one': '{count} смена',
 	'count.shifts.few': '{count} смены',
@@ -634,7 +648,27 @@ export const ru = {
 	'onboarding.combinedHint.body':
 		'Откройте «Календарь» → «Совместный», чтобы увидеть смены вместе и найти общие выходные.',
 	'onboarding.nav.newSchedule': 'Новый график',
-	'preset.customCard': 'Свой график',
+
+	// Custom cycle builder
+	'custom.title': 'Создайте свой цикл',
+	'custom.subtitle': 'Добавьте смены в том порядке, в котором они повторяются.',
+	'custom.cycleMeta': 'Цикл: {count} · не больше {max}',
+	'custom.empty': 'Пока пусто',
+	'custom.addDay': '+ День',
+	'custom.addNight': '+ Ночь',
+	'custom.addOff': '+ Выходной',
+	'custom.addCustom': '+ Своя смена',
+	'custom.alertTitle': 'Цикл',
+	'custom.shiftTitle': 'Своя смена',
+	'custom.fieldName': 'Название',
+	'custom.fieldShort': 'Коротко',
+	'custom.startTime': 'Время начала',
+	'custom.endTime': 'Время окончания',
+	'custom.breakMinutes': 'Перерыв, минут',
+	'custom.color': 'Цвет',
+	'custom.namePlaceholder': 'Вечерняя',
+	'custom.shortPlaceholder': 'Вч',
+'preset.customCard': 'Свой график',
 	'preset.customCardBody':
 		'Собрать последовательность смен самостоятельно.',
 } as const

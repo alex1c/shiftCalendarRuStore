@@ -39,6 +39,19 @@ import { clampCivilRange } from './stats'
 
 export const SALARY_SCHEMA_VERSION = 1
 
+/** Supported salary denomination codes (mirrors i18n CurrencyCode). */
+export type SalaryCurrencyCode =
+	| 'RUB'
+	| 'USD'
+	| 'EUR'
+	| 'GBP'
+	| 'CAD'
+	| 'AUD'
+	| 'BRL'
+	| 'PLN'
+	| 'TRY'
+	| 'IDR'
+
 export type SalaryMode = 'hourly' | 'shift'
 
 export type SalarySettings = {
@@ -56,10 +69,47 @@ export type SalarySettings = {
 	overtimeHourlyRateMinor: number
 	/** 100 = 1×. Extra shifts always use this coefficient. */
 	extraShiftMultiplierHundredths: number
+	/**
+	 * Currency denomination for stored minor units.
+	 * Legacy documents omit this field — normalize to RUB / scale 100.
+	 * Changing currency never converts amounts; minors stay as stored integers.
+	 */
+	currencyCode: SalaryCurrencyCode
+	/** Minor units per major (100 typical; 1 for zero-decimal IDR). */
+	currencyMinorScale: number
 	/** Owner profile id. Missing on Phase 7 documents; migration fills it. */
 	profileId?: string | null
 	createdAt: string
 	updatedAt: string
+}
+
+const SALARY_CURRENCY_CODES: readonly SalaryCurrencyCode[] = [
+	'RUB',
+	'USD',
+	'EUR',
+	'GBP',
+	'CAD',
+	'AUD',
+	'BRL',
+	'PLN',
+	'TRY',
+	'IDR',
+]
+
+export function isSalaryCurrencyCode (
+	value: unknown,
+): value is SalaryCurrencyCode {
+	return (
+		typeof value === 'string' &&
+		(SALARY_CURRENCY_CODES as readonly string[]).includes(value)
+	)
+}
+
+/** Minor scale for a salary currency (IDR is zero-decimal). */
+export function salaryCurrencyMinorScale (
+	code: SalaryCurrencyCode,
+): number {
+	return code === 'IDR' ? 1 : 100
 }
 
 export type SalaryTotals = {
@@ -120,10 +170,67 @@ export function defaultSalarySettings (
 		overtimeHourlyRateMinor: 0,
 		extraShiftMultiplierHundredths:
 			DEFAULT_EXTRA_SHIFT_MULTIPLIER_HUNDREDTHS,
+		currencyCode: 'RUB',
+		currencyMinorScale: 100,
 		profileId: null,
 		createdAt: stamp,
 		updatedAt: stamp,
 	}
+}
+
+/**
+ * Fill missing currency fields for legacy salary documents.
+ * Never converts amounts — only attaches RUB / scale-100 semantics.
+ */
+export function normalizeSalaryCurrency (
+	settings: SalarySettings | (Omit<SalarySettings, 'currencyCode' | 'currencyMinorScale'> & {
+		currencyCode?: SalaryCurrencyCode
+		currencyMinorScale?: number
+	}),
+): SalarySettings {
+	const code = isSalaryCurrencyCode(settings.currencyCode)
+		? settings.currencyCode
+		: 'RUB'
+	const scale =
+		typeof settings.currencyMinorScale === 'number' &&
+		Number.isInteger(settings.currencyMinorScale) &&
+		settings.currencyMinorScale > 0
+			? settings.currencyMinorScale
+			: salaryCurrencyMinorScale(code)
+	return {
+		...settings,
+		currencyCode: code,
+		currencyMinorScale: scale,
+	}
+}
+
+/**
+ * Explicit currency change: keeps all minor-unit integers unchanged.
+ * Callers must confirm with the user when rates are non-zero.
+ */
+export function withSalaryCurrency (
+	settings: SalarySettings,
+	currencyCode: SalaryCurrencyCode,
+	now: Date = new Date(),
+): SalarySettings {
+	return {
+		...settings,
+		currencyCode,
+		currencyMinorScale: salaryCurrencyMinorScale(currencyCode),
+		updatedAt: now.toISOString(),
+	}
+}
+
+/** True when any rate field is non-zero (currency change needs confirmation). */
+export function salaryHasMonetaryRates (settings: SalarySettings | null): boolean {
+	if (!settings) {
+		return false
+	}
+	return (
+		settings.hourlyRateMinor > 0 ||
+		settings.shiftRateMinor > 0 ||
+		settings.overtimeHourlyRateMinor > 0
+	)
 }
 
 export function isSalaryMode (value: unknown): value is SalaryMode {
@@ -134,13 +241,22 @@ function isNonNegativeInt (value: unknown): value is number {
 	return typeof value === 'number' && Number.isInteger(value) && value >= 0
 }
 
-/** True when stored settings look structurally valid. */
+/** True when stored settings look structurally valid (currency optional/legacy). */
 export function isSalarySettings (value: unknown): value is SalarySettings {
 	if (!value || typeof value !== 'object') {
 		return false
 	}
 	const record = value as Partial<SalarySettings>
-	return (
+	const currencyOk =
+		record.currencyCode === undefined ||
+		isSalaryCurrencyCode(record.currencyCode)
+	const scaleOk =
+		record.currencyMinorScale === undefined ||
+		isNonNegativeInt(record.currencyMinorScale)
+	if (!currencyOk || !scaleOk) {
+		return false
+	}
+	const baseOk =
 		typeof record.enabled === 'boolean' &&
 		isSalaryMode(record.mode) &&
 		isNonNegativeInt(record.hourlyRateMinor) &&
@@ -156,7 +272,7 @@ export function isSalarySettings (value: unknown): value is SalarySettings {
 		(record.profileId === undefined ||
 			record.profileId === null ||
 			typeof record.profileId === 'string')
-	)
+	return baseOk
 }
 
 /**

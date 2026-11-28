@@ -120,6 +120,10 @@ describe('buildNotificationPlan', () => {
 			profileId: me.id,
 			date: '2026-09-12',
 			offsetMinutes: 60,
+			shiftTypeId: 'day',
+			shiftKind: 'day',
+			shiftName: 'Дневная',
+			isExtra: false,
 		})
 		expect(first!.key).toBe(notificationKey(me.id, '2026-09-12', 60))
 	})

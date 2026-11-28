@@ -21,6 +21,7 @@ import {
 	validateCycleForSave,
 } from '@/src/domain'
 import { useOnboardingDraft } from '@/src/features/onboarding/OnboardingDraft'
+import { useI18n } from '@/src/i18n'
 import type { OnboardingStackParamList } from '@/src/navigation/types'
 import {
 	radius,
@@ -34,6 +35,7 @@ type Props = NativeStackScreenProps<OnboardingStackParamList, 'CustomBuilder'>
 
 export function CustomBuilderScreen ({ navigation }: Props) {
 	const { colors } = useTheme()
+	const { t } = useI18n()
 	const {
 		draft,
 		setName,
@@ -49,14 +51,14 @@ export function CustomBuilderScreen ({ navigation }: Props) {
 	const handleAdd = (shiftTypeId: string) => {
 		const result = addShift(shiftTypeId)
 		if (!result.ok) {
-			Alert.alert('Цикл', result.message)
+			Alert.alert(t('custom.alertTitle'), result.message)
 		}
 	}
 
 	const handleAddCustom = () => {
 		const limit = canAppendCycleItem(draft.cycle.length)
 		if (!limit.ok) {
-			Alert.alert('Цикл', limit.message)
+			Alert.alert(t('custom.alertTitle'), limit.message)
 			return
 		}
 		navigation.navigate('CustomShiftEditor', {
@@ -67,30 +69,32 @@ export function CustomBuilderScreen ({ navigation }: Props) {
 	const handleDuplicate = (index: number) => {
 		const result = duplicateAt(index)
 		if (!result.ok) {
-			Alert.alert('Цикл', result.message)
+			Alert.alert(t('custom.alertTitle'), result.message)
 		}
 	}
 
 	return (
 		<Screen>
 			<Text style={[styles.title, { color: colors.textPrimary }]}>
-				Создайте свой цикл
+				{t('custom.title')}
 			</Text>
 			<Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-				Добавьте смены в том порядке, в котором они повторяются.
+				{t('custom.subtitle')}
 			</Text>
 
 			<SurfaceCard style={styles.preview}>
 				<Text
 					style={[styles.previewMeta, { color: colors.textSecondary }]}
 				>
-					Цикл: {draft.cycle.length} {daysWord(draft.cycle.length)}
-					{` · не больше ${MAX_CYCLE_LENGTH}`}
+					{t('custom.cycleMeta', {
+						count: String(draft.cycle.length),
+						max: String(MAX_CYCLE_LENGTH),
+					})}
 				</Text>
 				<Text
 					style={[styles.previewCycle, { color: colors.textPrimary }]}
 				>
-					{draft.cycle.length > 0 ? preview : 'Пока пусто'}
+					{draft.cycle.length > 0 ? preview : t('custom.empty')}
 				</Text>
 				{draft.cycle.length > 0 ? (
 					<CycleChips
@@ -102,28 +106,28 @@ export function CustomBuilderScreen ({ navigation }: Props) {
 
 			<View style={styles.quickAdd}>
 				<AppButton
-					label="+ День"
+					label={t('custom.addDay')}
 					variant="secondary"
 					compact
 					onPress={() => handleAdd(SHIFT_TYPE_DAY_ID)}
 					style={styles.quickButton}
 				/>
 				<AppButton
-					label="+ Ночь"
+					label={t('custom.addNight')}
 					variant="secondary"
 					compact
 					onPress={() => handleAdd(SHIFT_TYPE_NIGHT_ID)}
 					style={styles.quickButton}
 				/>
 				<AppButton
-					label="+ Выходной"
+					label={t('custom.addOff')}
 					variant="secondary"
 					compact
 					onPress={() => handleAdd(SHIFT_TYPE_OFF_ID)}
 					style={styles.quickButton}
 				/>
 				<AppButton
-					label="+ Своя смена"
+					label={t('custom.addCustom')}
 					variant="secondary"
 					compact
 					onPress={handleAddCustom}
@@ -243,25 +247,13 @@ export function CustomBuilderScreen ({ navigation }: Props) {
 					onPress={() => navigation.goBack()}
 				/>
 				<AppButton
-					label="Продолжить"
+					label={t('common.continue')}
 					disabled={!saveCheck.ok}
 					onPress={() => navigation.navigate('StartDate', {})}
 				/>
 			</View>
 		</Screen>
 	)
-}
-
-function daysWord (count: number): string {
-	const mod10 = count % 10
-	const mod100 = count % 100
-	if (mod10 === 1 && mod100 !== 11) {
-		return 'день'
-	}
-	if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
-		return 'дня'
-	}
-	return 'дней'
 }
 
 const styles = StyleSheet.create({

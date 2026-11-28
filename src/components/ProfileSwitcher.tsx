@@ -13,6 +13,7 @@ import {
 import { useNavigation } from '@react-navigation/native'
 
 import { useAppBootstrap } from '@/src/features/bootstrap/AppBootstrap'
+import { useI18n } from '@/src/i18n'
 import {
 	profileAccentPalette,
 	spacing,
@@ -27,6 +28,7 @@ type ProfileSwitcherProps = {
 
 export function ProfileSwitcher ({ onAdd }: ProfileSwitcherProps) {
 	const { colors, scheme } = useTheme()
+	const { t } = useI18n()
 	const navigation = useNavigation()
 	const {
 		profiles,
@@ -46,7 +48,7 @@ export function ProfileSwitcher ({ onAdd }: ProfileSwitcherProps) {
 		root.navigate('AddProfile' as never)
 	}
 
-	const label = activeProfile?.name ?? 'График'
+	const label = activeProfile?.name ?? t('profiles.title')
 	const accent = profileAccentPalette(
 		activeProfile?.accent ?? 'blue',
 		scheme,
@@ -62,7 +64,7 @@ export function ProfileSwitcher ({ onAdd }: ProfileSwitcherProps) {
 		<>
 			<Pressable
 				accessibilityRole="button"
-				accessibilityLabel={`График: ${label}`}
+				accessibilityLabel={`${t('profiles.title')}: ${label}`}
 				onPress={() => setOpen(true)}
 				style={({ pressed }) => [
 					styles.trigger,
@@ -116,7 +118,7 @@ export function ProfileSwitcher ({ onAdd }: ProfileSwitcherProps) {
 								{ color: colors.textTertiary },
 							]}
 						>
-							График
+							{t('profiles.title')}
 						</Text>
 						{items.map((profile) => {
 							const selected = profile.id === activeProfile?.id
@@ -165,7 +167,7 @@ export function ProfileSwitcher ({ onAdd }: ProfileSwitcherProps) {
 												{ color: colors.textTertiary },
 											]}
 										>
-											Основной
+											{t('profiles.primary')}
 										</Text>
 									) : null}
 								</Pressable>
@@ -193,7 +195,7 @@ export function ProfileSwitcher ({ onAdd }: ProfileSwitcherProps) {
 										{ color: colors.primary },
 									]}
 								>
-									+ Добавить
+									+ {t('profiles.add')}
 								</Text>
 							</Pressable>
 						) : null}

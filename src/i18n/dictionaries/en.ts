@@ -55,6 +55,8 @@ export const en: MessageCatalog = {
 	'currency.disclaimer':
 		'The earnings estimate is not a payroll calculation or an accounting document.',
 
+	'currency.changeConfirmTitle': 'Change currency?',
+	'currency.changeConfirmBody': 'Pay amounts are not converted. The same numbers will be shown as {code}.',
 	// More menu
 	'more.title': 'More',
 	'more.profiles': 'My schedules',
@@ -375,6 +377,18 @@ export const en: MessageCatalog = {
 	'pdf.footerDownload': 'Get the app',
 	'pdf.shareSubject': 'My shift schedule',
 
+	// PDF summary semantics
+	'pdf.summary.workShifts': 'Shifts',
+	'pdf.summary.workHours': 'Work hours',
+	'pdf.summary.offDays': 'Days off',
+	'pdf.summary.vacation': 'Vacation',
+	'pdf.summary.sick': 'Sick leave',
+	'pdf.summary.dayOff': 'Time off',
+	'pdf.summary.extraShifts': 'Extra shifts',
+	'pdf.summary.overtime': 'Overtime',
+	'pdf.commonOff': 'Shared days off: {count}',
+	'pdf.combinedHint': 'In each cell: first line — {primary}, second — {secondary}.',
+
 	// Counts / plurals (templates with {count})
 	'count.shifts.one': '{count} shift',
 	'count.shifts.few': '{count} shifts',
@@ -634,6 +648,26 @@ export const en: MessageCatalog = {
 	'onboarding.combinedHint.body':
 		'Open “Calendar” → “Combined” to see shifts side by side and find shared days off.',
 	'onboarding.nav.newSchedule': 'New schedule',
-	'preset.customCard': 'Custom schedule',
+
+	// Custom cycle builder
+	'custom.title': 'Build your cycle',
+	'custom.subtitle': 'Add shifts in the order they repeat.',
+	'custom.cycleMeta': 'Cycle: {count} · max {max}',
+	'custom.empty': 'Empty so far',
+	'custom.addDay': '+ Day',
+	'custom.addNight': '+ Night',
+	'custom.addOff': '+ Day off',
+	'custom.addCustom': '+ Custom shift',
+	'custom.alertTitle': 'Cycle',
+	'custom.shiftTitle': 'Custom shift',
+	'custom.fieldName': 'Name',
+	'custom.fieldShort': 'Short',
+	'custom.startTime': 'Start time',
+	'custom.endTime': 'End time',
+	'custom.breakMinutes': 'Break, minutes',
+	'custom.color': 'Color',
+	'custom.namePlaceholder': 'Evening',
+	'custom.shortPlaceholder': 'Ev',
+'preset.customCard': 'Custom schedule',
 	'preset.customCardBody': 'Build your own sequence of shifts.',
 }

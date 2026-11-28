@@ -317,13 +317,33 @@ if (!qaPluginSrc.includes(PACKAGE_ID + '.qa')) {
 ok('production package id is not the internal QA applicationId')
 
 const adsConfigSrc = read('src/ads/adsConfig.ts')
-if (!adsConfigSrc.includes('isInternalQaBuild')) {
-	fail('adsConfig must gate internal QA demo mode explicitly')
+const identitySrc = exists('src/config/app-identity.ts')
+	? read('src/config/app-identity.ts')
+	: ''
+if (!exists('src/config/app-identity.ts')) {
+	fail('src/config/app-identity.ts missing — authoritative app identity required')
 }
-if (!adsConfigSrc.includes("EXPO_PUBLIC_APP_VARIANT === 'production'")) {
-	fail('QA demo override must hard-deny production APP_VARIANT')
+if (!identitySrc.includes('resolveAuthoritativeAppVariant')) {
+	fail('app-identity must export resolveAuthoritativeAppVariant')
 }
-ok('QA demo ads override is production-impossible')
+if (!adsConfigSrc.includes('isProductionAppIdentity')) {
+	fail('adsConfig must hard-deny QA overrides via isProductionAppIdentity')
+}
+if (!adsConfigSrc.includes('resolveAuthoritativeAppVariant')) {
+	fail('adsConfig must resolve ads mode from authoritative app identity')
+}
+if (!exists('tests/ads/production-identity-gates.test.ts')) {
+	fail('production-identity-gates regression test missing')
+}
+const identityTestSrc = read('tests/ads/production-identity-gates.test.ts')
+if (
+	!identityTestSrc.includes("EXPO_PUBLIC_APP_VARIANT: 'qa'") ||
+	!identityTestSrc.includes("EXPO_PUBLIC_QA_DEMO_ADS: '1'") ||
+	!identityTestSrc.includes("setAppVariantForTests('production')")
+) {
+	fail('identity regression must reproduce Codex production+QA public conflict')
+}
+ok('QA demo ads override is production-impossible (authoritative identity)')
 
 if (!releaseSrc.includes(`versionName: '${VERSION_NAME}'`)) {
 	fail('releaseIdentity versionName mismatch')

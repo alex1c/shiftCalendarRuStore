@@ -31,6 +31,7 @@ import {
 	isScheduleProfile,
 	isWorkSchedule,
 	normalizeNotificationSettings,
+	normalizeSalaryCurrency,
 	normalizeScheduleProfile,
 	replaceProfile,
 	resolveActiveProfile,
@@ -171,13 +172,8 @@ function parseSalarySettings (value: unknown): SalarySettings | null {
 	if (!candidate) {
 		return null
 	}
-	if (
-		typeof record.schemaVersion === 'number' &&
-		record.schemaVersion > SALARY_SCHEMA_VERSION
-	) {
-		return candidate
-	}
-	return candidate
+	// Attach legacy RUB semantics without converting stored minors.
+	return normalizeSalaryCurrency(candidate)
 }
 
 function parseNotificationSettings (

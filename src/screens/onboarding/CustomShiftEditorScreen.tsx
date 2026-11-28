@@ -25,6 +25,7 @@ import {
 	formatClockTimeFromDate,
 } from '@/src/domain'
 import { useOnboardingDraft } from '@/src/features/onboarding/OnboardingDraft'
+import { useI18n } from '@/src/i18n'
 import type { OnboardingStackParamList } from '@/src/navigation/types'
 import {
 	radius,
@@ -43,6 +44,7 @@ type TimeField = 'start' | 'end'
 
 export function CustomShiftEditorScreen ({ navigation, route }: Props) {
 	const { colors } = useTheme()
+	const { t } = useI18n()
 	const { draft, addCustomShift, updateShiftType, replaceAtWithCustom } =
 		useOnboardingDraft()
 	const { intent, shiftTypeId, cycleIndex } = route.params
@@ -126,27 +128,27 @@ export function CustomShiftEditorScreen ({ navigation, route }: Props) {
 	return (
 		<Screen>
 			<Text style={[styles.title, { color: colors.textPrimary }]}>
-				Своя смена
+				{t('custom.shiftTitle')}
 			</Text>
 			<AppTextField
-				label="Название"
+				label={t('custom.fieldName')}
 				value={name}
 				onChangeText={setName}
 				maxLength={MAX_SHIFT_NAME_LENGTH}
-				placeholder="Вечерняя"
+				placeholder={t('custom.namePlaceholder')}
 			/>
 			<View style={styles.gap} />
 			<AppTextField
-				label="Коротко"
+				label={t('custom.fieldShort')}
 				value={shortName}
 				onChangeText={setShortName}
 				maxLength={MAX_SHORT_NAME_LENGTH}
 				autoCapitalize="characters"
-				placeholder="Вч"
+				placeholder={t('custom.shortPlaceholder')}
 			/>
 			<View style={styles.gap} />
 			<Text style={[styles.label, { color: colors.textSecondary }]}>
-				Время начала
+				{t('custom.startTime')}
 			</Text>
 			<AppButton
 				label={startTime}
@@ -155,7 +157,7 @@ export function CustomShiftEditorScreen ({ navigation, route }: Props) {
 			/>
 			<View style={styles.gap} />
 			<Text style={[styles.label, { color: colors.textSecondary }]}>
-				Время окончания
+				{t('custom.endTime')}
 			</Text>
 			<AppButton
 				label={endTime}
@@ -164,7 +166,7 @@ export function CustomShiftEditorScreen ({ navigation, route }: Props) {
 			/>
 			<View style={styles.gap} />
 			<AppTextField
-				label="Перерыв, минут"
+				label={t('custom.breakMinutes')}
 				value={breakMinutes}
 				onChangeText={setBreakMinutes}
 				keyboardType="number-pad"
@@ -172,7 +174,7 @@ export function CustomShiftEditorScreen ({ navigation, route }: Props) {
 			/>
 			<View style={styles.gap} />
 			<Text style={[styles.label, { color: colors.textSecondary }]}>
-				Цвет
+				{t('custom.color')}
 			</Text>
 			<View style={styles.swatches}>
 				{CUSTOM_SHIFT_COLOR_TOKENS.map((token) => {

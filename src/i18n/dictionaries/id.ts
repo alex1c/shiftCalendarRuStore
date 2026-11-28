@@ -55,6 +55,8 @@ export const id: MessageCatalog = {
 	'currency.disclaimer':
 		'Estimasi penghasilan bukan perhitungan gaji dan bukan dokumen akuntansi.',
 
+	'currency.changeConfirmTitle': 'Ubah mata uang?',
+	'currency.changeConfirmBody': 'Jumlah tidak dikonversi. Angka yang sama akan ditampilkan sebagai {code}.',
 	// More menu
 	'more.title': 'Lainnya',
 	'more.profiles': 'Jadwal saya',
@@ -378,6 +380,18 @@ export const id: MessageCatalog = {
 	'pdf.footerDownload': 'Unduh aplikasi',
 	'pdf.shareSubject': 'Jadwal shift saya',
 
+	// PDF summary semantics
+	'pdf.summary.workShifts': 'Shift',
+	'pdf.summary.workHours': 'Jam kerja',
+	'pdf.summary.offDays': 'Hari libur',
+	'pdf.summary.vacation': 'Cuti',
+	'pdf.summary.sick': 'Sakit',
+	'pdf.summary.dayOff': 'Libur tambahan',
+	'pdf.summary.extraShifts': 'Shift tambahan',
+	'pdf.summary.overtime': 'Lembur',
+	'pdf.commonOff': 'Hari libur bersama: {count}',
+	'pdf.combinedHint': 'Di setiap sel: baris pertama — {primary}, kedua — {secondary}.',
+
 	// Counts / plurals (templates with {count})
 	'count.shifts.one': '{count} shift',
 	'count.shifts.few': '{count} shift',
@@ -641,6 +655,26 @@ export const id: MessageCatalog = {
 	'onboarding.combinedHint.body':
 		'Buka “Kalender” → “Gabungan” untuk melihat shift berdampingan dan menemukan hari libur bersama.',
 	'onboarding.nav.newSchedule': 'Jadwal baru',
-	'preset.customCard': 'Jadwal kustom',
+
+	// Custom cycle builder
+	'custom.title': 'Buat siklus Anda',
+	'custom.subtitle': 'Add shifts in the order they repeat.',
+	'custom.cycleMeta': 'Cycle: {count} · max {max}',
+	'custom.empty': 'Empty so far',
+	'custom.addDay': '+ Day',
+	'custom.addNight': '+ Night',
+	'custom.addOff': '+ Day off',
+	'custom.addCustom': '+ Custom shift',
+	'custom.alertTitle': 'Cycle',
+	'custom.shiftTitle': 'Custom shift',
+	'custom.fieldName': 'Name',
+	'custom.fieldShort': 'Short',
+	'custom.startTime': 'Start time',
+	'custom.endTime': 'End time',
+	'custom.breakMinutes': 'Break, minutes',
+	'custom.color': 'Color',
+	'custom.namePlaceholder': 'Evening',
+	'custom.shortPlaceholder': 'Ev',
+'preset.customCard': 'Jadwal kustom',
 	'preset.customCardBody': 'Susun sendiri urutan shift Anda.',
 }

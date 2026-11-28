@@ -55,6 +55,8 @@ export const ptBR: MessageCatalog = {
 	'currency.disclaimer':
 		'A estimativa de ganhos não é um cálculo de folha de pagamento nem um documento contábil.',
 
+	'currency.changeConfirmTitle': 'Alterar moeda?',
+	'currency.changeConfirmBody': 'Os valores não são convertidos. Os mesmos números serão exibidos como {code}.',
 	// More menu
 	'more.title': 'Mais',
 	'more.profiles': 'Minhas escalas',
@@ -378,6 +380,18 @@ export const ptBR: MessageCatalog = {
 	'pdf.footerDownload': 'Baixar o app',
 	'pdf.shareSubject': 'Minha escala de turnos',
 
+	// PDF summary semantics
+	'pdf.summary.workShifts': 'Plantões',
+	'pdf.summary.workHours': 'Horas de trabalho',
+	'pdf.summary.offDays': 'Folgas',
+	'pdf.summary.vacation': 'Férias',
+	'pdf.summary.sick': 'Atestado',
+	'pdf.summary.dayOff': 'Folga extra',
+	'pdf.summary.extraShifts': 'Plantões extras',
+	'pdf.summary.overtime': 'Hora extra',
+	'pdf.commonOff': 'Folgas em comum: {count}',
+	'pdf.combinedHint': 'Em cada célula: primeira linha — {primary}, segunda — {secondary}.',
+
 	// Counts / plurals (templates with {count})
 	'count.shifts.one': '{count} turno',
 	'count.shifts.few': '{count} turnos',
@@ -641,6 +655,26 @@ export const ptBR: MessageCatalog = {
 	'onboarding.combinedHint.body':
 		'Abra “Calendário” → “Conjunto” para ver os turnos lado a lado e encontrar folgas em comum.',
 	'onboarding.nav.newSchedule': 'Nova escala',
-	'preset.customCard': 'Escala personalizada',
+
+	// Custom cycle builder
+	'custom.title': 'Monte seu ciclo',
+	'custom.subtitle': 'Add shifts in the order they repeat.',
+	'custom.cycleMeta': 'Cycle: {count} · max {max}',
+	'custom.empty': 'Empty so far',
+	'custom.addDay': '+ Day',
+	'custom.addNight': '+ Night',
+	'custom.addOff': '+ Day off',
+	'custom.addCustom': '+ Custom shift',
+	'custom.alertTitle': 'Cycle',
+	'custom.shiftTitle': 'Custom shift',
+	'custom.fieldName': 'Name',
+	'custom.fieldShort': 'Short',
+	'custom.startTime': 'Start time',
+	'custom.endTime': 'End time',
+	'custom.breakMinutes': 'Break, minutes',
+	'custom.color': 'Color',
+	'custom.namePlaceholder': 'Evening',
+	'custom.shortPlaceholder': 'Ev',
+'preset.customCard': 'Escala personalizada',
 	'preset.customCardBody': 'Monte você mesmo a sequência de turnos.',
 }

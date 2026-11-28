@@ -114,25 +114,23 @@ export function buildCalendarPdfHtml (model: CalendarExportModel): string {
 				`</span>`,
 		)
 		.join('')
-	const footer = buildPdfFooter()
+	const footer = buildPdfFooter(undefined, model.footerLabel ?? undefined)
 
+	const commonHeading =
+		model.commonOffLabel ??
+		`Общие выходные: ${model.commonOffCount}`
 	const commonBlock =
-		combined && model.commonOffCount > 0
+		combined
 			? `<div class="common">` +
-				`<strong>Общие выходные: ${model.commonOffCount}</strong>` +
+				`<strong>${escapeHtml(commonHeading)}</strong>` +
 				(model.commonOffList
 					? `<div>${escapeHtml(model.commonOffList)}</div>`
 					: '') +
 				`</div>`
-			: combined
-				? `<div class="common"><strong>Общие выходные: 0</strong></div>`
-				: ''
+			: ''
 
-	const combinedHint = combined
-		? `<div class="hint">` +
-			`В каждой ячейке: первая строка — ${escapeHtml(model.primaryName)}, ` +
-			`вторая — ${escapeHtml(model.secondaryName ?? '')}.` +
-			`</div>`
+	const combinedHint = combined && model.combinedHint
+		? `<div class="hint">${escapeHtml(model.combinedHint)}</div>`
 		: ''
 
 	return `<!DOCTYPE html>

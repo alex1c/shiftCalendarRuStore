@@ -55,6 +55,8 @@ export const it: MessageCatalog = {
 	'currency.disclaimer':
 		'La stima dei guadagni non è un calcolo della busta paga né un documento contabile.',
 
+	'currency.changeConfirmTitle': 'Cambiare valuta?',
+	'currency.changeConfirmBody': 'Gli importi non vengono convertiti. Gli stessi numeri verranno mostrati come {code}.',
 	// More menu
 	'more.title': 'Altro',
 	'more.profiles': 'I miei turni',
@@ -376,6 +378,18 @@ export const it: MessageCatalog = {
 	'pdf.footerDownload': 'Scarica l’app',
 	'pdf.shareSubject': 'Il mio piano turni',
 
+	// PDF summary semantics
+	'pdf.summary.workShifts': 'Turni',
+	'pdf.summary.workHours': 'Ore di lavoro',
+	'pdf.summary.offDays': 'Giorni liberi',
+	'pdf.summary.vacation': 'Ferie',
+	'pdf.summary.sick': 'Malattia',
+	'pdf.summary.dayOff': 'Permesso',
+	'pdf.summary.extraShifts': 'Turni extra',
+	'pdf.summary.overtime': 'Straordinari',
+	'pdf.commonOff': 'Giorni liberi condivisi: {count}',
+	'pdf.combinedHint': 'In ogni cella: prima riga — {primary}, seconda — {secondary}.',
+
 	// Counts / plurals (templates with {count})
 	'count.shifts.one': '{count} turno',
 	'count.shifts.few': '{count} turni',
@@ -639,6 +653,26 @@ export const it: MessageCatalog = {
 	'onboarding.combinedHint.body':
 		'Apri «Calendario» → «Insieme» per vedere i turni affiancati e trovare i riposi in comune.',
 	'onboarding.nav.newSchedule': 'Nuovo piano',
-	'preset.customCard': 'Piano personalizzato',
+
+	// Custom cycle builder
+	'custom.title': 'Crea il tuo ciclo',
+	'custom.subtitle': 'Add shifts in the order they repeat.',
+	'custom.cycleMeta': 'Cycle: {count} · max {max}',
+	'custom.empty': 'Empty so far',
+	'custom.addDay': '+ Day',
+	'custom.addNight': '+ Night',
+	'custom.addOff': '+ Day off',
+	'custom.addCustom': '+ Custom shift',
+	'custom.alertTitle': 'Cycle',
+	'custom.shiftTitle': 'Custom shift',
+	'custom.fieldName': 'Name',
+	'custom.fieldShort': 'Short',
+	'custom.startTime': 'Start time',
+	'custom.endTime': 'End time',
+	'custom.breakMinutes': 'Break, minutes',
+	'custom.color': 'Color',
+	'custom.namePlaceholder': 'Evening',
+	'custom.shortPlaceholder': 'Ev',
+'preset.customCard': 'Piano personalizzato',
 	'preset.customCardBody': 'Crea tu stesso la sequenza dei turni.',
 }

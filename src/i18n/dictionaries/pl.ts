@@ -56,6 +56,8 @@ export const pl: MessageCatalog = {
 	'currency.disclaimer':
 		'Szacunek zarobków nie jest wyliczeniem wynagrodzenia ani dokumentem księgowym.',
 
+	'currency.changeConfirmTitle': 'Zmienić walutę?',
+	'currency.changeConfirmBody': 'Kwoty nie są przeliczane. Te same liczby będą wyświetlane jako {code}.',
 	// More menu
 	'more.title': 'Więcej',
 	'more.profiles': 'Moje grafiki',
@@ -379,6 +381,18 @@ export const pl: MessageCatalog = {
 	'pdf.footerDownload': 'Pobierz aplikację',
 	'pdf.shareSubject': 'Mój grafik zmian',
 
+	// PDF summary semantics
+	'pdf.summary.workShifts': 'Zmiany',
+	'pdf.summary.workHours': 'Godziny pracy',
+	'pdf.summary.offDays': 'Dni wolne',
+	'pdf.summary.vacation': 'Urlop',
+	'pdf.summary.sick': 'L4',
+	'pdf.summary.dayOff': 'Wolne',
+	'pdf.summary.extraShifts': 'Dodatkowe zmiany',
+	'pdf.summary.overtime': 'Nadgodziny',
+	'pdf.commonOff': 'Wspólne dni wolne: {count}',
+	'pdf.combinedHint': 'W każdej komórce: pierwszy wiersz — {primary}, drugi — {secondary}.',
+
 	// Counts / plurals (templates with {count})
 	'count.shifts.one': '{count} zmiana',
 	'count.shifts.few': '{count} zmiany',
@@ -642,6 +656,26 @@ export const pl: MessageCatalog = {
 	'onboarding.combinedHint.body':
 		'Otwórz „Kalendarz” → „Wspólny”, aby zobaczyć zmiany obok siebie i znaleźć wspólne dni wolne.',
 	'onboarding.nav.newSchedule': 'Nowy grafik',
-	'preset.customCard': 'Własny grafik',
+
+	// Custom cycle builder
+	'custom.title': 'Utwórz własny cykl',
+	'custom.subtitle': 'Add shifts in the order they repeat.',
+	'custom.cycleMeta': 'Cycle: {count} · max {max}',
+	'custom.empty': 'Empty so far',
+	'custom.addDay': '+ Day',
+	'custom.addNight': '+ Night',
+	'custom.addOff': '+ Day off',
+	'custom.addCustom': '+ Custom shift',
+	'custom.alertTitle': 'Cycle',
+	'custom.shiftTitle': 'Custom shift',
+	'custom.fieldName': 'Name',
+	'custom.fieldShort': 'Short',
+	'custom.startTime': 'Start time',
+	'custom.endTime': 'End time',
+	'custom.breakMinutes': 'Break, minutes',
+	'custom.color': 'Color',
+	'custom.namePlaceholder': 'Evening',
+	'custom.shortPlaceholder': 'Ev',
+'preset.customCard': 'Własny grafik',
 	'preset.customCardBody': 'Ułóż własną sekwencję zmian.',
 }

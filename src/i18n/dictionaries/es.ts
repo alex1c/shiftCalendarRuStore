@@ -55,6 +55,8 @@ export const es: MessageCatalog = {
 	'currency.disclaimer':
 		'La estimación de ingresos no es un cálculo de nómina ni un documento contable.',
 
+	'currency.changeConfirmTitle': '¿Cambiar moneda?',
+	'currency.changeConfirmBody': 'Los importes no se convierten. Los mismos números se mostrarán como {code}.',
 	// More menu
 	'more.title': 'Más',
 	'more.profiles': 'Mis horarios',
@@ -376,6 +378,18 @@ export const es: MessageCatalog = {
 	'pdf.footerDownload': 'Descargar la app',
 	'pdf.shareSubject': 'Mi horario de turnos',
 
+	// PDF summary semantics
+	'pdf.summary.workShifts': 'Turnos',
+	'pdf.summary.workHours': 'Horas de trabajo',
+	'pdf.summary.offDays': 'Días libres',
+	'pdf.summary.vacation': 'Vacaciones',
+	'pdf.summary.sick': 'Baja',
+	'pdf.summary.dayOff': 'Asueto',
+	'pdf.summary.extraShifts': 'Turnos extra',
+	'pdf.summary.overtime': 'Horas extra',
+	'pdf.commonOff': 'Días libres comunes: {count}',
+	'pdf.combinedHint': 'En cada celda: primera línea — {primary}, segunda — {secondary}.',
+
 	// Counts / plurals (templates with {count})
 	'count.shifts.one': '{count} turno',
 	'count.shifts.few': '{count} turnos',
@@ -639,6 +653,26 @@ export const es: MessageCatalog = {
 	'onboarding.combinedHint.body':
 		'Abre «Calendario» → «Conjunto» para ver los turnos juntos y encontrar días libres en común.',
 	'onboarding.nav.newSchedule': 'Nuevo horario',
-	'preset.customCard': 'Horario personalizado',
+
+	// Custom cycle builder
+	'custom.title': 'Crea tu ciclo',
+	'custom.subtitle': 'Add shifts in the order they repeat.',
+	'custom.cycleMeta': 'Cycle: {count} · max {max}',
+	'custom.empty': 'Empty so far',
+	'custom.addDay': '+ Day',
+	'custom.addNight': '+ Night',
+	'custom.addOff': '+ Day off',
+	'custom.addCustom': '+ Custom shift',
+	'custom.alertTitle': 'Cycle',
+	'custom.shiftTitle': 'Custom shift',
+	'custom.fieldName': 'Name',
+	'custom.fieldShort': 'Short',
+	'custom.startTime': 'Start time',
+	'custom.endTime': 'End time',
+	'custom.breakMinutes': 'Break, minutes',
+	'custom.color': 'Color',
+	'custom.namePlaceholder': 'Evening',
+	'custom.shortPlaceholder': 'Ev',
+'preset.customCard': 'Horario personalizado',
 	'preset.customCardBody': 'Crea tu propia secuencia de turnos.',
 }

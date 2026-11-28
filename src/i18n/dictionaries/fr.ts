@@ -55,6 +55,8 @@ export const fr: MessageCatalog = {
 	'currency.disclaimer':
 		'L’estimation des gains n’est ni un calcul de paie ni un document comptable.',
 
+	'currency.changeConfirmTitle': 'Changer de devise ?',
+	'currency.changeConfirmBody': 'Les montants ne sont pas convertis. Les mêmes chiffres s’afficheront en {code}.',
 	// More menu
 	'more.title': 'Plus',
 	'more.profiles': 'Mes plannings',
@@ -379,6 +381,18 @@ export const fr: MessageCatalog = {
 	'pdf.footerDownload': 'Télécharger l’application',
 	'pdf.shareSubject': 'Mon planning de postes',
 
+	// PDF summary semantics
+	'pdf.summary.workShifts': 'Shifts',
+	'pdf.summary.workHours': 'Heures de travail',
+	'pdf.summary.offDays': 'Jours de repos',
+	'pdf.summary.vacation': 'Congés',
+	'pdf.summary.sick': 'Arrêt maladie',
+	'pdf.summary.dayOff': 'Repos',
+	'pdf.summary.extraShifts': 'Shifts supplémentaires',
+	'pdf.summary.overtime': 'Heures supplémentaires',
+	'pdf.commonOff': 'Jours de repos communs : {count}',
+	'pdf.combinedHint': 'Dans chaque case : première ligne — {primary}, seconde — {secondary}.',
+
 	// Counts / plurals (templates with {count})
 	'count.shifts.one': '{count} poste',
 	'count.shifts.few': '{count} postes',
@@ -642,6 +656,26 @@ export const fr: MessageCatalog = {
 	'onboarding.combinedHint.body':
 		'Ouvrez « Calendrier » → « Commun » pour voir les postes côte à côte et trouver des jours de repos communs.',
 	'onboarding.nav.newSchedule': 'Nouveau planning',
-	'preset.customCard': 'Planning personnalisé',
+
+	// Custom cycle builder
+	'custom.title': 'Créez votre cycle',
+	'custom.subtitle': 'Add shifts in the order they repeat.',
+	'custom.cycleMeta': 'Cycle: {count} · max {max}',
+	'custom.empty': 'Empty so far',
+	'custom.addDay': '+ Day',
+	'custom.addNight': '+ Night',
+	'custom.addOff': '+ Day off',
+	'custom.addCustom': '+ Custom shift',
+	'custom.alertTitle': 'Cycle',
+	'custom.shiftTitle': 'Custom shift',
+	'custom.fieldName': 'Name',
+	'custom.fieldShort': 'Short',
+	'custom.startTime': 'Start time',
+	'custom.endTime': 'End time',
+	'custom.breakMinutes': 'Break, minutes',
+	'custom.color': 'Color',
+	'custom.namePlaceholder': 'Evening',
+	'custom.shortPlaceholder': 'Ev',
+'preset.customCard': 'Planning personnalisé',
 	'preset.customCardBody': 'Composez vous-même votre suite de postes.',
 }

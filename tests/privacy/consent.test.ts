@@ -38,6 +38,7 @@ import {
 	listAppOwnedAsyncStorageKeys,
 } from '@/src/privacy/clear-local-data'
 import { sanitizeAnalyticsProperties } from '@/src/analytics/events'
+import { setAppVariantForTests } from '@/src/config/app-identity'
 import {
 	__resetAnalyticsForTests,
 	activateAnalytics,
@@ -378,23 +379,18 @@ describe('optional SDK sync + ads gate', () => {
 
 	it('QA demo ads override works on internal QA APK even when isDev is false', () => {
 		const previousDemo = process.env.EXPO_PUBLIC_QA_DEMO_ADS
-		const previousVariant = process.env.EXPO_PUBLIC_APP_VARIANT
 		process.env.EXPO_PUBLIC_QA_DEMO_ADS = '1'
-		process.env.EXPO_PUBLIC_APP_VARIANT = 'qa'
 		try {
+			setAppVariantForTests('qa')
 			expect(isQaDemoAdsOverrideEnabled(false)).toBe(true)
-			process.env.EXPO_PUBLIC_APP_VARIANT = 'production'
+			setAppVariantForTests('production')
 			expect(isQaDemoAdsOverrideEnabled(false)).toBe(false)
 		} finally {
+			setAppVariantForTests(null)
 			if (previousDemo === undefined) {
 				delete process.env.EXPO_PUBLIC_QA_DEMO_ADS
 			} else {
 				process.env.EXPO_PUBLIC_QA_DEMO_ADS = previousDemo
-			}
-			if (previousVariant === undefined) {
-				delete process.env.EXPO_PUBLIC_APP_VARIANT
-			} else {
-				process.env.EXPO_PUBLIC_APP_VARIANT = previousVariant
 			}
 		}
 	})

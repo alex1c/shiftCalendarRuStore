@@ -1,11 +1,45 @@
 /**
  * Locale-aware plural category helpers for shift-worker copy.
  * Prefer whole translated sentences in catalogs; use these only for counts.
+ *
+ * Uses Intl.PluralRules when available. Polish “21” must be `other`/`many`,
+ * never singular (`one`) — Slavic rules treat 21 as many/other.
  */
 
 import type { AppLocale } from './locale'
+import { toIntlLocale } from './locale'
 
 export type PluralCategory = 'one' | 'few' | 'many' | 'other'
+
+function mapIntlCategory (
+	raw: string,
+): PluralCategory {
+	if (raw === 'one' || raw === 'few' || raw === 'many' || raw === 'other') {
+		return raw
+	}
+	if (raw === 'zero' || raw === 'two') {
+		return 'other'
+	}
+	return 'other'
+}
+
+/** Manual Slavic fallback when Intl.PluralRules is unavailable. */
+function slavicFallback (count: number): PluralCategory {
+	const n = Math.abs(Math.trunc(count))
+	const mod100 = n % 100
+	const mod10 = n % 10
+	// Teens 11–19 → many (covers Polish 11–14 and Russian 11–19).
+	if (mod100 > 10 && mod100 < 20) {
+		return 'many'
+	}
+	if (mod10 === 1) {
+		return 'one'
+	}
+	if (mod10 >= 2 && mod10 <= 4) {
+		return 'few'
+	}
+	return 'many'
+}
 
 /** Russian/Polish-style one/few/many; others use one/other. */
 export function pluralCategory (
@@ -13,19 +47,16 @@ export function pluralCategory (
 	count: number,
 ): PluralCategory {
 	const n = Math.abs(Math.trunc(count))
+	try {
+		if (typeof Intl !== 'undefined' && typeof Intl.PluralRules === 'function') {
+			const rules = new Intl.PluralRules(toIntlLocale(locale))
+			return mapIntlCategory(rules.select(n))
+		}
+	} catch {
+		// Fall through to manual rules.
+	}
 	if (locale === 'ru' || locale === 'pl') {
-		const mod100 = n % 100
-		const mod10 = n % 10
-		if (mod100 > 10 && mod100 < 20) {
-			return 'many'
-		}
-		if (mod10 === 1) {
-			return 'one'
-		}
-		if (mod10 >= 2 && mod10 <= 4) {
-			return 'few'
-		}
-		return 'many'
+		return slavicFallback(n)
 	}
 	if (locale === 'fr' || locale === 'pt-BR') {
 		return n <= 1 ? 'one' : 'other'

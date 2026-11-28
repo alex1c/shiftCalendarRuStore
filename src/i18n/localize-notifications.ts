@@ -1,19 +1,47 @@
 /**
  * Rebuild reminder title/body with the active UI locale.
  * Keys and trigger times stay identical — only display copy changes.
+ * Shift labels use semantic type ids; custom names stay verbatim.
  */
 
 import type {
 	ShiftNotificationPlanItem,
 	UpcomingShiftPreview,
 } from '@/src/domain'
+import {
+	SHIFT_TYPE_DAY_ID,
+	SHIFT_TYPE_NIGHT_ID,
+} from '@/src/domain/shift-types'
 import { formatDayMonth } from './format'
 import type { AppLocale } from './locale'
+import { localizedShiftTitle } from './shift-labels'
 import { translate } from './translate'
 
 function extractClock (text: string): string {
 	const match = /(\d{2}:\d{2})/.exec(text)
 	return match?.[1] ?? ''
+}
+
+function localizeShiftLabel (
+	item: ShiftNotificationPlanItem,
+	locale: AppLocale,
+): string {
+	if (item.data.isExtra) {
+		return translate(locale, 'override.extraShift')
+	}
+	const id = item.data.shiftTypeId
+	if (id === SHIFT_TYPE_DAY_ID || id === SHIFT_TYPE_NIGHT_ID) {
+		return localizedShiftTitle(
+			{
+				id,
+				name: item.data.shiftName,
+				kind: item.data.shiftKind as 'day' | 'night' | 'off' | 'custom',
+			},
+			locale,
+		)
+	}
+	// Custom / evening / morning user labels stay as authored.
+	return item.data.shiftName || translate(locale, 'notifications.upcoming')
 }
 
 /**
@@ -27,12 +55,7 @@ export function localizeNotificationPlanSafe (
 	return plan.map((item) => {
 		const when = formatDayMonth(item.data.date, locale)
 		const startTime = extractClock(item.body)
-		const isExtra = /доп|extra|zusatz|dodatk|ekstra|tambahan/i.test(
-			item.body,
-		)
-		const shiftLabel = isExtra
-			? translate(locale, 'override.extraShift')
-			: translate(locale, 'shift.dayTitle')
+		const shiftLabel = localizeShiftLabel(item, locale)
 		return {
 			...item,
 			title: translate(locale, 'notifications.reminderTitle', { when }),
