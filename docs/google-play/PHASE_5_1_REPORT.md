@@ -6,7 +6,7 @@
 |-------|--------|
 | Branch | `feature/google-play-adaptation` |
 | Baseline | `7bfa58f29eebb3bdae0255fa1296e49da87ad2f2` |
-| Final SHA | _(set after docs commit)_ |
+| Final SHA | `55da3fafb94c78c4e8b8510184ffba1dcaf37ae1` |
 
 Codex Checkpoint A (Phase 4) accepted; physical OPPO scenarios executed in 4.4. This phase expands templates only — no widget / ICS / comparison / image export / unpaid breaks.
 
