@@ -10,10 +10,11 @@ import { CycleChips } from '@/src/components/CycleChips'
 import { Screen } from '@/src/components/Screen'
 import { AppButton, SurfaceCard } from '@/src/components/ui'
 import {
-	DEFAULT_SHIFT_TYPES,
+	BUILTIN_SHIFT_TYPES,
 	createWorkScheduleFromCustom,
 	createWorkScheduleFromPreset,
 	requireSchedulePreset,
+	rotateCycleToStartIndex,
 	sanitizeScheduleName,
 } from '@/src/domain'
 import {
@@ -43,10 +44,13 @@ export function ConfirmScreen ({ navigation, route }: Props) {
 	const { persistSchedule, addProfile, profiles } = useAppBootstrap()
 	const { draft, profileOwnerName } = useOnboardingDraft()
 	const presetId = route.params.presetId
+	const cycleStartIndex = route.params.cycleStartIndex ?? 0
 	const preset = presetId ? requireSchedulePreset(presetId) : null
 	const isCustom = preset == null
-	const cycle = preset?.cycle ?? draft.cycle
-	const shiftTypes = preset ? DEFAULT_SHIFT_TYPES : draft.shiftTypes
+	const cycle = preset
+		? rotateCycleToStartIndex(preset.cycle, cycleStartIndex)
+		: draft.cycle
+	const shiftTypes = preset ? BUILTIN_SHIFT_TYPES : draft.shiftTypes
 	// Preset names are localized; custom schedule names stay as typed.
 	const displayName = preset
 		? localizedPresetName(preset, locale)
@@ -69,7 +73,7 @@ export function ConfirmScreen ({ navigation, route }: Props) {
 				: createWorkScheduleFromPreset({
 					preset: preset!,
 					startDate: route.params.startDate,
-					shiftTypes: DEFAULT_SHIFT_TYPES,
+					cycleStartIndex,
 				})
 			if (profiles.length === 0) {
 				await persistSchedule(schedule)

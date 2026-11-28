@@ -1,0 +1,143 @@
+{
+	"specVersion": "1.0.0",
+	"vectors": [
+		{
+			"id": "pitman-223-forward-2026",
+			"templateId": "pitman-223",
+			"startDate": "2026-03-01",
+			"cycleStartIndex": 0,
+			"dates": {
+				"2026-03-01": "day",
+				"2026-03-02": "day",
+				"2026-03-03": "off",
+				"2026-03-04": "off",
+				"2026-03-05": "day",
+				"2026-03-06": "day",
+				"2026-03-07": "day",
+				"2026-03-08": "off",
+				"2026-03-09": "off",
+				"2026-03-10": "day",
+				"2026-03-11": "day",
+				"2026-03-12": "off",
+				"2026-03-13": "off",
+				"2026-03-14": "off",
+				"2026-03-15": "day"
+			}
+		},
+		{
+			"id": "panama-223-day-to-night-boundary",
+			"templateId": "panama-223",
+			"startDate": "2026-06-01",
+			"cycleStartIndex": 0,
+			"dates": {
+				"2026-06-01": "day",
+				"2026-06-14": "off",
+				"2026-06-15": "night",
+				"2026-06-16": "night",
+				"2026-06-28": "off",
+				"2026-06-29": "day"
+			}
+		},
+		{
+			"id": "dupont-classic-2026",
+			"templateId": "dupont",
+			"startDate": "2026-01-05",
+			"cycleStartIndex": 0,
+			"dates": {
+				"2026-01-05": "night",
+				"2026-01-08": "night",
+				"2026-01-09": "off",
+				"2026-01-12": "day",
+				"2026-01-15": "off",
+				"2026-01-16": "night",
+				"2026-01-22": "day",
+				"2026-01-26": "off",
+				"2026-02-01": "off",
+				"2026-02-02": "night"
+			}
+		},
+		{
+			"id": "24-48-leap-feb-2028",
+			"templateId": "24-48",
+			"startDate": "2028-02-28",
+			"cycleStartIndex": 0,
+			"dates": {
+				"2028-02-28": "duty24",
+				"2028-02-29": "off",
+				"2028-03-01": "off",
+				"2028-03-02": "duty24"
+			}
+		},
+		{
+			"id": "24-72-year-boundary-2026-2027",
+			"templateId": "24-72",
+			"startDate": "2026-12-31",
+			"cycleStartIndex": 0,
+			"dates": {
+				"2026-12-31": "duty24",
+				"2027-01-01": "off",
+				"2027-01-02": "off",
+				"2027-01-03": "off",
+				"2027-01-04": "duty24"
+			}
+		},
+		{
+			"id": "4-4-negative-offset",
+			"templateId": "4-4",
+			"startDate": "2026-09-10",
+			"cycleStartIndex": 0,
+			"dates": {
+				"2026-09-10": "day",
+				"2026-09-13": "day",
+				"2026-09-14": "off",
+				"2026-09-09": "off",
+				"2026-09-08": "off",
+				"2026-09-07": "off",
+				"2026-09-06": "off",
+				"2026-09-05": "day"
+			}
+		},
+		{
+			"id": "continental-223-sample-2027",
+			"templateId": "continental-223",
+			"startDate": "2027-04-05",
+			"cycleStartIndex": 0,
+			"dates": {
+				"2027-04-05": "morning",
+				"2027-04-07": "afternoon",
+				"2027-04-09": "night",
+				"2027-04-12": "off",
+				"2027-04-14": "morning",
+				"2027-05-02": "off",
+				"2027-05-03": "morning"
+			}
+		},
+		{
+			"id": "pitman-rotated-start-index-4",
+			"templateId": "pitman-223",
+			"startDate": "2026-11-01",
+			"cycleStartIndex": 4,
+			"dates": {
+				"2026-11-01": "day",
+				"2026-11-02": "day",
+				"2026-11-03": "day",
+				"2026-11-04": "off",
+				"2026-11-05": "off",
+				"2026-11-06": "day"
+			}
+		},
+		{
+			"id": "legacy-2-2-unchanged-2026",
+			"templateId": "2-2",
+			"startDate": "2026-09-01",
+			"cycleStartIndex": 0,
+			"dates": {
+				"2026-09-01": "day",
+				"2026-09-02": "day",
+				"2026-09-03": "off",
+				"2026-09-04": "off",
+				"2026-09-05": "day"
+			}
+		}
+	]
+}

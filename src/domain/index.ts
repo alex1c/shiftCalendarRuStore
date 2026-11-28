@@ -20,17 +20,34 @@ export {
 export {
 	CUSTOM_PRESET_ID,
 	SCHEDULE_PRESETS,
+	filterSchedulePresets,
 	getSchedulePreset,
 	requireSchedulePreset,
 } from './presets'
 export {
+	BUILTIN_SHIFT_TYPES,
 	DEFAULT_SHIFT_TYPES,
+	EXTENDED_SHIFT_TYPES,
+	SHIFT_TYPE_AFTERNOON_ID,
 	SHIFT_TYPE_DAY_ID,
+	SHIFT_TYPE_DUTY24_ID,
+	SHIFT_TYPE_MORNING_ID,
 	SHIFT_TYPE_NIGHT_ID,
 	SHIFT_TYPE_OFF_ID,
 	getDefaultShiftType,
 	requireDefaultShiftType,
+	resolveShiftTypesForCycle,
 } from './shift-types'
+export {
+	SCHEDULE_TEMPLATE_CATEGORY_ORDER,
+	SCHEDULE_TEMPLATE_DEFINITIONS,
+	getScheduleTemplateDefinition,
+	listTemplatesByCategory,
+	requireScheduleTemplateDefinition,
+	rotateCycleToStartIndex,
+	type ScheduleTemplateCategory,
+	type ScheduleTemplateDefinition,
+} from './schedule-templates'
 export {
 	WEEKDAY_LABELS_MONDAY_FIRST,
 	formatCycleArrows,

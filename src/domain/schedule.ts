@@ -10,12 +10,15 @@ import {
 	validateCycleForSave,
 } from './custom'
 import { CUSTOM_PRESET_ID } from './presets'
-import { DEFAULT_SHIFT_TYPES } from './shift-types'
+import { rotateCycleToStartIndex } from './schedule-templates/rotate'
+import { resolveShiftTypesForCycle } from './shift-types'
 
 type CreateScheduleInput = {
 	preset: SchedulePreset
 	startDate: string
 	shiftTypes?: ShiftType[]
+	/** Which cycle day lands on `startDate` (rotated before persist). */
+	cycleStartIndex?: number
 	now?: Date
 }
 
@@ -33,17 +36,22 @@ type CreateCustomScheduleInput = {
 export function createWorkScheduleFromPreset ({
 	preset,
 	startDate,
-	shiftTypes = DEFAULT_SHIFT_TYPES,
+	shiftTypes,
+	cycleStartIndex = 0,
 	now = new Date(),
 }: CreateScheduleInput): WorkSchedule {
 	const timestamp = now.toISOString()
+	const cycle = rotateCycleToStartIndex(preset.cycle, cycleStartIndex)
+	const resolvedTypes =
+		shiftTypes?.map((shift) => ({ ...shift })) ??
+		resolveShiftTypesForCycle(cycle)
 	return {
 		id: createId('sch'),
 		name: preset.name,
 		presetId: preset.id,
 		startDate,
-		cycle: [...preset.cycle],
-		shiftTypes: shiftTypes.map((shift) => ({ ...shift })),
+		cycle,
+		shiftTypes: resolvedTypes,
 		createdAt: timestamp,
 		updatedAt: timestamp,
 	}

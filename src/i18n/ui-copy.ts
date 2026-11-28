@@ -360,18 +360,17 @@ export function formatCycleLabel (
 		.join(separator)
 }
 
-/** Preset title: `2/2`, `5/2`, or the localized day/night name. */
+/** Preset title from catalogs; falls back to stored Russian/English name. */
 export function localizedPresetName (
 	preset: SchedulePreset,
 	locale: AppLocale,
 ): string {
-	if (preset.id === 'day-night-48') {
-		return translate(locale, 'preset.day-night-48.name')
-	}
-	return preset.name
+	const key = `preset.${preset.id}.name` as MessageKey
+	const text = translate(locale, key)
+	return text === key ? preset.name : text
 }
 
-/** Preset description from the catalog; unknown ids keep stored text. */
+/** Preset short description from the catalog; unknown ids keep stored text. */
 export function localizedPresetDescription (
 	preset: SchedulePreset,
 	locale: AppLocale,
@@ -380,6 +379,16 @@ export function localizedPresetDescription (
 	const text = translate(locale, key)
 	// `translate` returns the raw key when it is missing everywhere.
 	return text === key ? preset.description : text
+}
+
+/** Longer template explanation shown in the picker detail / confirm. */
+export function localizedPresetDetail (
+	preset: SchedulePreset,
+	locale: AppLocale,
+): string {
+	const key = `preset.${preset.id}.detail` as MessageKey
+	const text = translate(locale, key)
+	return text === key ? localizedPresetDescription(preset, locale) : text
 }
 
 /**

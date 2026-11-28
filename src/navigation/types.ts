@@ -13,7 +13,12 @@ export type OnboardingStackParamList = {
 	CustomShiftEditor: CustomShiftEditorParams
 	CycleItem: { index: number }
 	StartDate: { presetId?: string }
-	Confirm: { presetId?: string; startDate: string }
+	Confirm: {
+		presetId?: string
+		startDate: string
+		/** Which template cycle day lands on startDate (default 0). */
+		cycleStartIndex?: number
+	}
 }
 
 export type MoreStackParamList = {

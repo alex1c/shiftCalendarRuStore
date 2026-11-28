@@ -31,10 +31,17 @@ export function PresetCard ({
 	onPress,
 }: PresetCardProps) {
 	const { colors } = useTheme()
-	const { locale } = useI18n()
-	// Preset copy comes from the catalogs; the domain strings are Russian.
+	const { locale, t } = useI18n()
+	// Preset copy comes from the catalogs; the domain strings are fallbacks.
 	const name = localizedPresetName(preset, locale)
 	const description = localizedPresetDescription(preset, locale)
+	const hours = preset.typicalDurationHours
+	const metaParts = [
+		t('preset.cycleLength', { count: preset.cycle.length }),
+	]
+	if (hours != null) {
+		metaParts.push(t('preset.typicalHours', { hours }))
+	}
 
 	return (
 		<Pressable
@@ -61,6 +68,11 @@ export function PresetCard ({
 				>
 					{description}
 				</Text>
+				<Text
+					style={[styles.meta, { color: colors.textTertiary }]}
+				>
+					{metaParts.join(' · ')}
+				</Text>
 			</View>
 			<CycleChips cycle={preset.cycle} />
 		</Pressable>
@@ -81,6 +93,9 @@ const styles = StyleSheet.create({
 		...typography.subtitle,
 	},
 	description: {
+		...typography.caption,
+	},
+	meta: {
 		...typography.caption,
 	},
 })

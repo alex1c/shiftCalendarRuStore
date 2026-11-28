@@ -173,8 +173,9 @@ describe('calendar date normalization', () => {
 })
 
 describe('presets catalog', () => {
-	it('ships the Phase 1 built-in cycles', () => {
-		expect(SCHEDULE_PRESETS.map((preset) => preset.id)).toEqual([
+	it('keeps Phase 1 preset ids at the front with unchanged cycles', () => {
+		const ids = SCHEDULE_PRESETS.map((preset) => preset.id)
+		expect(ids.slice(0, 6)).toEqual([
 			'2-2',
 			'1-1',
 			'3-3',
@@ -182,5 +183,12 @@ describe('presets catalog', () => {
 			'5-2',
 			'day-night-48',
 		])
+		expect(requireSchedulePreset('2-2').cycle).toEqual([
+			'day',
+			'day',
+			'off',
+			'off',
+		])
+		expect(ids.length).toBeGreaterThan(6)
 	})
 })

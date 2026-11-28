@@ -30,12 +30,21 @@ export type ShiftType = {
 /**
  * Built-in repeating cycle the user can pick during onboarding.
  * `cycle` stores shift type ids in display order.
+ * Optional metadata powers categorized pickers without changing persistence.
  */
 export type SchedulePreset = {
 	id: string
 	name: string
 	description: string
 	cycle: string[]
+	category?:
+		| 'popular'
+		| 'fixed'
+		| 'rotating'
+		| 'extended'
+		| 'weekly'
+	aliases?: string[]
+	typicalDurationHours?: number | null
 }
 
 /**

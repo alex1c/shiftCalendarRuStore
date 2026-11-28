@@ -5,7 +5,10 @@
 
 import type { ShiftType } from '@/src/types'
 import {
+	SHIFT_TYPE_AFTERNOON_ID,
 	SHIFT_TYPE_DAY_ID,
+	SHIFT_TYPE_DUTY24_ID,
+	SHIFT_TYPE_MORNING_ID,
 	SHIFT_TYPE_NIGHT_ID,
 	SHIFT_TYPE_OFF_ID,
 } from '@/src/domain/shift-types'
@@ -26,6 +29,15 @@ export function localizedShiftName (
 	if (shift.id === SHIFT_TYPE_OFF_ID) {
 		return translate(locale, 'shift.off')
 	}
+	if (shift.id === SHIFT_TYPE_MORNING_ID) {
+		return translate(locale, 'shift.morning')
+	}
+	if (shift.id === SHIFT_TYPE_AFTERNOON_ID) {
+		return translate(locale, 'shift.afternoon')
+	}
+	if (shift.id === SHIFT_TYPE_DUTY24_ID) {
+		return translate(locale, 'shift.duty24')
+	}
 	return shift.name
 }
 
@@ -42,6 +54,15 @@ export function localizedShiftShortName (
 	if (shift.id === SHIFT_TYPE_OFF_ID) {
 		return translate(locale, 'shift.offShort')
 	}
+	if (shift.id === SHIFT_TYPE_MORNING_ID) {
+		return translate(locale, 'shift.morningShort')
+	}
+	if (shift.id === SHIFT_TYPE_AFTERNOON_ID) {
+		return translate(locale, 'shift.afternoonShort')
+	}
+	if (shift.id === SHIFT_TYPE_DUTY24_ID) {
+		return translate(locale, 'shift.duty24Short')
+	}
 	return shift.shortName
 }
 
@@ -54,6 +75,15 @@ export function localizedShiftTitle (
 	}
 	if (shift.id === SHIFT_TYPE_NIGHT_ID) {
 		return translate(locale, 'shift.nightTitle')
+	}
+	if (shift.id === SHIFT_TYPE_MORNING_ID) {
+		return translate(locale, 'shift.morningTitle')
+	}
+	if (shift.id === SHIFT_TYPE_AFTERNOON_ID) {
+		return translate(locale, 'shift.afternoonTitle')
+	}
+	if (shift.id === SHIFT_TYPE_DUTY24_ID) {
+		return translate(locale, 'shift.duty24Title')
 	}
 	return localizedShiftName(shift, locale)
 }
