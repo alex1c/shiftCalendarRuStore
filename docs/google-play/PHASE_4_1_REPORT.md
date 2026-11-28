@@ -1,9 +1,9 @@
-# Phase 4.1 — Codex Checkpoint A Fixes
+﻿# Phase 4.1 — Codex Checkpoint A Fixes
 
 **STATUS:** PHASE 4.1 FIXES COMPLETE — READY FOR CODEX RECHECK  
 **Branch:** `feature/google-play-adaptation`  
 **Baseline SHA:** `0deb4082f0833ccd9cee989c2a726da8c8510c84`  
-**Final SHA:** 520b0110bfa5a009031422fabf4c5f875d925eff  
+**Final SHA:** `PENDING_TIP`
 **Google Play production ads:** still **disabled**  
 **Merge to main:** not performed  
 **Phase 5:** not approved — independent Codex recheck required
@@ -32,6 +32,30 @@
 | Polish plural 21 singular | **CLOSED** (`Intl.PluralRules` + Slavic fallback) |
 | Catalog parity beyond key counts | **KEPT** (`assertCatalogCompleteness` + semantic PDF/notif/plural tests) |
 
+## Changed files (high level)
+
+- `src/config/app-identity.ts` (new) + ads/validators wired to embedded identity
+- `src/domain/salary.ts`, storage normalize, `LanguageSettingsScreen`, `SalarySettingsForm`, i18n provider
+- `src/domain/export-calendar.ts`, `localize-pdf.ts`, `buildCalendarPdfHtml.ts`, `src/config/store.ts` (GP `pdfAppUrl` null)
+- `src/ads/interstitialController.ts`, `AdsProvider.tsx`
+- `src/privacy/clear-local-data.ts`, `AppBootstrap.tsx`, `PrivacySettingsScreen.tsx`
+- Dictionaries (10 locales), `plural.ts`, `localize-notifications.ts`, ProfileSwitcher / CustomBuilder / CustomShiftEditor
+- `scripts/validate-release-config.cjs`, phase41 helper scripts
+- Regression tests under `tests/ads`, `tests/i18n`, `tests/privacy`
+
+## New regression tests → findings
+
+| Test file | Finding |
+|-----------|---------|
+| `tests/ads/production-identity-gates.test.ts` | P1-1 Codex production vs public QA flags |
+| `tests/ads/qa-build-gates.test.ts` (updated) | P1-1 QA package / demo isolation |
+| `tests/i18n/salary-currency-integrity.test.ts` | P1-2 language/currency/backup |
+| `tests/i18n/pdf-summary-semantics.test.ts` | P1-3 semantic PDF rows + custom abbr |
+| `tests/ads/interstitial-deferred-abort.test.ts` | P1-4 A–H deferred-load races |
+| `tests/privacy/clear-local-data-memory.test.ts` | P1-5 memory wipe / cancel failure |
+| `tests/i18n/plural-all-locales.test.ts` | P2 plural rules (incl. PL 21) |
+| notifications / store / consent updates | P2 shift labels + GP link gate |
+
 ## Currency / backup semantics
 
 - Stored salary minors are integers of the salary’s `currencyCode` / `currencyMinorScale`.
@@ -39,10 +63,12 @@
 - UI language changes **never** rewrite salary currency or UI currency preference.
 - Explicit currency change keeps the same minor integers (no FX); confirmation required when rates > 0.
 - Backups include salary currency fields when present; legacy backups import via normalize.
+- Zero-decimal currencies use `currencyMinorScale = 1`; two-decimal use `100`. No silent FX conversion.
 
 ## PDF verification
 
 - Domain `offDays` id stays bound to days-off values after EN/DE/ID localization (Jest).
+- Day / night / off / hours / vacation / sick / extra / overtime / earnings rows localize by id (RU/EN/DE/ID covered in Jest).
 - Custom legend entry with shortName `Д` and custom id remains untranslated.
 - Google Play `pdfAppUrl` is `null` until listing verified; RuStore link preserved.
 
@@ -59,9 +85,37 @@
 
 ## Physical-device QA
 
-Device availability at report time is recorded with the APK provenance block in `docs/google-play/evidence/phase-4.1/`. Untested device scenarios are **not** marked PASS.
+Target device: OPPO CPH2687RU · Android 16 · serial `6af40c5` (serial ≠ Git SHA). Emulator not used.
 
-Target device (when connected): OPPO CPH2687RU · Android 16 · serial `6af40c5` (serial ≠ Git SHA).
+**Device attachment at QA time:** `adb devices` empty after adb restart — OPPO **offline / not attached**.
+
+All targeted device scenarios are **NOT RUN** (not PASS):
+
+| Scenario | Result |
+|----------|--------|
+| Salary survives language change | NOT RUN |
+| Currency selection behavior | NOT RUN |
+| Correct PDF statistics on device | NOT RUN |
+| Custom shift onboarding (EN) | NOT RUN |
+| Localized notification content | NOT RUN |
+| Interstitial cancel in protected flows | NOT RUN |
+| Valid Share interstitial still works | NOT RUN |
+| Clear local data → clean state | NOT RUN |
+| Deleted data stays gone after language/restart | NOT RUN |
+
+See `docs/google-play/evidence/phase-4.1/QA_APK_PROVENANCE.md`.
+
+## APK source provenance
+
+| Field | Value |
+|-------|-------|
+| Source Git SHA | tip at build (`e84eec8eb07b9a807dc90748504c0df20744c095`) |
+| Build variant | standalone QA, embedded JS, no Metro |
+| Package ID | `com.calculatorplatform.shiftcalendar.qa` |
+| APK | `release-artifacts/qa/shiftcalendar-qa-rustore-20261128-101143.apk` |
+| SHA256 | `cab467eb08fde3caa142958b60f2ed31fa370336978f71a6b5d67a48e5fb695c` |
+| Store / ads | rustore · demo ads only · GP production ads disabled |
+| Device serial | `6af40c5` (separate from Git SHA) |
 
 ## Remaining release blockers (unchanged)
 
