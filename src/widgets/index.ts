@@ -9,6 +9,11 @@ export {
 	type WidgetSnapshotProfile,
 } from './snapshot-types'
 export {
+	contrastRatio,
+	resolveWidgetChipColors,
+	relativeLuminance,
+} from './contrast'
+export {
 	buildWidgetSnapshot,
 	serializeWidgetSnapshot,
 	type BuildWidgetSnapshotInput,

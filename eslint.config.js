@@ -12,6 +12,8 @@ module.exports = defineConfig([
 			'android/*',
 			'ios/*',
 			'coverage/*',
+			// Local scratch / ADB dumps — never part of the app runtime.
+			'tmp/*',
 			// Node CJS release helpers (use __dirname; not Expo RN runtime).
 			'scripts/*',
 		],

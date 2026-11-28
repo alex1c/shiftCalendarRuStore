@@ -30,6 +30,7 @@ import { translate } from '@/src/i18n/translate'
 import { colors, shiftPalette } from '@/src/theme/tokens'
 import type { DayOverrideType, ShiftType } from '@/src/types'
 
+import { resolveWidgetChipColors } from './contrast'
 import {
 	WIDGET_SNAPSHOT_FUTURE_DAYS,
 	WIDGET_SNAPSHOT_PAST_DAYS,
@@ -117,8 +118,19 @@ function buildDay (
 	const overrideType = effective.override?.type ?? null
 	const kind = resolveKind(shift, overrideType)
 	const token = colorTokenForKind(kind, shift)
-	const light = shiftPalette(token, colors.light)
-	const dark = shiftPalette(token, colors.dark)
+	// Soften app shift chips for widget surfaces and enforce ≥4.5:1 text contrast.
+	const lightRaw = shiftPalette(token, colors.light)
+	const darkRaw = shiftPalette(token, colors.dark)
+	const light = resolveWidgetChipColors(
+		lightRaw.background,
+		lightRaw.foreground,
+		'light',
+	)
+	const dark = resolveWidgetChipColors(
+		darkRaw.background,
+		darkRaw.foreground,
+		'dark',
+	)
 
 	const startTime = shift.startTime ?? null
 	const endTime = shift.endTime ?? null

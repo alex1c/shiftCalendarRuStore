@@ -8,9 +8,12 @@
 
 export const WIDGET_SNAPSHOT_VERSION = 1 as const
 
-/** Civil-day horizon kept in each snapshot (past + future). */
-export const WIDGET_SNAPSHOT_PAST_DAYS = 7
-export const WIDGET_SNAPSHOT_FUTURE_DAYS = 62
+/**
+ * Civil-day horizon kept in each snapshot (past + future).
+ * Past covers a full current-month grid; future supports long offline use.
+ */
+export const WIDGET_SNAPSHOT_PAST_DAYS = 45
+export const WIDGET_SNAPSHOT_FUTURE_DAYS = 400
 
 export type WidgetDayKind =
 	| 'day'

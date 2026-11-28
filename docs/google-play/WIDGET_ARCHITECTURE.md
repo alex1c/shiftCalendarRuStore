@@ -1,7 +1,7 @@
 # Android home-screen widgets — architecture
 
-**Phase:** 5.2  
-**Baseline:** `819a7bf`  
+**Phase:** 5.2.1  
+**Baseline:** `7979dd4` (Phase 5.2)  
 **Package:** `modules/shift-calendar-widget` (local Expo module, Android only)
 
 ## Decision
@@ -31,11 +31,32 @@ Widgets render entirely from an on-disk snapshot produced by the **existing** ca
 |-------|--------|
 | Path | `files/widget/snapshot.json` |
 | Instance prefs | `SharedPreferences` `shift_calendar_widget_prefs` (`profile_<widgetId>`) |
-| Horizon | today − 7 … today + 62 civil days |
+| Horizon | today − **45** … today + **400** civil days (~446 days/profile) |
 | Source of truth | JS calendar engine only |
 | Excluded | salary, notes, consent, analytics, ads counters |
 
 When “today” falls outside the horizon, widgets show the localized “open app to refresh” empty state.
+
+### Horizon rationale (Phase 5.2.1)
+
+Phase 5.2 used −7…+62, which blanked early-month cells (e.g. Nov 1–20 when today was Nov 28). Expanded horizon measurements (Jest `snapshot-perf`):
+
+| Profiles | Serialized size | Build time |
+|----------|-----------------|------------|
+| 1 | ~130 KB | ~60 ms |
+| 3 | ~373 KB | ~62 ms |
+
+Adopted −45…+400. Wipe-gate and stale-write protection unchanged.
+
+## Visual system (Phase 5.2.1)
+
+| Rule | Implementation |
+|------|----------------|
+| Neutral surfaces | Cream `#FFFDF8` / dark `#221F1B` root — **never** paint the whole widget with a raw shift color |
+| Text ink | Explicit primary `#1C1916` / secondary greys; structural text ignores washed chip foregrounds |
+| Soft chips | `resolveWidgetChipColors` softens user shift hues and picks WCAG ≥ 4.5:1 foregrounds |
+| Forced light chrome | Widgets stay on light cream even when the app/system is dark (avoids muddy OEM fills) |
+| Clicks | `bindClick` attaches the same `PendingIntent` to root **and** child views (RemoteViews children do not bubble clicks on ColorOS) |
 
 ## Refresh triggers
 
@@ -56,9 +77,9 @@ When “today” falls outside the horizon, widgets show the localized “open a
 
 ## Variants
 
-1. **Small (~2×2)** — date, shift name, hours, tomorrow  
-2. **Compact (~4×2)** — profile name, current shift, ~7 upcoming days  
-3. **Monthly (~4×4)** — month title, weekday row, 42-cell grid with shift colors + today highlight  
+1. **Small (~2×2)** — date ~13sp, shift name ~22sp primary, hours on soft chip ~16sp, tomorrow ~13sp; name takes remaining height  
+2. **Compact (~4×2)** — profile + today summary; `Date \| Shift \| Hours` rows; today wash; ~3–7 rows from `OPTION_APPWIDGET_MIN_HEIGHT`  
+3. **Monthly (~4×4)** — month title, weekday row, 42-cell soft-chip grid, today mint highlight, compact legend  
 
 ## Privacy
 

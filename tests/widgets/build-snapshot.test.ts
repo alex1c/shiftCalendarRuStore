@@ -41,13 +41,15 @@ describe('buildWidgetSnapshot', () => {
 			anchorDate: '2026-11-28',
 			now: new Date('2026-11-28T12:00:00Z'),
 		})
-		expect(snap.horizonStart).toBe('2026-11-21')
-		expect(snap.horizonEnd).toBe('2027-01-29')
-		expect(WIDGET_SNAPSHOT_PAST_DAYS).toBe(7)
-		expect(WIDGET_SNAPSHOT_FUTURE_DAYS).toBe(62)
+		expect(snap.horizonStart).toBe('2026-10-14')
+		expect(snap.horizonEnd).toBe('2028-01-02')
+		expect(WIDGET_SNAPSHOT_PAST_DAYS).toBe(45)
+		expect(WIDGET_SNAPSHOT_FUTURE_DAYS).toBe(400)
 		expect(Object.keys(snap.profiles[0].days).length).toBe(
 			WIDGET_SNAPSHOT_PAST_DAYS + WIDGET_SNAPSHOT_FUTURE_DAYS + 1,
 		)
+		// Full current-month history is available for the monthly grid.
+		expect(snap.profiles[0].days['2026-11-01']).toBeTruthy()
 	})
 
 	it('matches 2-2 cycle on anchor independently of labels', () => {

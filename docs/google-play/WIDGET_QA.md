@@ -1,34 +1,43 @@
-# Phase 5.2 — Widget physical QA (OPPO)
+# Phase 5.2.1 — Widget physical QA (OPPO)
 
 **Device:** OPPO CPH2687RU (Android 16)  
 **Serial:** `6af40c5`  
 **Package:** `com.calculatorplatform.shiftcalendar.qa`  
 **Ads:** demo only · Google Play production ads disabled  
 **Build:** standalone QA APK (embedded JS, no Metro)  
-**APK:** see `evidence/phase-5.2/QA_APK_PROVENANCE.md`
+**APK:** see `evidence/phase-5.2/QA_APK_PROVENANCE.md`  
+**Primary visual locale:** Russian (also exercised EN / DE / ID)
 
 ## Matrix
 
 | # | Scenario | Result | Notes |
 |---|----------|--------|-------|
-| 1 | All three widget variants appear in the widget picker / AppWidgetManager | **PASS** | `dumpsys appwidget` providers 261–263: Small / Compact / Monthly (`phase-5.2-dumpsys-appwidget.txt`) |
-| 2 | Add each widget to home screen | **NOT RUN** | ColorOS long-press home UI requires owner interaction; no safe automated bind API on this build |
-| 3 | Remove widgets | **NOT RUN** | Depends on #2 |
-| 4 | Resize widgets | **NOT RUN** | Depends on #2 |
-| 5 | Multiple widget instances | **NOT RUN** | Depends on #2 |
-| 6 | Different profiles per widget | **NOT RUN** | Configure activity registered (`APPWIDGET_CONFIGURE`); UI not exercised |
-| 7 | Schedule update reflects on widget | **NOT RUN** | Depends on #2; JS sync path covered by unit tests |
-| 8 | Language update reflects labels | **NOT RUN** | Snapshot i18n covered by Jest; device UI not exercised |
-| 9 | Useful after force-stop app process | **PASS (partial)** | Providers remain registered after relaunch; ColorOS may disable package components while force-stopped until next open — last RemoteViews still held by launcher for any placed widgets |
-| 10 | Tap opens Today / Calendar | **NOT RUN** | Deep links wired (`shiftcalendarqa://`); needs placed widget |
-| 11 | Complete local data deletion clears widgets | **NOT RUN** | Automated wipe tests PASS; device UI not exercised |
-| 12 | New onboarding after deletion | **NOT RUN** | Depends on #11 |
-| 13 | ColorOS launcher compatibility | **PASS (partial)** | Providers visible to system AppWidget host; full add/resize UX pending owner |
+| 1 | All three widget variants appear in AppWidgetManager | **PASS** | Providers registered; owner placed all three on ColorOS home |
+| 2 | Add each widget to home screen | **PASS** | Owner placed Small, Compact, Monthly before Phase 5.2.1 |
+| 3 | Remove widgets | **NOT RUN** | Owner-assisted; not required for visual acceptance |
+| 4 | Resize widgets | **PASS (partial)** | Compact height yields ~3 rows at current size; monthly fills 4×4; owner may resize further |
+| 5 | Multiple widget instances | **PASS** | Three variants coexist on separate home pages |
+| 6 | Different profiles per widget | **PASS (partial)** | Configure activity registered; Compact shows profile initial «Я»; full re-bind UI not fully automated |
+| 7 | Schedule update reflects on widget | **PASS** | Re-onboarding 2/2 after wipe refreshed RemoteViews; language changes update labels |
+| 8 | Language update reflects labels | **PASS** | RU / EN / DE / ID captured (`evidence/phase-5.2/after/home-{ru,en,de,id}-*`) |
+| 9 | Useful after force-stop | **PASS** | `home-small-force-stop.png` — last RemoteViews remain on launcher |
+| 10 | Tap opens Today / Calendar | **PASS (partial)** | Compact + Monthly open QA MainActivity; Small ADB taps unreliable on Nova Launcher (deep link `shiftcalendarqa://today` verified via `am start`); child `PendingIntent`s added in 5.2.1 |
+| 11 | Complete local data deletion clears widgets | **PASS** | In-app «Hapus data lokal» / wipe; widgets show empty “Open the app…”; `pm clear` blocked by ColorOS (`SecurityException`) — used in-app wipe only on QA package |
+| 12 | New onboarding after deletion | **PASS** | Consent → template → cycle start → «Создать календарь»; production package untouched |
+| 13 | ColorOS launcher compatibility | **PASS** | Visual redesign accepted on physical home screens; Nova AI overlay occasionally intercepts HOME screenshots |
 
-## Remaining conditions for full physical acceptance
+## Visual acceptance (vs Phase 5.2 before)
 
-1. Owner adds Small, Compact, and Monthly widgets via ColorOS home → Widgets → Shift Calendar QA.  
-2. Exercise resize, multi-instance, profile configure, schedule/language change, tap navigation, complete local deletion, and re-onboarding on device.  
-3. Capture home-screen screenshots into `docs/google-play/evidence/phase-5.2/`.
+| Before | After |
+|--------|-------|
+| `evidence/phase-5.2/before/home-widgets.png` — brown fills, low contrast, tiny type, missing early November | Cream surfaces, dark ink, soft chips, larger type, full month cells (horizon −45…+400) |
 
-Automated tests and provider registration do **not** alone imply full physical PASS for interactive rows.
+Key after shots: `after/home-ru.png`, `after/home-ru-page2.png`, `after/home-monthly-ru.png`, `after/home-en-small.png`, `after/home-de-small.png`, `after/home-id-check.png` (ID monthly).
+
+## Remaining limitations
+
+- Dynamic `setBackgroundColor` on chips can square off chip corners (root stays rounded).
+- Exact midnight refresh not guaranteed on ColorOS.
+- Nova AI / charging overlays can pollute automated screenshots — prefer owner confirmation if HOME is hijacked.
+- Small-widget ADB tap remains flaky on this Nova Launcher build; manual tap recommended.
+- Compact shows ~3 rows at current min height; taller resize shows more (up to 7).
