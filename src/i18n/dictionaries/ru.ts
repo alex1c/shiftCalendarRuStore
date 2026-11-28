@@ -768,6 +768,19 @@ export const ru = {
 	'preset.4-4-dn.name': '4/4 день–ночь',
 	'preset.4-4-dn.desc': 'Два дня, две ночи, четыре выходных.',
 	'preset.4-4-dn.detail': 'Ротация день/ночь в формате 4 через 4.',
+	// Phase 5.2 Android widgets
+	'widget.setupRequired': 'Откройте приложение, чтобы настроить график',
+	'widget.openApp': 'Открыть приложение',
+	'widget.expired': 'Откройте приложение, чтобы обновить виджет',
+	'widget.tomorrow': 'Завтра',
+	'widget.today': 'Сегодня',
+	'widget.noProfile': 'Нет профиля',
+	'widget.profileDeleted': 'Профиль удалён — выберите другой в настройках виджета',
+	'widget.picker.small': 'Смена — сегодня',
+	'widget.picker.compact': 'Смена — ближайшие дни',
+	'widget.picker.monthly': 'Смена — месяц',
+	// End Phase 5.2 Android widgets
+
 	// End Phase 5.1 international templates
 
 } as const

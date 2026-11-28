@@ -772,6 +772,19 @@ export const tr: MessageCatalog = {
 	'preset.4-4-dn.name': '4/4 day–night',
 	'preset.4-4-dn.desc': 'Two days, two nights, then four days off.',
 	'preset.4-4-dn.detail': 'Rotating day/night form of 4 on / 4 off (DDNN + rest).',
+	// Phase 5.2 Android widgets
+	'widget.setupRequired': 'Vardiyanızı ayarlamak için uygulamayı açın',
+	'widget.openApp': 'Uygulamayı aç',
+	'widget.expired': 'Widget’ı yenilemek için uygulamayı açın',
+	'widget.tomorrow': 'Yarın',
+	'widget.today': 'Bugün',
+	'widget.noProfile': 'Profil yok',
+	'widget.profileDeleted': 'Profil silindi — widget ayarlarından başka birini seçin',
+	'widget.picker.small': 'Vardiya — Bugün',
+	'widget.picker.compact': 'Vardiya — Yaklaşan',
+	'widget.picker.monthly': 'Vardiya — Ay',
+	// End Phase 5.2 Android widgets
+
 	// End Phase 5.1 international templates
 
 }

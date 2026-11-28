@@ -39,7 +39,7 @@ import {
 	bucketProfileCount,
 	trackEvent,
 } from '@/src/analytics'
-import { useOptionalI18n } from '@/src/i18n'
+import { resolveWeekStartsOn, useOptionalI18n } from '@/src/i18n'
 import {
 	configureNotificationHandling,
 	rescheduleShiftNotifications,
@@ -51,6 +51,7 @@ import {
 	isLocalDataWipeInProgress,
 	runLocalDataWrite,
 } from '@/src/privacy/local-data-mutation-gate'
+import { syncWidgetSnapshot } from '@/src/widgets'
 import {
 	clearSalarySettings,
 	clearWorkSchedule,
@@ -128,6 +129,7 @@ type AppBootstrapProviderProps = {
 export function AppBootstrapProvider ({
 	children,
 }: AppBootstrapProviderProps) {
+	const i18n = useOptionalI18n()
 	const [profiles, setProfiles] = useState<ScheduleProfile[]>([])
 	const [activeProfileId, setActiveId] = useState<string | null>(null)
 	const [salarySettings, setSalarySettings] =
@@ -443,6 +445,28 @@ export function AppBootstrapProvider ({
 	useEffect(() => {
 		configureNotificationHandling()
 	}, [])
+
+	// Keep Android home-screen widgets aligned with the calendar engine.
+	// Snapshot writes go through the mutation gate inside syncWidgetSnapshot.
+	useEffect(() => {
+		if (!ready) {
+			return
+		}
+		const weekStartsOn = resolveWeekStartsOn(i18n.weekStart, i18n.locale)
+		void syncWidgetSnapshot({
+			profiles,
+			activeProfileId,
+			locale: i18n.locale,
+			weekStartsOn,
+			use24HourClock: true,
+		})
+	}, [
+		ready,
+		profiles,
+		activeProfileId,
+		i18n.locale,
+		i18n.weekStart,
+	])
 
 	useEffect(() => {
 		let cancelled = false

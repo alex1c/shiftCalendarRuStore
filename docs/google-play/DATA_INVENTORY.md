@@ -15,6 +15,7 @@
 | Notification offsets / enabled flag | AsyncStorage + local OS notifications | Bodies generated on-device |
 | Consent decisions | AsyncStorage privacy keys | Durable purposes |
 | UI hints / learning flags | AsyncStorage | Local UX |
+| Android widget schedule snapshot | App-private file `files/widget/snapshot.json` + SharedPreferences `shift_calendar_widget_prefs` | Derived cache from calendar engine (labels, colors, civil days). No salary, consent, analytics, or notes. Cleared on complete local deletion. |
 
 ## User-initiated export (not developer collection)
 
@@ -56,6 +57,6 @@ ForestMusic does **not** receive these files unless the user explicitly sends th
 
 | Scope | Mechanism | Limitation |
 |-------|-----------|------------|
-| Local app data | Privacy settings → clear local data (schedules, profiles, salary, notifications, hints, ads first-launch flag, consent) / uninstall | Does not erase shared PDF/backup copies |
+| Local app data | Privacy settings → clear local data (schedules, profiles, salary, notifications, hints, ads first-launch flag, consent, widget snapshots) / uninstall | Does not erase shared PDF/backup copies |
 | Consent | Withdraw / clear local | Re-prompt when required; wipe disables optional SDKs first |
 | Vendor servers | Email `rustore-alex1c@yandex.ru` request path | Developer cannot wipe Yandex backends unilaterally |

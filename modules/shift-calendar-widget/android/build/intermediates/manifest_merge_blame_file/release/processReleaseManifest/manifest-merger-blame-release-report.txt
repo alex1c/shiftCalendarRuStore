@@ -1,0 +1,167 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="expo.modules.shiftcalendarwidget" >
+4
+5    <uses-sdk android:minSdkVersion="24" />
+6    <!-- Used only to refresh widgets after reboot from the on-disk snapshot. -->
+7    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+7-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:3:2-78
+7-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:3:19-75
+8
+9    <application>
+9-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:5:2-75:16
+10
+11        <!-- Small 2×2 today + tomorrow widget -->
+12        <receiver
+12-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:7:3-24:14
+13            android:name="expo.modules.shiftcalendarwidget.SmallShiftWidgetProvider"
+13-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:8:4-44
+14            android:exported="true"
+14-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:9:4-27
+15            android:label="@string/widget_small_label" >
+15-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:10:4-46
+16            <intent-filter>
+16-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:11:4-20:20
+17                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+17-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:12:5-72
+17-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:12:13-69
+18                <action android:name="android.appwidget.action.APPWIDGET_DELETED" />
+18-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:13:5-73
+18-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:13:13-70
+19                <action android:name="android.appwidget.action.APPWIDGET_ENABLED" />
+19-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:14:5-73
+19-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:14:13-70
+20                <action android:name="android.appwidget.action.APPWIDGET_DISABLED" />
+20-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:15:5-74
+20-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:15:13-71
+21                <action android:name="android.intent.action.DATE_CHANGED" />
+21-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:16:5-65
+21-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:16:13-62
+22                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+22-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:17:5-69
+22-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:17:13-66
+23                <action android:name="android.intent.action.LOCALE_CHANGED" />
+23-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:18:5-67
+23-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:18:13-64
+24                <action android:name="android.intent.action.BOOT_COMPLETED" />
+24-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:19:5-67
+24-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:19:13-64
+25            </intent-filter>
+26
+27            <meta-data
+27-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:21:4-23:49
+28                android:name="android.appwidget.provider"
+28-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:22:5-46
+29                android:resource="@xml/widget_small_info" />
+29-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:23:5-46
+30        </receiver>
+31
+32        <!-- Compact upcoming schedule widget -->
+33        <receiver
+33-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:27:3-44:14
+34            android:name="expo.modules.shiftcalendarwidget.CompactShiftWidgetProvider"
+34-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:28:4-46
+35            android:exported="true"
+35-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:29:4-27
+36            android:label="@string/widget_compact_label" >
+36-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:30:4-48
+37            <intent-filter>
+37-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:11:4-20:20
+38                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+38-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:12:5-72
+38-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:12:13-69
+39                <action android:name="android.appwidget.action.APPWIDGET_DELETED" />
+39-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:13:5-73
+39-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:13:13-70
+40                <action android:name="android.appwidget.action.APPWIDGET_ENABLED" />
+40-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:14:5-73
+40-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:14:13-70
+41                <action android:name="android.appwidget.action.APPWIDGET_DISABLED" />
+41-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:15:5-74
+41-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:15:13-71
+42                <action android:name="android.intent.action.DATE_CHANGED" />
+42-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:16:5-65
+42-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:16:13-62
+43                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+43-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:17:5-69
+43-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:17:13-66
+44                <action android:name="android.intent.action.LOCALE_CHANGED" />
+44-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:18:5-67
+44-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:18:13-64
+45                <action android:name="android.intent.action.BOOT_COMPLETED" />
+45-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:19:5-67
+45-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:19:13-64
+46            </intent-filter>
+47
+48            <meta-data
+48-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:21:4-23:49
+49                android:name="android.appwidget.provider"
+49-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:22:5-46
+50                android:resource="@xml/widget_compact_info" />
+50-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:23:5-46
+51        </receiver>
+52
+53        <!-- Monthly calendar grid widget -->
+54        <receiver
+54-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:47:3-64:14
+55            android:name="expo.modules.shiftcalendarwidget.MonthlyShiftWidgetProvider"
+55-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:48:4-46
+56            android:exported="true"
+56-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:49:4-27
+57            android:label="@string/widget_monthly_label" >
+57-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:50:4-48
+58            <intent-filter>
+58-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:11:4-20:20
+59                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+59-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:12:5-72
+59-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:12:13-69
+60                <action android:name="android.appwidget.action.APPWIDGET_DELETED" />
+60-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:13:5-73
+60-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:13:13-70
+61                <action android:name="android.appwidget.action.APPWIDGET_ENABLED" />
+61-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:14:5-73
+61-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:14:13-70
+62                <action android:name="android.appwidget.action.APPWIDGET_DISABLED" />
+62-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:15:5-74
+62-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:15:13-71
+63                <action android:name="android.intent.action.DATE_CHANGED" />
+63-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:16:5-65
+63-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:16:13-62
+64                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+64-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:17:5-69
+64-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:17:13-66
+65                <action android:name="android.intent.action.LOCALE_CHANGED" />
+65-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:18:5-67
+65-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:18:13-64
+66                <action android:name="android.intent.action.BOOT_COMPLETED" />
+66-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:19:5-67
+66-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:19:13-64
+67            </intent-filter>
+68
+69            <meta-data
+69-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:21:4-23:49
+70                android:name="android.appwidget.provider"
+70-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:22:5-46
+71                android:resource="@xml/widget_monthly_info" />
+71-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:23:5-46
+72        </receiver>
+73
+74        <!-- Optional profile picker for a widget instance -->
+75        <activity
+75-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:67:3-74:14
+76            android:name="expo.modules.shiftcalendarwidget.WidgetConfigureActivity"
+76-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:68:4-43
+77            android:exported="true"
+77-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:69:4-27
+78            android:theme="@android:style/Theme.DeviceDefault.Light.Dialog.Alert" >
+78-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:70:4-73
+79            <intent-filter>
+79-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:71:4-73:20
+80                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+80-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:72:5-75
+80-->D:\petProject\shiftCalendarRuStore\modules\shift-calendar-widget\android\src\main\AndroidManifest.xml:72:13-72
+81            </intent-filter>
+82        </activity>
+83    </application>
+84
+85</manifest>

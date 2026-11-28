@@ -35,6 +35,8 @@ import {
 	getConsentStorageKeysForTests,
 	writePersistedPrivacyConsent,
 } from './consent-persistence'
+import { wipeWidgetSnapshotForDeletion } from '@/src/widgets'
+
 import {
 	beginLocalDataWipe,
 	endLocalDataWipe,
@@ -150,6 +152,10 @@ export async function clearAllLocalAppData (): Promise<ClearLocalDataResult> {
 		// 5. Product storage (profiles, schedules, salary, notifications, …).
 		await clearAllAppOwnedStorage()
 		clearedAppStorage = true
+
+		// 5b. Widget derived snapshot (native file + instance prefs).
+		// Must run inside the wipe epoch so delayed JS writes cannot restore it.
+		await wipeWidgetSnapshotForDeletion()
 
 		// 6. Ancillary keys (hints, UI prefs, ads first-launch, consent documents).
 		const extraKeys = listAppOwnedAsyncStorageKeys()

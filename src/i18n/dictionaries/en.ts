@@ -768,6 +768,19 @@ export const en: MessageCatalog = {
 	'preset.4-4-dn.name': '4/4 day–night',
 	'preset.4-4-dn.desc': 'Two days, two nights, then four days off.',
 	'preset.4-4-dn.detail': 'Rotating day/night form of 4 on / 4 off (DDNN + rest).',
+	// Phase 5.2 Android widgets
+	'widget.setupRequired': 'Open the app to set up your schedule',
+	'widget.openApp': 'Open app',
+	'widget.expired': 'Open the app to refresh the widget',
+	'widget.tomorrow': 'Tomorrow',
+	'widget.today': 'Today',
+	'widget.noProfile': 'No profile',
+	'widget.profileDeleted': 'Profile removed — pick another in widget settings',
+	'widget.picker.small': 'Shift — Today',
+	'widget.picker.compact': 'Shift — Upcoming',
+	'widget.picker.monthly': 'Shift — Month',
+	// End Phase 5.2 Android widgets
+
 	// End Phase 5.1 international templates
 
 }

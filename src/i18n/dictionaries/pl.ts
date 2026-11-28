@@ -774,6 +774,19 @@ export const pl: MessageCatalog = {
 	'preset.4-4-dn.name': '4/4 day–night',
 	'preset.4-4-dn.desc': 'Two days, two nights, then four days off.',
 	'preset.4-4-dn.detail': 'Rotating day/night form of 4 on / 4 off (DDNN + rest).',
+	// Phase 5.2 Android widgets
+	'widget.setupRequired': 'Otwórz aplikację, aby skonfigurować grafik',
+	'widget.openApp': 'Otwórz aplikację',
+	'widget.expired': 'Otwórz aplikację, aby odświeżyć widżet',
+	'widget.tomorrow': 'Jutro',
+	'widget.today': 'Dziś',
+	'widget.noProfile': 'Brak profilu',
+	'widget.profileDeleted': 'Profil usunięty — wybierz inny w ustawieniach widżetu',
+	'widget.picker.small': 'Zmiana — Dziś',
+	'widget.picker.compact': 'Zmiana — Najbliższe',
+	'widget.picker.monthly': 'Zmiana — Miesiąc',
+	// End Phase 5.2 Android widgets
+
 	// End Phase 5.1 international templates
 
 }

@@ -117,6 +117,32 @@ jest.mock('expo-constants', () => ({
 	},
 }))
 
+// Local Android widget bridge — no native binary in Jest.
+jest.mock('@/modules/shift-calendar-widget', () => {
+	const state = {
+		snapshot: null as string | null,
+		profiles: new Map<number, string | null>(),
+	}
+	return {
+		isAndroidWidgetSupported: true,
+		writeWidgetSnapshot: jest.fn(async (json: string) => {
+			state.snapshot = json
+		}),
+		clearWidgetSnapshot: jest.fn(async () => {
+			state.snapshot = null
+			state.profiles.clear()
+		}),
+		requestWidgetUpdateAll: jest.fn(async () => undefined),
+		setWidgetProfile: jest.fn(async (id: number, profileId: string | null) => {
+			state.profiles.set(id, profileId)
+		}),
+		getWidgetProfile: jest.fn(async (id: number) =>
+			state.profiles.has(id) ? state.profiles.get(id)! : null,
+		),
+		__widgetTestState: state,
+	}
+})
+
 // Existing ads/analytics unit tests expect optional SDKs available unless a
 // case explicitly withdraws consent via applyOptionalSdkPermissionsSync.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
