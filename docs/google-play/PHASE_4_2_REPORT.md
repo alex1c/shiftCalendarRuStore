@@ -52,4 +52,3 @@ Accepted unchanged: P1-1, P1-3 semantics mapping, P1-4 interstitial.
 - Advertising frequency / accepted P1-1/3/4 not redesigned.
 - No QA APK rebuild this phase (device QA follows source approval).
 - No merge to main; Phase 5 not approved.
-
