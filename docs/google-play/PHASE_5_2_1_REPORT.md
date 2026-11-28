@@ -6,7 +6,7 @@
 |-------|--------|
 | Branch | `feature/google-play-adaptation` |
 | Baseline | `7979dd41eef4d8f8ed605634b1fe44a8ffb80461` |
-| Final SHA | _(filled at commit)_ |
+| Final SHA | `e79b72339b2a19602e7862cc6f52571f776a303d` |
 | Device | OPPO CPH2687RU · serial `6af40c5` |
 | QA package | `com.calculatorplatform.shiftcalendar.qa` |
 | Production | Preserved (`com.calculatorplatform.shiftcalendar`) |
