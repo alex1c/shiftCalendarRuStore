@@ -1,0 +1,4 @@
+﻿Currency language cycle (uiautomator text, OPPO 6af40c5, 2026-11-28):
+- After IDR salary save: IDR 13,500,000 (EN formatting) / 13 500 000 IDR (RU) / Rp 13.500.000 (ID)
+- Screenshots recaptured: 41-salary-en-after-lang.png (303512), 43-salary-id.png (291794), 45-salary-ru-after-cycle.png (297185)
+- Legacy RUB restore earlier same session: 22 140,00 ₽ while global estimate currency preference was IDR

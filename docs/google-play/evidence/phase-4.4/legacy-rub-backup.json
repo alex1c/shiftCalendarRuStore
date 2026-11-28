@@ -1,0 +1,80 @@
+{
+  "app": "com.calculatorplatform.shiftcalendar",
+  "backupVersion": 1,
+  "createdAt": "2026-11-28T10:31:09.479Z",
+  "data": {
+    "profiles": [
+      {
+        "id": "prf_p44",
+        "name": "QA RUB",
+        "accent": "blue",
+        "isPrimary": true,
+        "schedule": {
+          "id": "sch_p44",
+          "name": "2/2",
+          "presetId": "2-2",
+          "startDate": "2026-11-01",
+          "cycle": [
+            "day",
+            "day",
+            "off",
+            "off"
+          ],
+          "shiftTypes": [
+            {
+              "id": "day",
+              "name": "Day",
+              "shortName": "DY",
+              "kind": "day",
+              "startTime": "08:00",
+              "endTime": "20:00",
+              "breakMinutes": 0,
+              "color": "day"
+            },
+            {
+              "id": "night",
+              "name": "Night",
+              "shortName": "NT",
+              "kind": "night",
+              "startTime": "20:00",
+              "endTime": "08:00",
+              "breakMinutes": 0,
+              "color": "night"
+            },
+            {
+              "id": "off",
+              "name": "Off",
+              "shortName": "OF",
+              "kind": "off",
+              "startTime": null,
+              "endTime": null,
+              "breakMinutes": 0,
+              "color": "off"
+            }
+          ],
+          "createdAt": "2026-11-28T10:31:09.479Z",
+          "updatedAt": "2026-11-28T10:31:09.479Z"
+        },
+        "overrides": {}
+      }
+    ],
+    "activeProfileId": "prf_p44",
+    "salarySettings": {
+      "enabled": true,
+      "mode": "hourly",
+      "hourlyRateMinor": 45000,
+      "shiftRateMinor": 0,
+      "nightBonusEnabled": false,
+      "nightBonusBps": 0,
+      "overtimeEnabled": false,
+      "overtimeMultiplierHundredths": 150,
+      "overtimeHourlyRateMinor": 0,
+      "extraShiftMultiplierHundredths": 100,
+      "createdAt": "2026-11-28T10:31:09.479Z",
+      "updatedAt": "2026-11-28T10:31:09.479Z",
+      "profileId": "prf_p44"
+    },
+    "notificationSettings": null,
+    "uiPreferences": null
+  }
+}

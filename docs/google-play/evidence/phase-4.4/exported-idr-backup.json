@@ -1,0 +1,83 @@
+{
+  "app": "com.calculatorplatform.shiftcalendar",
+  "backupVersion": 1,
+  "createdAt": "2026-11-28T10:35:58.564Z",
+  "data": {
+    "profiles": [
+      {
+        "id": "prf_mx09lzpd_ef578y68",
+        "name": "Я",
+        "accent": "blue",
+        "isPrimary": true,
+        "schedule": {
+          "id": "sch_mx09lzpd_o1g56ubn",
+          "name": "2/2",
+          "presetId": "2-2",
+          "startDate": "2026-11-28",
+          "cycle": [
+            "day",
+            "day",
+            "off",
+            "off"
+          ],
+          "shiftTypes": [
+            {
+              "id": "day",
+              "name": "Дневная",
+              "shortName": "Д",
+              "kind": "day",
+              "startTime": "08:00",
+              "endTime": "20:00",
+              "breakMinutes": 0,
+              "color": "day"
+            },
+            {
+              "id": "night",
+              "name": "Ночная",
+              "shortName": "Н",
+              "kind": "night",
+              "startTime": "20:00",
+              "endTime": "08:00",
+              "breakMinutes": 0,
+              "color": "night"
+            },
+            {
+              "id": "off",
+              "name": "Выходной",
+              "shortName": "В",
+              "kind": "off",
+              "startTime": null,
+              "endTime": null,
+              "breakMinutes": 0,
+              "color": "off"
+            }
+          ],
+          "createdAt": "2026-11-28T10:26:09.793Z",
+          "updatedAt": "2026-11-28T10:26:09.793Z"
+        },
+        "overrides": {},
+        "createdAt": "2026-11-28T10:26:09.793Z",
+        "updatedAt": "2026-11-28T10:26:09.793Z"
+      }
+    ],
+    "activeProfileId": "prf_mx09lzpd_ef578y68",
+    "salarySettings": {
+      "enabled": true,
+      "mode": "hourly",
+      "hourlyRateMinor": 75000,
+      "shiftRateMinor": 0,
+      "nightBonusEnabled": false,
+      "nightBonusBps": 2000,
+      "overtimeEnabled": false,
+      "overtimeMultiplierHundredths": 150,
+      "overtimeHourlyRateMinor": 0,
+      "extraShiftMultiplierHundredths": 100,
+      "currencyCode": "IDR",
+      "currencyMinorScale": 1,
+      "createdAt": "2026-11-28T10:28:02.773Z",
+      "updatedAt": "2026-11-28T10:28:24.255Z",
+      "profileId": "prf_mx09lzpd_ef578y68"
+    },
+    "notificationSettings": null
+  }
+}
