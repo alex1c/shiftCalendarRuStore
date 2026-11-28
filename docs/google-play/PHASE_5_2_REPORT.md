@@ -8,7 +8,7 @@ Full interactive ColorOS home-screen acceptance is incomplete (see Remaining con
 |-------|--------|
 | Branch | `feature/google-play-adaptation` |
 | Baseline | `819a7bf5614f9aa2c91415c9b814b7958b059923` |
-| Final SHA | _(set after docs commit)_ |
+| Final SHA | `73e472e643da121eaeb9a216b15111c1dc637d18` |
 
 Codex Checkpoint A accepted. Checkpoint B remains after Phase 5 feature expansion.
 
