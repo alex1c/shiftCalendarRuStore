@@ -171,4 +171,4 @@ None of the above reopen the closed P1 set or block Phase 5 source expansion und
 - This report: `docs/google-play/PHASE_4_4_REPORT.md`
 - Physical screenshots, PDF extract, logcat excerpts under `evidence/phase-4.4/`
 
-**Final SHA:** _(set in follow-up docs commit)_
+**Final SHA:** 77c0390900292422dad3492450709659b53ec6ad
