@@ -1,9 +1,9 @@
-# Phase 4.2 — Targeted Behavioral Fixes
+﻿# Phase 4.2 — Targeted Behavioral Fixes
 
 **STATUS:** PHASE 4.2 BEHAVIORAL FIXES COMPLETE — READY FOR TARGETED CODEX RECHECK
 **Branch:** `feature/google-play-adaptation`
 **Baseline SHA:** `cf54ede5fb359ed6967c7a99f516dd3b4e6abed7`
-**Final SHA:** `(filled at commit tip)`
+**Final SHA:** `3409e96ad69b4c4499d0f752f4884de95ebe13d9`
 **Google Play production ads:** still **disabled**
 **Merge to main:** not performed
 **Phase 5:** not approved — independent Codex recheck required
@@ -52,3 +52,4 @@ Accepted unchanged: P1-1, P1-3 semantics mapping, P1-4 interstitial.
 - Advertising frequency / accepted P1-1/3/4 not redesigned.
 - No QA APK rebuild this phase (device QA follows source approval).
 - No merge to main; Phase 5 not approved.
+
