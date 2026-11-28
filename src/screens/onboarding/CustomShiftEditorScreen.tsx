@@ -185,7 +185,9 @@ export function CustomShiftEditorScreen ({ navigation, route }: Props) {
 							key={token}
 							accessibilityRole="button"
 							accessibilityState={{ selected }}
-							accessibilityLabel={`Цвет ${token}`}
+							accessibilityLabel={t('custom.colorA11y', {
+								token,
+							})}
 							onPress={() => setColor(token)}
 							style={[
 								styles.swatch,

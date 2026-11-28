@@ -5,6 +5,8 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
+import { isLocalDataWipeInProgress } from '@/src/privacy/local-data-mutation-gate'
+
 import {
 	normalizeCurrencyCode,
 	type CurrencyCode,
@@ -66,10 +68,24 @@ export async function readUiPreferences (): Promise<UiPreferences> {
 	}
 }
 
+/** Optional awaitable barrier for race tests — production leaves this null. */
+let writeBarrierForTests: (() => Promise<void>) | null = null
+
+/** Test-only: pause preference writes before AsyncStorage.setItem. */
+export function setUiPreferencesWriteBarrierForTests (
+	barrier: (() => Promise<void>) | null,
+): void {
+	writeBarrierForTests = barrier
+}
+
 export async function writeUiPreferences (
 	prefs: UiPreferences,
 ): Promise<void> {
 	const normalized = normalizeUiPreferences(prefs)
+	// Skip barriers during wipe — deletion's own storage scrub must not hang.
+	if (writeBarrierForTests && !isLocalDataWipeInProgress()) {
+		await writeBarrierForTests()
+	}
 	await AsyncStorage.setItem(
 		UI_PREFERENCES_STORAGE_KEY,
 		JSON.stringify(normalized),

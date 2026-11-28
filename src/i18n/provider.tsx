@@ -14,7 +14,11 @@ import {
 } from 'react'
 
 import { registerLocalDataProviderReset } from '@/src/privacy/clear-local-data'
-import { isLocalDataWipeInProgress } from '@/src/privacy/local-data-mutation-gate'
+import {
+	getLocalDataClearGeneration,
+	isLocalDataGenerationCurrent,
+	runLocalDataWrite,
+} from '@/src/privacy/local-data-mutation-gate'
 
 import type { CurrencyCode } from './currency'
 import { resolveLocaleFromPreference } from './device-locale'
@@ -69,12 +73,17 @@ export function I18nProvider ({
 
 	const applyPrefs = useCallback(async (next: UiPreferences) => {
 		const resolved = resolveLocaleFromPreference(next.locale)
+		// Register the durable write with the shared wipe gate so deletion
+		// drains it before storage scrub. Do not nest gate acquisition.
+		const writeResult = await runLocalDataWrite(async () => {
+			await writeUiPreferences(next)
+		})
+		if (!writeResult.ok) {
+			// Wipe invalidated this mutation — provider reset owns RAM state.
+			return
+		}
 		setPrefs(next)
 		setLocale(resolved)
-		// Skip durable write during wipe — storage is about to be scrubbed.
-		if (!isLocalDataWipeInProgress()) {
-			await writeUiPreferences(next)
-		}
 		if (onLocaleChanged) {
 			await onLocaleChanged(resolved)
 		}
@@ -83,8 +92,9 @@ export function I18nProvider ({
 	useEffect(() => {
 		let cancelled = false
 		void (async () => {
+			const generation = getLocalDataClearGeneration()
 			const stored = await readUiPreferences()
-			if (cancelled) {
+			if (cancelled || !isLocalDataGenerationCurrent(generation)) {
 				return
 			}
 			const resolved = resolveLocaleFromPreference(stored.locale)
@@ -132,7 +142,11 @@ export function I18nProvider ({
 	)
 
 	const reloadPreferences = useCallback(async () => {
+		const generation = getLocalDataClearGeneration()
 		const stored = await readUiPreferences()
+		if (!isLocalDataGenerationCurrent(generation)) {
+			return
+		}
 		const resolved = resolveLocaleFromPreference(stored.locale)
 		setPrefs(stored)
 		setLocale(resolved)

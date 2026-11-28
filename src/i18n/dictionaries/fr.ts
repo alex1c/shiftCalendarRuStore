@@ -693,6 +693,8 @@ export const fr: MessageCatalog = {
 	'preset.customCardBody': 'Composez vous-même votre suite de postes.',
 	// Custom builder leftovers
 	'custom.noHours': 'No working hours',
+	'custom.editStepA11y': 'Edit shift {index}, {name}',
+	'custom.colorA11y': 'Color {token}',
 	'custom.moveLeft': 'Move left',
 	'custom.moveRight': 'Move right',
 	'custom.duplicate': 'Copy',

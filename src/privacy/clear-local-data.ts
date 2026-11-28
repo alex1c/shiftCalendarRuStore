@@ -8,11 +8,12 @@
  *
  * Ordering:
  * 1. Disable optional SDK gates immediately (fail closed)
- * 2. Begin wipe epoch (block new writes, bump generation, drain in-flight)
+ * 2. Begin wipe epoch (block new mutations, bump generation, invalidate
+ *    reschedule pipeline, drain in-flight writes then reschedules)
  * 3. Reset in-memory app / provider state
- * 4. Persist denial journal intent
+ * 4. Persist denial journal intent (internal — not via user write gate)
  * 5. Wipe app-owned AsyncStorage keys (including UI preferences)
- * 6. Cancel local notifications — failure fails the whole operation
+ * 6. Cancel local notifications — after scheduling drained; failure fails wipe
  * 7. End wipe epoch
  *
  * Consent keys are cleared among AsyncStorage so a crash mid-wipe cannot

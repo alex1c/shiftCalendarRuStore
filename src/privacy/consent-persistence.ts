@@ -14,6 +14,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
+import { isLocalDataWipeInProgress } from './local-data-mutation-gate'
 import {
 	CONSENT_POLICY_VERSION,
 	CONSENT_SCHEMA_VERSION,
@@ -131,8 +132,30 @@ async function readJsonKey (
 	}
 }
 
+/** Optional awaitable barriers for race tests — production leaves these null. */
+let readBarrierForTests: (() => Promise<void>) | null = null
+let writeBarrierForTests: (() => Promise<void>) | null = null
+
+/** Test-only: pause consent reads before storage access. */
+export function setConsentReadBarrierForTests (
+	barrier: (() => Promise<void>) | null,
+): void {
+	readBarrierForTests = barrier
+}
+
+/** Test-only: pause consent writes before storage access. */
+export function setConsentWriteBarrierForTests (
+	barrier: (() => Promise<void>) | null,
+): void {
+	writeBarrierForTests = barrier
+}
+
 /** Reads saved preferences — callers gate SDKs via consent-policy, not raw disk. */
 export async function readPersistedPrivacyConsent (): Promise<PersistedPrivacyConsent> {
+	// Skip barriers during wipe so internal dual-deny / scrub cannot deadlock.
+	if (readBarrierForTests && !isLocalDataWipeInProgress()) {
+		await readBarrierForTests()
+	}
 	const denyProbe = await readJsonKey(DENY_INTENT_KEY)
 	if (denyProbe.kind === 'error') {
 		return { ...UNDECIDED, storageStatus: 'untrusted' }
@@ -203,6 +226,9 @@ async function scrubMainGrantRecord (): Promise<void> {
 export async function writePersistedPrivacyConsent (
 	input: WritePrivacyConsentInput,
 ): Promise<PersistedPrivacyConsent> {
+	if (writeBarrierForTests && !isLocalDataWipeInProgress()) {
+		await writeBarrierForTests()
+	}
 	const updatedAtIso = new Date().toISOString()
 	const next: PersistedPrivacyConsent = {
 		schemaVersion: CONSENT_SCHEMA_VERSION,

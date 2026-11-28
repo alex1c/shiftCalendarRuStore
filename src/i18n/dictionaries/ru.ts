@@ -687,6 +687,8 @@ export const ru = {
 
 	// Custom builder leftovers
 	'custom.noHours': 'Без рабочего времени',
+	'custom.editStepA11y': 'Изменить смену {index}, {name}',
+	'custom.colorA11y': 'Цвет {token}',
 	'custom.moveLeft': 'Сдвинуть влево',
 	'custom.moveRight': 'Сдвинуть вправо',
 	'custom.duplicate': 'Копия',

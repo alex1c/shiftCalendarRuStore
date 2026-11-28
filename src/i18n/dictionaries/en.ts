@@ -685,6 +685,8 @@ export const en: MessageCatalog = {
 	'preset.customCardBody': 'Build your own sequence of shifts.',
 	// Custom builder leftovers
 	'custom.noHours': 'No working hours',
+	'custom.editStepA11y': 'Edit shift {index}, {name}',
+	'custom.colorA11y': 'Color {token}',
 	'custom.moveLeft': 'Move left',
 	'custom.moveRight': 'Move right',
 	'custom.duplicate': 'Copy',

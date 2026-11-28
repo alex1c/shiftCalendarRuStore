@@ -14,4 +14,7 @@ export {
 	type CancelShiftRemindersResult,
 	type NotificationPermissionStatus,
 } from './NotificationService'
-export { rescheduleShiftNotifications } from './reschedule'
+export {
+	rescheduleShiftNotifications,
+	resetRescheduleChainForTests,
+} from './reschedule'

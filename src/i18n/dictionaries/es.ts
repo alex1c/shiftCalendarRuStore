@@ -690,6 +690,8 @@ export const es: MessageCatalog = {
 	'preset.customCardBody': 'Crea tu propia secuencia de turnos.',
 	// Custom builder leftovers
 	'custom.noHours': 'No working hours',
+	'custom.editStepA11y': 'Edit shift {index}, {name}',
+	'custom.colorA11y': 'Color {token}',
 	'custom.moveLeft': 'Move left',
 	'custom.moveRight': 'Move right',
 	'custom.duplicate': 'Copy',

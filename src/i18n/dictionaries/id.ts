@@ -692,6 +692,8 @@ export const id: MessageCatalog = {
 	'preset.customCardBody': 'Susun sendiri urutan shift Anda.',
 	// Custom builder leftovers
 	'custom.noHours': 'No working hours',
+	'custom.editStepA11y': 'Edit shift {index}, {name}',
+	'custom.colorA11y': 'Color {token}',
 	'custom.moveLeft': 'Move left',
 	'custom.moveRight': 'Move right',
 	'custom.duplicate': 'Copy',

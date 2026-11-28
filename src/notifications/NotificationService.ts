@@ -13,6 +13,11 @@ import {
 	SHIFT_REMINDER_TYPE,
 	type ShiftNotificationPlanItem,
 } from '@/src/domain'
+import {
+	getLocalDataClearGeneration,
+	isLocalDataGenerationCurrent,
+	isLocalDataWipeInProgress,
+} from '@/src/privacy/local-data-mutation-gate'
 
 export const SHIFT_REMINDERS_CHANNEL_ID = 'shift_reminders'
 
@@ -180,13 +185,31 @@ export async function cancelShiftReminderNotifications (): Promise<CancelShiftRe
 	}
 }
 
-/** Schedule each plan row with its deterministic identifier. */
+export type ScheduleShiftReminderPlanOptions = {
+	/** Wipe-epoch generation captured when the rebuild began. */
+	generation?: number
+}
+
+/**
+ * Schedule each plan row with its deterministic identifier.
+ * When `generation` is provided, abort remaining items if a wipe epoch
+ * advances mid-loop so deletion's final cancel is authoritative.
+ */
 export async function scheduleShiftReminderPlan (
 	plan: readonly ShiftNotificationPlanItem[],
+	options: ScheduleShiftReminderPlanOptions = {},
 ): Promise<void> {
 	configureNotificationHandling()
 	await ensureShiftReminderChannel()
+	const generation =
+		options.generation ?? getLocalDataClearGeneration()
 	for (const item of plan) {
+		if (
+			!isLocalDataGenerationCurrent(generation) ||
+			isLocalDataWipeInProgress()
+		) {
+			return
+		}
 		await Notifications.scheduleNotificationAsync({
 			identifier: item.key,
 			content: {

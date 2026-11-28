@@ -2,9 +2,13 @@
  * Coordinated mutation gate for local data wipe.
  *
  * Wipe must:
- * 1. Block new persists (`wipeInProgress`)
+ * 1. Block new user mutations (`wipeInProgress`)
  * 2. Bump generation so stale completions abandon React updates
- * 3. Drain in-flight writes before storage removal
+ * 3. Drain in-flight user writes AND reminder reschedules before scrub
+ * 4. Invalidate the reschedule pipeline so queued work is skipped
+ *
+ * Internal wipe bookkeeping (dual-deny journal, storage multiRemove) must
+ * NOT enter `runLocalDataWrite` — that would deadlock on wipeInProgress.
  *
  * A generation check alone after AsyncStorage.setItem is insufficient —
  * the write itself can restore deleted data. Final deletion runs only
@@ -14,15 +18,26 @@
 let clearGeneration = 0
 let wipeInProgress = false
 let inFlightWrites = 0
-const drainWaiters: (() => void)[] = []
+let inFlightReschedules = 0
+let reschedulePipelineEpoch = 0
+const writeDrainWaiters: (() => void)[] = []
+const rescheduleDrainWaiters: (() => void)[] = []
 
-function flushDrainWaiters (): void {
+function flushWriteDrainWaiters (): void {
 	if (inFlightWrites > 0) {
 		return
 	}
-	while (drainWaiters.length > 0) {
-		const resolve = drainWaiters.shift()
-		resolve?.()
+	while (writeDrainWaiters.length > 0) {
+		writeDrainWaiters.shift()?.()
+	}
+}
+
+function flushRescheduleDrainWaiters (): void {
+	if (inFlightReschedules > 0) {
+		return
+	}
+	while (rescheduleDrainWaiters.length > 0) {
+		rescheduleDrainWaiters.shift()?.()
 	}
 }
 
@@ -41,10 +56,15 @@ export function isLocalDataGenerationCurrent (generation: number): boolean {
 	return generation === clearGeneration && !wipeInProgress
 }
 
+/** Epoch bumped when wipe invalidates queued reschedule work. */
+export function getReschedulePipelineEpoch (): number {
+	return reschedulePipelineEpoch
+}
+
 /**
- * Run a persistence write under the wipe gate.
+ * Run a user-facing persistence write under the wipe gate.
  * Returns ok:false when a wipe is active or the generation changed mid-flight
- * — callers must not apply React state or schedule reminders in that case.
+ * — callers must not apply React state in that case.
  */
 export async function runLocalDataWrite<T> (
 	operation: () => Promise<T>,
@@ -62,7 +82,36 @@ export async function runLocalDataWrite<T> (
 		return { ok: true, value }
 	} finally {
 		inFlightWrites -= 1
-		flushDrainWaiters()
+		flushWriteDrainWaiters()
+	}
+}
+
+/**
+ * Track a reminder rebuild under the wipe gate.
+ * Blocked while wipe is active; in-flight work is drained before cancel.
+ */
+export async function runLocalDataReschedule<T> (
+	operation: () => Promise<T>,
+): Promise<{ ok: true; value: T } | { ok: false }> {
+	if (wipeInProgress) {
+		return { ok: false }
+	}
+	const generation = clearGeneration
+	const pipelineEpoch = reschedulePipelineEpoch
+	inFlightReschedules += 1
+	try {
+		const value = await operation()
+		if (
+			wipeInProgress ||
+			clearGeneration !== generation ||
+			pipelineEpoch !== reschedulePipelineEpoch
+		) {
+			return { ok: false }
+		}
+		return { ok: true, value }
+	} finally {
+		inFlightReschedules -= 1
+		flushRescheduleDrainWaiters()
 	}
 }
 
@@ -72,18 +121,31 @@ export async function drainLocalDataWrites (): Promise<void> {
 		return
 	}
 	await new Promise<void>((resolve) => {
-		drainWaiters.push(resolve)
+		writeDrainWaiters.push(resolve)
+	})
+}
+
+/** Wait until every in-flight gated reschedule has settled. */
+export async function drainLocalDataReschedules (): Promise<void> {
+	if (inFlightReschedules === 0) {
+		return
+	}
+	await new Promise<void>((resolve) => {
+		rescheduleDrainWaiters.push(resolve)
 	})
 }
 
 /**
- * Begin a wipe epoch: block new writes, bump generation, drain in-flight.
+ * Begin a wipe epoch: block new mutations, bump generation, invalidate
+ * queued reschedules, drain in-flight writes then reschedules.
  * Caller performs storage scrub, then must call `endLocalDataWipe()`.
  */
 export async function beginLocalDataWipe (): Promise<number> {
 	wipeInProgress = true
 	clearGeneration += 1
+	reschedulePipelineEpoch += 1
 	await drainLocalDataWrites()
+	await drainLocalDataReschedules()
 	return clearGeneration
 }
 
@@ -97,5 +159,8 @@ export function resetLocalDataMutationGateForTests (): void {
 	clearGeneration = 0
 	wipeInProgress = false
 	inFlightWrites = 0
-	drainWaiters.length = 0
+	inFlightReschedules = 0
+	reschedulePipelineEpoch = 0
+	writeDrainWaiters.length = 0
+	rescheduleDrainWaiters.length = 0
 }

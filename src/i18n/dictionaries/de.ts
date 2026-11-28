@@ -694,6 +694,8 @@ export const de: MessageCatalog = {
 	'preset.customCardBody': 'Stelle deine Schichtfolge selbst zusammen.',
 	// Custom builder leftovers
 	'custom.noHours': 'No working hours',
+	'custom.editStepA11y': 'Edit shift {index}, {name}',
+	'custom.colorA11y': 'Color {token}',
 	'custom.moveLeft': 'Move left',
 	'custom.moveRight': 'Move right',
 	'custom.duplicate': 'Copy',

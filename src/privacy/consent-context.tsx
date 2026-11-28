@@ -32,6 +32,11 @@ import {
 	type PurposeDecision,
 } from './consent-persistence'
 import {
+	getLocalDataClearGeneration,
+	isLocalDataGenerationCurrent,
+	runLocalDataWrite,
+} from './local-data-mutation-gate'
+import {
 	canEnableAds,
 	canEnableAnalytics,
 	isConsentPending,
@@ -184,8 +189,13 @@ export function PrivacyConsentProvider ({
 			applyYandexLocationConsentDenied()
 			applyYandexUserConsentDenied()
 
+			const generation = getLocalDataClearGeneration()
 			const persisted = await readPersistedPrivacyConsent()
-			if (cancelled) {
+			// Stale restore after wipe must never re-enable SDK permissions.
+			if (
+				cancelled ||
+				!isLocalDataGenerationCurrent(generation)
+			) {
 				return
 			}
 
@@ -283,7 +293,16 @@ export function PrivacyConsentProvider ({
 			)
 
 			try {
-				const saved = await writePersistedPrivacyConsent(input)
+				// User consent persistence is gated; wipe-internal dual-deny
+				// calls writePersistedPrivacyConsent directly (no nest).
+				const writeResult = await runLocalDataWrite(async () => {
+					return writePersistedPrivacyConsent(input)
+				})
+				if (!writeResult.ok) {
+					// Wipe owns runtime state — do not re-enable SDKs.
+					return
+				}
+				const saved = writeResult.value
 				if (generation !== saveGeneration.current) {
 					// A newer save owns the runtime gates — do not re-enable.
 					return

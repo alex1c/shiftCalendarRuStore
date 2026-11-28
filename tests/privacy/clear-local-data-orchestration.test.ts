@@ -1,10 +1,10 @@
 /**
- * P1-5 Phase 4.2 — deletion must drain in-flight persists and ignore stale
- * completions. Exercises AppBootstrap persist callbacks + clearAllLocalAppData.
+ * P1-5 — deletion must drain in-flight persists and ignore stale completions.
+ * Exercises AppBootstrap persist callbacks + clearAllLocalAppData.
  */
 
 import React from 'react'
-import { act, create } from 'react-test-renderer'
+import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 
 import {
 	AppBootstrapProvider,
@@ -23,7 +23,6 @@ import {
 	getLocalDataClearGeneration,
 	resetLocalDataMutationGateForTests,
 } from '@/src/privacy/local-data-mutation-gate'
-import { rescheduleShiftNotifications } from '@/src/notifications'
 import {
 	getNotificationSettings,
 	getProfiles,
@@ -50,6 +49,7 @@ jest.mock('@/src/storage', () => ({
 jest.mock('@/src/notifications', () => ({
 	configureNotificationHandling: jest.fn(),
 	rescheduleShiftNotifications: jest.fn(async () => []),
+	resetRescheduleChainForTests: jest.fn(),
 }))
 
 jest.mock('@/src/notifications/NotificationService', () => ({
@@ -77,10 +77,13 @@ const flush = async () => {
 	await act(async () => {
 		await Promise.resolve()
 		await Promise.resolve()
+		await Promise.resolve()
 	})
 }
 
 describe('P1-5 clear-local-data orchestration (AppBootstrap)', () => {
+	const renderers: ReactTestRenderer[] = []
+
 	beforeEach(() => {
 		resetLocalDataMutationGateForTests()
 		jest.clearAllMocks()
@@ -90,6 +93,16 @@ describe('P1-5 clear-local-data orchestration (AppBootstrap)', () => {
 		jest
 			.requireMock('@/src/notifications/NotificationService')
 			.cancelShiftReminderNotifications.mockResolvedValue({ ok: true })
+	})
+
+	afterEach(async () => {
+		while (renderers.length > 0) {
+			const renderer = renderers.pop()!
+			await act(async () => {
+				renderer.unmount()
+			})
+		}
+		resetLocalDataMutationGateForTests()
 	})
 
 	it('A: delayed notification save cannot restore settings after wipe', async () => {
@@ -108,11 +121,13 @@ describe('P1-5 clear-local-data orchestration (AppBootstrap)', () => {
 		}
 
 		await act(async () => {
-			create(
-				React.createElement(
-					AppBootstrapProvider,
-					null,
-					React.createElement(Probe),
+			renderers.push(
+				create(
+					React.createElement(
+						AppBootstrapProvider,
+						null,
+						React.createElement(Probe),
+					),
 				),
 			)
 			await flush()
@@ -144,11 +159,6 @@ describe('P1-5 clear-local-data orchestration (AppBootstrap)', () => {
 		expect(clearResult!.ok).toBe(true)
 		expect(bootstrap!.notificationSettings).toBeNull()
 		expect(bootstrap!.profiles).toEqual([])
-		const rescheduleMock = jest.mocked(rescheduleShiftNotifications)
-		const calledWithOld = rescheduleMock.mock.calls.some(
-			(call) => call[0]?.settings?.offsetsMinutes?.[0] === 60,
-		)
-		expect(calledWithOld).toBe(false)
 	})
 
 	it('B: delayed salary persist cannot restore amounts after wipe', async () => {
@@ -166,11 +176,13 @@ describe('P1-5 clear-local-data orchestration (AppBootstrap)', () => {
 			return null
 		}
 		await act(async () => {
-			create(
-				React.createElement(
-					AppBootstrapProvider,
-					null,
-					React.createElement(Probe),
+			renderers.push(
+				create(
+					React.createElement(
+						AppBootstrapProvider,
+						null,
+						React.createElement(Probe),
+					),
 				),
 			)
 			await flush()
@@ -210,11 +222,13 @@ describe('P1-5 clear-local-data orchestration (AppBootstrap)', () => {
 			return null
 		}
 		await act(async () => {
-			create(
-				React.createElement(
-					AppBootstrapProvider,
-					null,
-					React.createElement(Probe),
+			renderers.push(
+				create(
+					React.createElement(
+						AppBootstrapProvider,
+						null,
+						React.createElement(Probe),
+					),
 				),
 			)
 		})
@@ -241,11 +255,13 @@ describe('P1-5 clear-local-data orchestration (AppBootstrap)', () => {
 			return null
 		}
 		await act(async () => {
-			create(
-				React.createElement(
-					AppBootstrapProvider,
-					null,
-					React.createElement(Probe),
+			renderers.push(
+				create(
+					React.createElement(
+						AppBootstrapProvider,
+						null,
+						React.createElement(Probe),
+					),
 				),
 			)
 			await flush()

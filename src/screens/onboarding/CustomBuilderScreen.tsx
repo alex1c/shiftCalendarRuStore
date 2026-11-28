@@ -150,7 +150,10 @@ export function CustomBuilderScreen ({ navigation }: Props) {
 						>
 							<Pressable
 								accessibilityRole="button"
-								accessibilityLabel={`Изменить смену ${index + 1}, ${shift.name}`}
+								accessibilityLabel={t('custom.editStepA11y', {
+									index: String(index + 1),
+									name: shift.name,
+								})}
 								onPress={() => {
 									navigation.navigate('CycleItem', { index })
 								}}
