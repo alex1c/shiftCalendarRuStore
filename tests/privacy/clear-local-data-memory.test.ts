@@ -8,6 +8,7 @@ import {
 	listAppOwnedAsyncStorageKeys,
 	registerLocalDataMemoryReset,
 } from '@/src/privacy/clear-local-data'
+import { resetLocalDataMutationGateForTests } from '@/src/privacy/local-data-mutation-gate'
 import { UI_PREFERENCES_STORAGE_KEY } from '@/src/i18n/preferences'
 
 jest.mock('@/src/storage', () => ({
@@ -15,7 +16,7 @@ jest.mock('@/src/storage', () => ({
 }))
 
 jest.mock('@/src/notifications/NotificationService', () => ({
-	cancelShiftReminderNotifications: jest.fn(async () => undefined),
+	cancelShiftReminderNotifications: jest.fn(async () => ({ ok: true })),
 }))
 
 jest.mock('@react-native-async-storage/async-storage', () => {
@@ -25,6 +26,10 @@ jest.mock('@react-native-async-storage/async-storage', () => {
 })
 
 describe('P1-5 clear local data memory reset', () => {
+	beforeEach(() => {
+		resetLocalDataMutationGateForTests()
+	})
+
 	afterEach(() => {
 		registerLocalDataMemoryReset(null)
 		jest.clearAllMocks()
@@ -50,15 +55,16 @@ describe('P1-5 clear local data memory reset', () => {
 		expect(getLocalDataClearGeneration()).toBeGreaterThan(before)
 	})
 
-	it('fails closed when notification cancellation throws', async () => {
+	it('fails closed when notification cancellation returns ok:false', async () => {
 		const notif = jest.requireMock(
 			'@/src/notifications/NotificationService',
 		) as {
 			cancelShiftReminderNotifications: jest.Mock
 		}
-		notif.cancelShiftReminderNotifications.mockRejectedValueOnce(
-			new Error('cancel_failed'),
-		)
+		notif.cancelShiftReminderNotifications.mockResolvedValueOnce({
+			ok: false,
+			error: 'cancel_failed',
+		})
 		registerLocalDataMemoryReset(() => undefined)
 		const result = await clearAllLocalAppData()
 		expect(result.ok).toBe(false)

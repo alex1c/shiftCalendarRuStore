@@ -23,11 +23,13 @@ export type UiPreferences = {
 	currency: CurrencyCode
 }
 
-const DEFAULT_PREFS: UiPreferences = {
+export const DEFAULT_UI_PREFERENCES: UiPreferences = {
 	locale: 'system',
 	weekStart: 'locale',
 	currency: 'RUB',
 }
+
+const DEFAULT_PREFS: UiPreferences = DEFAULT_UI_PREFERENCES
 
 function isWeekStart (value: unknown): value is WeekStartPreference {
 	return value === 'locale' || value === 'monday' || value === 'sunday'

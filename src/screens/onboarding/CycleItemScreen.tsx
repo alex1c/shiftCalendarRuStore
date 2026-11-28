@@ -15,6 +15,7 @@ import {
 	formatShiftHours,
 } from '@/src/domain'
 import { useOnboardingDraft } from '@/src/features/onboarding/OnboardingDraft'
+import { useI18n } from '@/src/i18n'
 import type { OnboardingStackParamList } from '@/src/navigation/types'
 import {
 	radius,
@@ -28,6 +29,7 @@ type Props = NativeStackScreenProps<OnboardingStackParamList, 'CycleItem'>
 
 export function CycleItemScreen ({ navigation, route }: Props) {
 	const { colors } = useTheme()
+	const { t } = useI18n()
 	const { draft, replaceAt, removeAt } = useOnboardingDraft()
 	const { index } = route.params
 	const shiftId = draft.cycle[index]
@@ -39,10 +41,10 @@ export function CycleItemScreen ({ navigation, route }: Props) {
 		return (
 			<Screen>
 				<Text style={{ color: colors.textSecondary }}>
-					Смена уже удалена.
+					{t('onboarding.cycleItem.missing')}
 				</Text>
 				<AppButton
-					label="Назад"
+					label={t('onboarding.cycleItem.back')}
 					variant="ghost"
 					onPress={() => navigation.goBack()}
 				/>
@@ -73,7 +75,7 @@ export function CycleItemScreen ({ navigation, route }: Props) {
 	return (
 		<Screen>
 			<Text style={[styles.title, { color: colors.textPrimary }]}>
-				{`Смена ${index + 1}`}
+				{t('onboarding.cycleItem.step', { index: String(index + 1) })}
 			</Text>
 			<SurfaceCard style={styles.card}>
 				<View
@@ -92,23 +94,23 @@ export function CycleItemScreen ({ navigation, route }: Props) {
 					{shift.name}
 				</Text>
 				<Text style={[styles.hours, { color: colors.textSecondary }]}>
-					{hours ?? 'Без рабочего времени'}
+					{hours ?? t('onboarding.cycleItem.noHours')}
 				</Text>
 			</SurfaceCard>
 
 			<Text style={[styles.section, { color: colors.textSecondary }]}>
-				Заменить на
+				{t('onboarding.cycleItem.replaceWith')}
 			</Text>
 			<View style={styles.row}>
 				<AppButton
-					label="Дневная"
+					label={t('onboarding.cycleItem.day')}
 					variant="secondary"
 					compact
 					onPress={() => replaceWith(SHIFT_TYPE_DAY_ID)}
 					style={styles.flex}
 				/>
 				<AppButton
-					label="Ночная"
+					label={t('onboarding.cycleItem.night')}
 					variant="secondary"
 					compact
 					onPress={() => replaceWith(SHIFT_TYPE_NIGHT_ID)}
@@ -117,14 +119,14 @@ export function CycleItemScreen ({ navigation, route }: Props) {
 			</View>
 			<View style={styles.row}>
 				<AppButton
-					label="Выходной"
+					label={t('onboarding.cycleItem.off')}
 					variant="secondary"
 					compact
 					onPress={() => replaceWith(SHIFT_TYPE_OFF_ID)}
 					style={styles.flex}
 				/>
 				<AppButton
-					label="Своя смена"
+					label={t('onboarding.cycleItem.custom')}
 					variant="secondary"
 					compact
 					onPress={handleReplaceCustom}
@@ -134,7 +136,7 @@ export function CycleItemScreen ({ navigation, route }: Props) {
 
 			{shift.kind === 'custom' ? (
 				<AppButton
-					label="Изменить параметры"
+					label={t('onboarding.cycleItem.editParams')}
 					variant="secondary"
 					onPress={() => {
 						navigation.navigate('CustomShiftEditor', {
@@ -147,16 +149,16 @@ export function CycleItemScreen ({ navigation, route }: Props) {
 			) : null}
 
 			<AppButton
-				label="Удалить элемент"
+				label={t('onboarding.cycleItem.delete')}
 				variant="danger"
 				onPress={() => {
 					Alert.alert(
-						'Удалить смену?',
-						'Элемент будет убран из цикла.',
+						t('onboarding.cycleItem.deleteTitle'),
+						t('onboarding.cycleItem.deleteBody'),
 						[
-							{ text: 'Отмена', style: 'cancel' },
+							{ text: t('common.cancel'), style: 'cancel' },
 							{
-								text: 'Удалить',
+								text: t('common.delete'),
 								style: 'destructive',
 								onPress: handleDelete,
 							},
@@ -166,7 +168,7 @@ export function CycleItemScreen ({ navigation, route }: Props) {
 				style={styles.block}
 			/>
 			<AppButton
-				label="Назад"
+				label={t('onboarding.cycleItem.back')}
 				variant="ghost"
 				onPress={() => navigation.goBack()}
 			/>

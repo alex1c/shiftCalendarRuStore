@@ -186,14 +186,14 @@ export function CustomBuilderScreen ({ navigation }: Props) {
 											{ color: colors.textSecondary },
 										]}
 									>
-										{hours ?? 'Без рабочего времени'}
+										{hours ?? t('custom.noHours')}
 									</Text>
 								</View>
 							</Pressable>
 							<View style={styles.itemActions}>
 								<AppButton
 									label="←"
-									accessibilityLabel="Сдвинуть влево"
+									accessibilityLabel={t('custom.moveLeft')}
 									variant="secondary"
 									compact
 									onPress={() => moveAt(index, -1)}
@@ -201,21 +201,21 @@ export function CustomBuilderScreen ({ navigation }: Props) {
 								/>
 								<AppButton
 									label="→"
-									accessibilityLabel="Сдвинуть вправо"
+									accessibilityLabel={t('custom.moveRight')}
 									variant="secondary"
 									compact
 									onPress={() => moveAt(index, 1)}
 									disabled={index === draft.cycle.length - 1}
 								/>
 								<AppButton
-									label="Копия"
-									accessibilityLabel="Дублировать"
+									label={t('custom.duplicate')}
+									accessibilityLabel={t('custom.duplicateA11y')}
 									variant="secondary"
 									compact
 									onPress={() => handleDuplicate(index)}
 								/>
 								<AppButton
-									label="Удалить"
+									label={t('custom.deleteItem')}
 									variant="danger"
 									compact
 									onPress={() => removeAt(index)}
@@ -227,11 +227,11 @@ export function CustomBuilderScreen ({ navigation }: Props) {
 			</View>
 
 			<AppTextField
-				label="Название графика"
+				label={t('custom.scheduleName')}
 				value={draft.name}
 				onChangeText={setName}
 				maxLength={MAX_SCHEDULE_NAME_LENGTH}
-				placeholder="Мой график"
+				placeholder={t('custom.schedulePlaceholder')}
 			/>
 
 			{!saveCheck.ok ? (
@@ -242,7 +242,7 @@ export function CustomBuilderScreen ({ navigation }: Props) {
 
 			<View style={styles.footer}>
 				<AppButton
-					label="Назад"
+					label={t('common.back')}
 					variant="ghost"
 					onPress={() => navigation.goBack()}
 				/>

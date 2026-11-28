@@ -46,6 +46,12 @@ import {
 } from '@/src/notifications'
 import { registerLocalDataMemoryReset } from '@/src/privacy/clear-local-data'
 import {
+	getLocalDataClearGeneration,
+	isLocalDataGenerationCurrent,
+	isLocalDataWipeInProgress,
+	runLocalDataWrite,
+} from '@/src/privacy/local-data-mutation-gate'
+import {
 	clearSalarySettings,
 	clearWorkSchedule,
 	getActiveProfileId,
@@ -146,17 +152,31 @@ export function AppBootstrapProvider ({
 		nextProfiles: ScheduleProfile[],
 		nextSettings: NotificationSettings | null,
 	) => {
-		void rescheduleShiftNotifications({
-			profiles: nextProfiles,
-			settings: nextSettings,
-		})
+		const generation = getLocalDataClearGeneration()
+		void (async () => {
+			// Stale or mid-wipe reschedule must not rebuild deleted reminders.
+			if (
+				!isLocalDataGenerationCurrent(generation) ||
+				isLocalDataWipeInProgress()
+			) {
+				return
+			}
+			await rescheduleShiftNotifications({
+				profiles: nextProfiles,
+				settings: nextSettings,
+			})
+		})()
 	}, [])
 
 	const refreshSchedule = useCallback(async () => {
+		const generation = getLocalDataClearGeneration()
 		const nextProfiles = await getProfiles()
 		const nextActiveId = await getActiveProfileId()
 		const nextSalary = await getSalarySettings()
 		const nextNotifications = await getNotificationSettings()
+		if (!isLocalDataGenerationCurrent(generation)) {
+			return
+		}
 		setProfiles(nextProfiles)
 		setActiveId(nextActiveId)
 		setSalarySettings(nextSalary)
@@ -168,9 +188,14 @@ export function AppBootstrapProvider ({
 			next: ScheduleProfile[],
 			nextActiveId: string | null = activeProfileId,
 		) => {
-			await saveProfiles(next)
-			if (nextActiveId) {
-				await saveActiveProfileId(nextActiveId)
+			const result = await runLocalDataWrite(async () => {
+				await saveProfiles(next)
+				if (nextActiveId) {
+					await saveActiveProfileId(nextActiveId)
+				}
+			})
+			if (!result.ok) {
+				return
 			}
 			setProfiles(next)
 			setActiveId(nextActiveId)
@@ -179,7 +204,12 @@ export function AppBootstrapProvider ({
 	)
 
 	const setActiveProfileId = useCallback(async (id: string) => {
-		await saveActiveProfileId(id)
+		const result = await runLocalDataWrite(async () => {
+			await saveActiveProfileId(id)
+		})
+		if (!result.ok) {
+			return
+		}
 		setActiveId(id)
 		trackEvent(ANALYTICS_EVENTS.profileSwitched, {
 			profile_count: bucketProfileCount(profiles.length),
@@ -220,8 +250,14 @@ export function AppBootstrapProvider ({
 		const nextOverrides = upsertOverride(activeProfile.overrides, override)
 		const updated = updateProfileOverrides(activeProfile, nextOverrides)
 		const nextProfiles = replaceProfile(profiles, updated)
-		await persistProfiles(nextProfiles)
-		await saveDayOverrides(nextOverrides)
+		const result = await runLocalDataWrite(async () => {
+			await saveProfiles(nextProfiles)
+			await saveDayOverrides(nextOverrides)
+		})
+		if (!result.ok) {
+			return
+		}
+		setProfiles(nextProfiles)
 		if (activeProfile.isPrimary) {
 			queueReschedule(nextProfiles, notificationSettings)
 		}
@@ -238,7 +274,6 @@ export function AppBootstrapProvider ({
 	}, [
 		activeProfile,
 		notificationSettings,
-		persistProfiles,
 		profiles,
 		queueReschedule,
 	])
@@ -253,15 +288,20 @@ export function AppBootstrapProvider ({
 		)
 		const updated = updateProfileOverrides(activeProfile, nextOverrides)
 		const nextProfiles = replaceProfile(profiles, updated)
-		await persistProfiles(nextProfiles)
-		await saveDayOverrides(nextOverrides)
+		const result = await runLocalDataWrite(async () => {
+			await saveProfiles(nextProfiles)
+			await saveDayOverrides(nextOverrides)
+		})
+		if (!result.ok) {
+			return
+		}
+		setProfiles(nextProfiles)
 		if (activeProfile.isPrimary) {
 			queueReschedule(nextProfiles, notificationSettings)
 		}
 	}, [
 		activeProfile,
 		notificationSettings,
-		persistProfiles,
 		profiles,
 		queueReschedule,
 	])
@@ -312,7 +352,12 @@ export function AppBootstrapProvider ({
 				profileId: next.profileId ?? primaryProfile?.id ?? null,
 			}
 			const wasEnabled = salarySettings?.enabled === true
-			await saveSalarySettings(bound)
+			const result = await runLocalDataWrite(async () => {
+				await saveSalarySettings(bound)
+			})
+			if (!result.ok) {
+				return
+			}
 			setSalarySettings(bound)
 			if (bound.enabled && !wasEnabled) {
 				trackEvent(ANALYTICS_EVENTS.salaryEnabled, {
@@ -325,7 +370,12 @@ export function AppBootstrapProvider ({
 
 	const persistNotificationSettings = useCallback(
 		async (next: NotificationSettings) => {
-			await saveNotificationSettings(next)
+			const result = await runLocalDataWrite(async () => {
+				await saveNotificationSettings(next)
+			})
+			if (!result.ok) {
+				return
+			}
 			setNotificationSettings(next)
 			queueReschedule(profiles, next)
 		},
@@ -333,22 +383,36 @@ export function AppBootstrapProvider ({
 	)
 
 	const resetSalarySettings = useCallback(async () => {
-		await clearSalarySettings()
+		const result = await runLocalDataWrite(async () => {
+			await clearSalarySettings()
+		})
+		if (!result.ok) {
+			return
+		}
 		setSalarySettings(null)
 	}, [])
 
 	const resetSchedule = useCallback(async () => {
-		await clearWorkSchedule()
+		const result = await runLocalDataWrite(async () => {
+			await clearWorkSchedule()
+		})
+		if (!result.ok) {
+			return
+		}
 		setProfiles([])
 		setActiveId(null)
 		queueReschedule([], notificationSettings)
 	}, [notificationSettings, queueReschedule])
 
 	const reloadAfterRestore = useCallback(async () => {
+		const generation = getLocalDataClearGeneration()
 		const nextProfiles = await getProfiles()
 		const nextActiveId = await getActiveProfileId()
 		const nextSalary = await getSalarySettings()
 		const nextNotifications = await getNotificationSettings()
+		if (!isLocalDataGenerationCurrent(generation)) {
+			return
+		}
 		setProfiles(nextProfiles)
 		setActiveId(nextActiveId)
 		setSalarySettings(nextSalary)
@@ -369,9 +433,8 @@ export function AppBootstrapProvider ({
 	}, [queueReschedule])
 
 	useEffect(() => {
-		registerLocalDataMemoryReset(() => {
-			void resetAllLocalState()
-		})
+		// Await memory reset so wipe can drain before storage scrub.
+		registerLocalDataMemoryReset(() => resetAllLocalState())
 		return () => {
 			registerLocalDataMemoryReset(null)
 		}
@@ -384,24 +447,33 @@ export function AppBootstrapProvider ({
 	useEffect(() => {
 		let cancelled = false
 		void (async () => {
+			const generation = getLocalDataClearGeneration()
 			try {
 				const nextProfiles = await getProfiles()
 				const nextActiveId = await getActiveProfileId()
 				const nextSalary = await getSalarySettings()
 				const nextNotifications = await getNotificationSettings()
-				if (!cancelled) {
-					setProfiles(nextProfiles)
-					setActiveId(nextActiveId)
-					setSalarySettings(nextSalary)
-					setNotificationSettings(nextNotifications)
+				if (
+					cancelled ||
+					!isLocalDataGenerationCurrent(generation)
+				) {
+					return
 				}
+				setProfiles(nextProfiles)
+				setActiveId(nextActiveId)
+				setSalarySettings(nextSalary)
+				setNotificationSettings(nextNotifications)
 			} catch {
-				if (!cancelled) {
-					setProfiles([])
-					setActiveId(null)
-					setSalarySettings(null)
-					setNotificationSettings(null)
+				if (
+					cancelled ||
+					!isLocalDataGenerationCurrent(generation)
+				) {
+					return
 				}
+				setProfiles([])
+				setActiveId(null)
+				setSalarySettings(null)
+				setNotificationSettings(null)
 			} finally {
 				if (!cancelled) {
 					setReady(true)

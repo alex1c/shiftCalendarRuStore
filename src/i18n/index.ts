@@ -29,6 +29,7 @@ export {
 export type { WeekStartPreference } from './format'
 export {
 	SUPPORTED_CURRENCIES,
+	isCurrencyCode,
 	formatMoneyFromMinor,
 	formatMoneyDeltaFromMinor,
 	formatMoneyInputFromMinor,

@@ -195,6 +195,19 @@ export const de: MessageCatalog = {
 	'onboarding.custom.editor': 'Schicht',
 	'onboarding.cycleItem.title': 'Rhythmusschritt',
 
+	// Cycle item editor
+	'onboarding.cycleItem.missing': 'This shift was already removed.',
+	'onboarding.cycleItem.back': 'Back',
+	'onboarding.cycleItem.step': 'Shift {index}',
+	'onboarding.cycleItem.noHours': 'No working hours',
+	'onboarding.cycleItem.replaceWith': 'Ersetzen durch',
+	'onboarding.cycleItem.day': 'Day',
+	'onboarding.cycleItem.night': 'Night',
+	'onboarding.cycleItem.off': 'Day off',
+	'onboarding.cycleItem.custom': 'Custom shift',
+	'onboarding.cycleItem.editParams': 'Edit details',
+	'onboarding.cycleItem.delete': 'Schritt entfernen',
+
 	// Salary
 	'salary.title': 'Vergütung & Verdienst',
 	'salary.settings': 'Vergütungseinstellungen',
@@ -679,4 +692,16 @@ export const de: MessageCatalog = {
 	'custom.shortPlaceholder': 'Ev',
 'preset.customCard': 'Eigener Plan',
 	'preset.customCardBody': 'Stelle deine Schichtfolge selbst zusammen.',
+	// Custom builder leftovers
+	'custom.noHours': 'No working hours',
+	'custom.moveLeft': 'Move left',
+	'custom.moveRight': 'Move right',
+	'custom.duplicate': 'Copy',
+	'custom.duplicateA11y': 'Duplicate',
+	'custom.deleteItem': 'Delete',
+	'custom.scheduleName': 'Schedule name',
+	'custom.schedulePlaceholder': 'My schedule',
+	'onboarding.cycleItem.deleteTitle': 'Remove this shift?',
+	'onboarding.cycleItem.deleteBody': 'The step will be removed from the cycle.',
+
 }

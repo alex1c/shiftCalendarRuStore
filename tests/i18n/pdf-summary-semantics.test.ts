@@ -69,6 +69,53 @@ describe('P1-3 PDF summary semantic ids', () => {
 		expect(custom?.label).toBe('Доплата')
 	})
 
+	it('English work hours use localized units, not Russian ч', () => {
+		const model = buildMonthExportModel({
+			year: 2026,
+			month: 11,
+			primary: novemberProfile(),
+		})
+		const hours = model.summaryLines.find((line) => line.id === 'workHours')
+		expect(hours?.quantity.unit).toBe('minutes')
+		const en = localizeCalendarExportModel(model, 'en')
+		const enHours = en.summaryLines.find((line) => line.id === 'workHours')
+		expect(enHours?.value).toMatch(/\d/)
+		expect(enHours?.value).not.toMatch(/ч|мин/)
+		expect(enHours?.value.toLowerCase()).toMatch(/h|min|hour/)
+	})
+
+	it('localizes leave-day quantities without Russian plurals', () => {
+		const model = buildMonthExportModel({
+			year: 2026,
+			month: 11,
+			primary: novemberProfile(),
+		})
+		const withLeave = {
+			...model,
+			summaryLines: [
+				...model.summaryLines,
+				{
+					id: 'vacation' as const,
+					label: 'Отпуск',
+					value: '3',
+					quantity: { unit: 'days' as const, amount: 3 },
+				},
+				{
+					id: 'sick' as const,
+					label: 'Больничный',
+					value: '1',
+					quantity: { unit: 'days' as const, amount: 1 },
+				},
+			],
+		}
+		const en = localizeCalendarExportModel(withLeave, 'en')
+		const vacation = en.summaryLines.find((line) => line.id === 'vacation')
+		const sick = en.summaryLines.find((line) => line.id === 'sick')
+		expect(vacation?.value.toLowerCase()).toMatch(/day/)
+		expect(vacation?.value).not.toMatch(/день|дня|дней/)
+		expect(sick?.value.toLowerCase()).toMatch(/day/)
+	})
+
 	it('localizes RU/DE/ID summary ids consistently', () => {
 		const model = buildMonthExportModel({
 			year: 2026,

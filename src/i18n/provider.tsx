@@ -13,10 +13,14 @@ import {
 	type ReactNode,
 } from 'react'
 
+import { registerLocalDataProviderReset } from '@/src/privacy/clear-local-data'
+import { isLocalDataWipeInProgress } from '@/src/privacy/local-data-mutation-gate'
+
 import type { CurrencyCode } from './currency'
 import { resolveLocaleFromPreference } from './device-locale'
 import type { WeekStartPreference } from './format'
 import {
+	DEFAULT_UI_PREFERENCES,
 	readUiPreferences,
 	writeUiPreferences,
 	type UiPreferences,
@@ -67,7 +71,10 @@ export function I18nProvider ({
 		const resolved = resolveLocaleFromPreference(next.locale)
 		setPrefs(next)
 		setLocale(resolved)
-		await writeUiPreferences(next)
+		// Skip durable write during wipe — storage is about to be scrubbed.
+		if (!isLocalDataWipeInProgress()) {
+			await writeUiPreferences(next)
+		}
 		if (onLocaleChanged) {
 			await onLocaleChanged(resolved)
 		}
@@ -91,6 +98,14 @@ export function I18nProvider ({
 			cancelled = true
 		}
 	}, [onLocaleChanged])
+
+	useEffect(() => {
+		// Wipe must clear RAM prefs so language effects cannot rebuild reminders.
+		return registerLocalDataProviderReset(() => {
+			setPrefs({ ...DEFAULT_UI_PREFERENCES })
+			setLocale(resolveLocaleFromPreference('system'))
+		})
+	}, [])
 
 	const setLocalePreference = useCallback(
 		async (next: LocalePreference) => {

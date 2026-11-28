@@ -11,6 +11,7 @@ export {
 	openNotificationSettings,
 	requestNotificationPermission,
 	scheduleShiftReminderPlan,
+	type CancelShiftRemindersResult,
 	type NotificationPermissionStatus,
 } from './NotificationService'
 export { rescheduleShiftNotifications } from './reschedule'

@@ -221,6 +221,43 @@ export function withSalaryCurrency (
 	}
 }
 
+/**
+ * Authoritative denomination for display / parse / save.
+ *
+ * Existing salary settings always win over the UI currency preference.
+ * New settings (null) initialize from the explicit preference only.
+ */
+export function resolveAuthoritativeSalaryCurrency (
+	settings: SalarySettings | null | undefined,
+	uiCurrencyPreference: SalaryCurrencyCode,
+): {
+	currencyCode: SalaryCurrencyCode
+	currencyMinorScale: number
+} {
+	if (settings) {
+		const normalized = normalizeSalaryCurrency(settings)
+		return {
+			currencyCode: normalized.currencyCode,
+			currencyMinorScale: normalized.currencyMinorScale,
+		}
+	}
+	const code = isSalaryCurrencyCode(uiCurrencyPreference)
+		? uiCurrencyPreference
+		: 'RUB'
+	return {
+		currencyCode: code,
+		currencyMinorScale: salaryCurrencyMinorScale(code),
+	}
+}
+
+/** Seed new salary drafts from the explicit UI currency preference. */
+export function defaultSalarySettingsForCurrency (
+	currencyCode: SalaryCurrencyCode,
+	now: Date = new Date(),
+): SalarySettings {
+	return withSalaryCurrency(defaultSalarySettings(now), currencyCode, now)
+}
+
 /** True when any rate field is non-zero (currency change needs confirmation). */
 export function salaryHasMonetaryRates (settings: SalarySettings | null): boolean {
 	if (!settings) {

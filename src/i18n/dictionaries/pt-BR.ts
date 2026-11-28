@@ -194,6 +194,19 @@ export const ptBR: MessageCatalog = {
 	'onboarding.custom.editor': 'Turno',
 	'onboarding.cycleItem.title': 'Passo do ciclo',
 
+	// Cycle item editor
+	'onboarding.cycleItem.missing': 'This shift was already removed.',
+	'onboarding.cycleItem.back': 'Back',
+	'onboarding.cycleItem.step': 'Shift {index}',
+	'onboarding.cycleItem.noHours': 'No working hours',
+	'onboarding.cycleItem.replaceWith': 'Substituir por',
+	'onboarding.cycleItem.day': 'Day',
+	'onboarding.cycleItem.night': 'Night',
+	'onboarding.cycleItem.off': 'Day off',
+	'onboarding.cycleItem.custom': 'Custom shift',
+	'onboarding.cycleItem.editParams': 'Edit details',
+	'onboarding.cycleItem.delete': 'Remove step',
+
 	// Salary
 	'salary.title': 'Pagamento e ganhos',
 	'salary.settings': 'Configurações de pagamento',
@@ -677,4 +690,16 @@ export const ptBR: MessageCatalog = {
 	'custom.shortPlaceholder': 'Ev',
 'preset.customCard': 'Escala personalizada',
 	'preset.customCardBody': 'Monte você mesmo a sequência de turnos.',
+	// Custom builder leftovers
+	'custom.noHours': 'No working hours',
+	'custom.moveLeft': 'Move left',
+	'custom.moveRight': 'Move right',
+	'custom.duplicate': 'Copy',
+	'custom.duplicateA11y': 'Duplicate',
+	'custom.deleteItem': 'Delete',
+	'custom.scheduleName': 'Schedule name',
+	'custom.schedulePlaceholder': 'My schedule',
+	'onboarding.cycleItem.deleteTitle': 'Remove this shift?',
+	'onboarding.cycleItem.deleteBody': 'The step will be removed from the cycle.',
+
 }

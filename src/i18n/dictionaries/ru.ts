@@ -190,6 +190,19 @@ export const ru = {
 	'onboarding.custom.editor': 'Смена',
 	'onboarding.cycleItem.title': 'Элемент цикла',
 
+	// Cycle item editor
+	'onboarding.cycleItem.missing': 'Смена уже удалена.',
+	'onboarding.cycleItem.back': 'Назад',
+	'onboarding.cycleItem.step': 'Смена {index}',
+	'onboarding.cycleItem.noHours': 'Без рабочего времени',
+	'onboarding.cycleItem.replaceWith': 'Заменить на',
+	'onboarding.cycleItem.day': 'Дневная',
+	'onboarding.cycleItem.night': 'Ночная',
+	'onboarding.cycleItem.off': 'Выходной',
+	'onboarding.cycleItem.custom': 'Своя смена',
+	'onboarding.cycleItem.editParams': 'Изменить параметры',
+	'onboarding.cycleItem.delete': 'Удалить элемент',
+
 	// Salary
 	'salary.title': 'Оплата и зарплата',
 	'salary.settings': 'Настройки оплаты',
@@ -671,6 +684,18 @@ export const ru = {
 'preset.customCard': 'Свой график',
 	'preset.customCardBody':
 		'Собрать последовательность смен самостоятельно.',
+
+	// Custom builder leftovers
+	'custom.noHours': 'Без рабочего времени',
+	'custom.moveLeft': 'Сдвинуть влево',
+	'custom.moveRight': 'Сдвинуть вправо',
+	'custom.duplicate': 'Копия',
+	'custom.duplicateA11y': 'Дублировать',
+	'custom.deleteItem': 'Удалить',
+	'custom.scheduleName': 'Название графика',
+	'custom.schedulePlaceholder': 'Мой график',
+	'onboarding.cycleItem.deleteTitle': 'Удалить смену?',
+	'onboarding.cycleItem.deleteBody': 'Элемент будет убран из цикла.',
 } as const
 
 export type MessageCatalog = { [K in keyof typeof ru]: string }

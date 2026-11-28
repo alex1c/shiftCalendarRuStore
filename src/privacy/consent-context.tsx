@@ -23,6 +23,7 @@ import {
 
 import { getActiveStoreId } from '@/src/config/active-store'
 
+import { registerLocalDataProviderReset } from './clear-local-data'
 import {
 	isPersistedConsentValidForRestore,
 	readPersistedPrivacyConsent,
@@ -160,6 +161,19 @@ export function PrivacyConsentProvider ({
 		return subscribeOptionalSdkPermissions((next) => {
 			setAnalyticsAllowed(next.analyticsAllowed)
 			setAdsAllowed(next.adsAllowed)
+		})
+	}, [])
+
+	useEffect(() => {
+		// Wipe clears consent RAM so grants cannot linger after storage scrub.
+		return registerLocalDataProviderReset(() => {
+			saveGeneration.current += 1
+			setAnalytics(null)
+			setAds(null)
+			setPersistError(null)
+			setPendingRetry(null)
+			setUpdatedAtIso(null)
+			failClosedOptionalSdks()
 		})
 	}, [])
 

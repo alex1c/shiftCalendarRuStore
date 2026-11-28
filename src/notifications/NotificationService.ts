@@ -139,8 +139,17 @@ function isShiftReminderNotification (
 	)
 }
 
-/** Drop previously scheduled shift reminders so reschedule cannot duplicate. */
-export async function cancelShiftReminderNotifications (): Promise<void> {
+export type CancelShiftRemindersResult = {
+	ok: boolean
+	error?: string
+}
+
+/**
+ * Drop previously scheduled shift reminders so reschedule cannot duplicate.
+ * Enumeration failure falls back to cancel-all. If both fail, returns ok:false
+ * so wipe coordinators never report a false-success cancellation.
+ */
+export async function cancelShiftReminderNotifications (): Promise<CancelShiftRemindersResult> {
 	configureNotificationHandling()
 	try {
 		const pending = await Notifications.getAllScheduledNotificationsAsync()
@@ -148,15 +157,25 @@ export async function cancelShiftReminderNotifications (): Promise<void> {
 		for (const item of ours) {
 			await Notifications.cancelScheduledNotificationAsync(item.identifier)
 		}
+		return { ok: true }
 	} catch (error) {
 		console.warn('[notifications] cancel pending failed', error)
 		try {
 			await Notifications.cancelAllScheduledNotificationsAsync()
+			// Fallback cleared the queue — treat as definitive success.
+			return { ok: true }
 		} catch (fallbackError) {
 			console.warn(
 				'[notifications] cancel-all fallback failed',
 				fallbackError,
 			)
+			return {
+				ok: false,
+				error:
+					fallbackError instanceof Error
+						? fallbackError.message
+						: 'notification_cancel_failed',
+			}
 		}
 	}
 }

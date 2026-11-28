@@ -8,10 +8,12 @@
  *
  * Ordering:
  * 1. Disable optional SDK gates immediately (fail closed)
- * 2. Reset in-memory app state (prevents stale re-persist / reminder rebuild)
- * 3. Persist denial journal intent
- * 4. Wipe app-owned AsyncStorage keys (including UI preferences)
- * 5. Cancel local notifications — failure fails the whole operation
+ * 2. Begin wipe epoch (block new writes, bump generation, drain in-flight)
+ * 3. Reset in-memory app / provider state
+ * 4. Persist denial journal intent
+ * 5. Wipe app-owned AsyncStorage keys (including UI preferences)
+ * 6. Cancel local notifications — failure fails the whole operation
+ * 7. End wipe epoch
  *
  * Consent keys are cleared among AsyncStorage so a crash mid-wipe cannot
  * revive a grant without also leaving the user in a pending re-consent state
@@ -32,6 +34,11 @@ import {
 	getConsentStorageKeysForTests,
 	writePersistedPrivacyConsent,
 } from './consent-persistence'
+import {
+	beginLocalDataWipe,
+	endLocalDataWipe,
+	getLocalDataClearGeneration,
+} from './local-data-mutation-gate'
 import { applyOptionalSdkPermissionsSync } from './optional-sdk-sync'
 import {
 	applyYandexLocationConsentDenied,
@@ -50,7 +57,7 @@ export type ClearLocalDataResult = {
 type MemoryResetHandler = () => Promise<void> | void
 
 let memoryResetHandler: MemoryResetHandler | null = null
-let clearGeneration = 0
+const providerResetHandlers = new Set<MemoryResetHandler>()
 
 /**
  * Register the in-memory reset used after persistent wipe.
@@ -62,10 +69,21 @@ export function registerLocalDataMemoryReset (
 	memoryResetHandler = handler
 }
 
-/** Monotonic wipe generation — persist paths can ignore stale writes. */
-export function getLocalDataClearGeneration (): number {
-	return clearGeneration
+/**
+ * Register i18n / consent / other provider resets that must clear RAM
+ * when storage is wiped (so locale effects cannot rebuild deleted data).
+ */
+export function registerLocalDataProviderReset (
+	handler: MemoryResetHandler,
+): () => void {
+	providerResetHandlers.add(handler)
+	return () => {
+		providerResetHandlers.delete(handler)
+	}
 }
+
+/** Re-export generation accessor for bootstrap / tests. */
+export { getLocalDataClearGeneration }
 
 /** All known app-owned AsyncStorage keys outside the versioned schedule store. */
 export function listAppOwnedAsyncStorageKeys (): string[] {
@@ -81,14 +99,16 @@ export function listAppOwnedAsyncStorageKeys (): string[] {
 }
 
 /**
- * Disables optional SDKs, resets memory, writes a durable dual-deny, wipes
- * local product data, then clears consent keys so the next launch is pending.
+ * Disables optional SDKs, drains conflicting writes, resets memory, writes a
+ * durable dual-deny, wipes local product data, then clears consent keys so the
+ * next launch is pending.
  */
 export async function clearAllLocalAppData (): Promise<ClearLocalDataResult> {
 	let clearedConsent = false
 	let clearedAppStorage = false
 	let cancelledNotifications = false
 	let resetMemory = false
+	let wipeStarted = false
 
 	// 1. Immediate fail closed — never leave ads/analytics on during wipe.
 	applyYandexLocationConsentDenied()
@@ -99,17 +119,21 @@ export async function clearAllLocalAppData (): Promise<ClearLocalDataResult> {
 	})
 
 	try {
-		// Bump generation before memory reset so in-flight persists can bail.
-		clearGeneration += 1
+		// 2. Block new writes, bump generation, drain in-flight persists.
+		await beginLocalDataWipe()
+		wipeStarted = true
 
-		// 2. Drop in-memory product state first so locale/reschedule effects
-		// cannot rebuild reminders from deleted profiles.
+		// 3. Drop in-memory product + provider state so locale/reschedule
+		// effects cannot rebuild reminders from deleted profiles.
 		if (memoryResetHandler) {
 			await memoryResetHandler()
 			resetMemory = true
 		}
+		for (const handler of providerResetHandlers) {
+			await handler()
+		}
 
-		// 3. Durable dual-deny before scrubbing grants (denial journal protection).
+		// 4. Durable dual-deny before scrubbing grants (denial journal protection).
 		try {
 			await writePersistedPrivacyConsent({
 				analytics: 'denied',
@@ -122,11 +146,11 @@ export async function clearAllLocalAppData (): Promise<ClearLocalDataResult> {
 			 */
 		}
 
-		// 4. Product storage (profiles, schedules, salary, notifications, …).
+		// 5. Product storage (profiles, schedules, salary, notifications, …).
 		await clearAllAppOwnedStorage()
 		clearedAppStorage = true
 
-		// 5. Ancillary keys (hints, UI prefs, ads first-launch, consent documents).
+		// 6. Ancillary keys (hints, UI prefs, ads first-launch, consent documents).
 		const extraKeys = listAppOwnedAsyncStorageKeys()
 		try {
 			await AsyncStorage.multiRemove(extraKeys)
@@ -141,24 +165,22 @@ export async function clearAllLocalAppData (): Promise<ClearLocalDataResult> {
 			clearedConsent = true
 		}
 
-		// 6. Cancel scheduled OS reminders — failure fails the wipe.
-		try {
-			await cancelShiftReminderNotifications()
-			cancelledNotifications = true
-		} catch (error) {
+		// 7. Cancel scheduled OS reminders — adapter result is authoritative.
+		const cancelResult = await cancelShiftReminderNotifications()
+		if (!cancelResult.ok) {
+			endLocalDataWipe()
 			return {
 				ok: false,
 				clearedConsent,
 				clearedAppStorage,
 				cancelledNotifications: false,
 				resetMemory,
-				error:
-					error instanceof Error
-						? error.message
-						: 'notification_cancel_failed',
+				error: cancelResult.error ?? 'notification_cancel_failed',
 			}
 		}
+		cancelledNotifications = true
 
+		endLocalDataWipe()
 		return {
 			ok: true,
 			clearedConsent,
@@ -167,6 +189,9 @@ export async function clearAllLocalAppData (): Promise<ClearLocalDataResult> {
 			resetMemory,
 		}
 	} catch (error) {
+		if (wipeStarted) {
+			endLocalDataWipe()
+		}
 		return {
 			ok: false,
 			clearedConsent,

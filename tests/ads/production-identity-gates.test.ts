@@ -68,6 +68,35 @@ describe('P1-1 production identity vs conflicting QA flags', () => {
 		resetOptionalSdkSyncForTests()
 	})
 
+	it('resolves production from embedded identity without test-only override', () => {
+		setAppVariantForTests(null)
+		withEnv(
+			{
+				APP_VARIANT: 'production',
+				EXPO_PUBLIC_APP_VARIANT: 'qa',
+				EXPO_PUBLIC_QA_DEMO_ADS: '1',
+			},
+			() => {
+				expect(
+					resolveAuthoritativeAppVariant({
+						embedded: 'production',
+						appVariantEnv: 'production',
+						expoPublicVariant: 'qa',
+						isDev: false,
+					}),
+				).toBe('production')
+				expect(
+					hasConflictingQaPublicFlags(
+						resolveAuthoritativeAppVariant({
+							embedded: 'production',
+							isDev: false,
+						}),
+					),
+				).toBe(true)
+			},
+		)
+	})
+
 	it('Codex scenario: production identity + EXPO_PUBLIC qa/demo → null on Play', () => {
 		setAppVariantForTests('production')
 		setActiveStoreIdForTests('googleplay')

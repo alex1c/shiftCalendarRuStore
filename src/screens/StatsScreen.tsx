@@ -20,11 +20,17 @@ import {
 	computePeriodStats,
 	computeSalaryForPeriod,
 	isSalaryEnabled,
+	resolveAuthoritativeSalaryCurrency,
 	resolveStatsPeriod,
+	type SalaryCurrencyCode,
 	type StatsPeriodKind,
 } from '@/src/domain'
 import { useAppBootstrap } from '@/src/features/bootstrap/AppBootstrap'
-import { formatMoneyFromMinor, useI18n } from '@/src/i18n'
+import {
+	formatMoneyFromMinor,
+	useI18n,
+	type CurrencyCode,
+} from '@/src/i18n'
 import {
 	formatCountLabel,
 	formatDurationLabel,
@@ -39,7 +45,7 @@ import {
 
 export function StatsScreen () {
 	const { colors } = useTheme()
-	const { t, locale, currency } = useI18n()
+	const { t, locale, currency: uiCurrencyPreference } = useI18n()
 	const navigation =
 		useNavigation<BottomTabNavigationProp<MainTabParamList, 'Stats'>>()
 	const { schedule, overrides, salarySettings, activeProfile, primaryProfile } =
@@ -47,6 +53,10 @@ export function StatsScreen () {
 	const { recordInteraction } = useAds()
 	const [period, setPeriod] = useState<StatsPeriodKind>('30')
 	const [now, setNow] = useState(() => new Date())
+	const salaryCurrency = resolveAuthoritativeSalaryCurrency(
+		salarySettings,
+		uiCurrencyPreference as SalaryCurrencyCode,
+	).currencyCode as CurrencyCode
 
 	useFocusEffect(
 		useCallback(() => {
@@ -233,7 +243,7 @@ export function StatsScreen () {
 						>
 							{formatMoneyFromMinor(
 								salaryTotals.totalPayMinor,
-								currency,
+								salaryCurrency,
 								locale,
 							)}
 						</Text>

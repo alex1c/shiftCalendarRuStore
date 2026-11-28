@@ -220,11 +220,11 @@ export function CustomShiftEditorScreen ({ navigation, route }: Props) {
 			) : null}
 			<View style={styles.footer}>
 				<AppButton
-					label="Отмена"
+					label={t('common.cancel')}
 					variant="ghost"
 					onPress={() => navigation.goBack()}
 				/>
-				<AppButton label="Сохранить" onPress={handleSave} />
+				<AppButton label={t('common.save')} onPress={handleSave} />
 			</View>
 		</Screen>
 	)

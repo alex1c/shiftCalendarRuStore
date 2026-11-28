@@ -316,35 +316,44 @@ if (!qaPluginSrc.includes(PACKAGE_ID + '.qa')) {
 }
 ok('production package id is not the internal QA applicationId')
 
-const adsConfigSrc = read('src/ads/adsConfig.ts')
-const identitySrc = exists('src/config/app-identity.ts')
-	? read('src/config/app-identity.ts')
-	: ''
 if (!exists('src/config/app-identity.ts')) {
 	fail('src/config/app-identity.ts missing — authoritative app identity required')
-}
-if (!identitySrc.includes('resolveAuthoritativeAppVariant')) {
-	fail('app-identity must export resolveAuthoritativeAppVariant')
-}
-if (!adsConfigSrc.includes('isProductionAppIdentity')) {
-	fail('adsConfig must hard-deny QA overrides via isProductionAppIdentity')
-}
-if (!adsConfigSrc.includes('resolveAuthoritativeAppVariant')) {
-	fail('adsConfig must resolve ads mode from authoritative app identity')
 }
 if (!exists('tests/ads/production-identity-gates.test.ts')) {
 	fail('production-identity-gates regression test missing')
 }
-const identityTestSrc = read('tests/ads/production-identity-gates.test.ts')
-if (
-	!identityTestSrc.includes("EXPO_PUBLIC_APP_VARIANT: 'qa'") ||
-	!identityTestSrc.includes("EXPO_PUBLIC_QA_DEMO_ADS: '1'") ||
-	!identityTestSrc.includes("setAppVariantForTests('production')")
-) {
-	fail('identity regression must reproduce Codex production+QA public conflict')
+// Behavioral validation: run the real resolver regression (not source-string sniffing).
+try {
+	const { status } = require('child_process').spawnSync(
+		process.execPath,
+		[
+			require.resolve('jest/bin/jest'),
+			'tests/ads/production-identity-gates.test.ts',
+			'--runInBand',
+			'--forceExit',
+		],
+		{
+			cwd: ROOT,
+			env: {
+				...process.env,
+				APP_VARIANT: 'production',
+				EXPO_PUBLIC_APP_VARIANT: 'qa',
+				EXPO_PUBLIC_QA_DEMO_ADS: '1',
+			},
+			encoding: 'utf8',
+			stdio: ['ignore', 'pipe', 'pipe'],
+		},
+	)
+	if (status !== 0) {
+		fail('production identity behavioral Jest regression failed')
+	}
+} catch (error) {
+	fail(
+		'unable to run production identity behavioral Jest: ' +
+			(error instanceof Error ? error.message : String(error)),
+	)
 }
-ok('QA demo ads override is production-impossible (authoritative identity)')
-
+ok('QA demo ads override is production-impossible (behavioral Jest)')
 if (!releaseSrc.includes(`versionName: '${VERSION_NAME}'`)) {
 	fail('releaseIdentity versionName mismatch')
 }

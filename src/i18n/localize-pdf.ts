@@ -22,6 +22,11 @@ import {
 	localizedShiftName,
 	localizedShiftShortName,
 } from './shift-labels'
+import {
+	formatCountLabel,
+	formatDurationLabel,
+	type Translator,
+} from './ui-copy'
 
 const SUMMARY_LABEL_KEYS: Record<CalendarExportSummaryId, MessageKey> = {
 	workShifts: 'pdf.summary.workShifts',
@@ -34,14 +39,35 @@ const SUMMARY_LABEL_KEYS: Record<CalendarExportSummaryId, MessageKey> = {
 	overtime: 'pdf.summary.overtime',
 }
 
+function localizeSummaryValue (
+	line: CalendarExportSummaryLine,
+	locale: AppLocale,
+	t: Translator,
+): string {
+	const quantity = line.quantity
+	if (!quantity) {
+		return line.value
+	}
+	if (quantity.unit === 'minutes') {
+		return formatDurationLabel(t, quantity.amount)
+	}
+	if (quantity.unit === 'days') {
+		return formatCountLabel(t, locale, 'days', quantity.amount)
+	}
+	return String(quantity.amount)
+}
+
 function localizeSummaryLine (
 	line: CalendarExportSummaryLine,
 	locale: AppLocale,
 ): CalendarExportSummaryLine {
 	const key = SUMMARY_LABEL_KEYS[line.id]
+	const t: Translator = (messageKey, params) =>
+		translate(locale, messageKey, params)
 	return {
 		...line,
 		label: key ? translate(locale, key) : line.label,
+		value: localizeSummaryValue(line, locale, t),
 	}
 }
 

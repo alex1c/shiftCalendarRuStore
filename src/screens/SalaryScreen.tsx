@@ -15,7 +15,9 @@ import { BannerAdSlot, useAdsProtectedFlow } from '@/src/ads'
 import {
 	computeSalaryForPeriod,
 	isSalaryEnabled,
+	resolveAuthoritativeSalaryCurrency,
 	resolveStatsPeriod,
+	type SalaryCurrencyCode,
 	type SalarySettings,
 	type StatsPeriodKind,
 } from '@/src/domain'
@@ -24,6 +26,7 @@ import {
 	formatMoneyDeltaFromMinor,
 	formatMoneyFromMinor,
 	useI18n,
+	type CurrencyCode,
 } from '@/src/i18n'
 import { formatStatsPeriodLabelLocalized } from '@/src/i18n/ui-copy'
 import type { MoreStackParamList } from '@/src/navigation/types'
@@ -33,7 +36,7 @@ type Props = NativeStackScreenProps<MoreStackParamList, 'Salary'>
 
 export function SalaryScreen ({ navigation }: Props) {
 	const { colors } = useTheme()
-	const { t, locale, currency } = useI18n()
+	const { t, locale, currency: uiCurrencyPreference } = useI18n()
 	const {
 		schedule,
 		overrides,
@@ -45,6 +48,11 @@ export function SalaryScreen ({ navigation }: Props) {
 	useAdsProtectedFlow()
 	const [period, setPeriod] = useState<StatsPeriodKind>('30')
 	const [now, setNow] = useState(() => new Date())
+	// Persisted salary denomination is authoritative for display — not UI currency.
+	const salaryCurrency = resolveAuthoritativeSalaryCurrency(
+		salarySettings,
+		uiCurrencyPreference as SalaryCurrencyCode,
+	).currencyCode as CurrencyCode
 
 	useFocusEffect(
 		useCallback(() => {
@@ -153,7 +161,11 @@ export function SalaryScreen ({ navigation }: Props) {
 					{t('salary.estimated')}
 				</Text>
 				<Text style={[styles.totalValue, { color: colors.textPrimary }]}>
-					{formatMoneyFromMinor(totals.totalPayMinor, currency, locale)}
+					{formatMoneyFromMinor(
+						totals.totalPayMinor,
+						salaryCurrency,
+						locale,
+					)}
 				</Text>
 			</SurfaceCard>
 
@@ -162,7 +174,7 @@ export function SalaryScreen ({ navigation }: Props) {
 					label={t('salary.basePay')}
 					value={formatMoneyFromMinor(
 						totals.regularPayMinor,
-						currency,
+						salaryCurrency,
 						locale,
 					)}
 				/>
@@ -170,7 +182,7 @@ export function SalaryScreen ({ navigation }: Props) {
 					label={t('salary.night')}
 					value={formatMoneyDeltaFromMinor(
 						totals.nightBonusMinor,
-						currency,
+						salaryCurrency,
 						locale,
 					)}
 				/>
@@ -178,7 +190,7 @@ export function SalaryScreen ({ navigation }: Props) {
 					label={t('salary.overtime')}
 					value={formatMoneyDeltaFromMinor(
 						totals.overtimePayMinor,
-						currency,
+						salaryCurrency,
 						locale,
 					)}
 				/>
@@ -186,7 +198,7 @@ export function SalaryScreen ({ navigation }: Props) {
 					label={t('salary.extra')}
 					value={formatMoneyDeltaFromMinor(
 						totals.extraShiftPayMinor,
-						currency,
+						salaryCurrency,
 						locale,
 					)}
 				/>

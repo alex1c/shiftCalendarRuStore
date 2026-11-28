@@ -208,6 +208,8 @@ export {
 	salaryCurrencyMinorScale,
 	salaryHasMonetaryRates,
 	salarySliceForDay,
+	resolveAuthoritativeSalaryCurrency,
+	defaultSalarySettingsForCurrency,
 	withSalaryCurrency,
 	type SalaryCurrencyCode,
 	type SalaryMode,
@@ -287,6 +289,7 @@ export {
 	type CalendarExportModel,
 	type CalendarExportSummaryId,
 	type CalendarExportSummaryLine,
+	type CalendarExportSummaryQuantity,
 } from './export-calendar'
 export {
 	BACKUP_APP_ID,

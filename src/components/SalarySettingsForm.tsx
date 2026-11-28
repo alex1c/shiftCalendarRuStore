@@ -2,7 +2,10 @@
  * Shared salary settings form for first-open setup and later edits.
  * Primary save sits after the rate so it stays above the fold on Pixel 4a.
  *
- * Money fields use the active currency scale (`parseMoneyToMinor`).
+ * Money fields use the *salary* denomination (persisted currencyCode / scale),
+ * never the global UI currency preference as a replacement for existing data.
+ * New drafts initialize denomination from the explicit UI preference.
+ *
  * Percent and multiplier fields always use hundredths / basis points, so
  * they keep the shared domain parsers regardless of the currency.
  */
@@ -17,14 +20,17 @@ import {
 	SurfaceCard,
 } from '@/src/components/ui'
 import {
-	defaultSalarySettings,
+	defaultSalarySettingsForCurrency,
+	normalizeSalaryCurrency,
 	parseMultiplierToHundredths,
 	parsePercentToBps,
+	type SalaryCurrencyCode,
 	type SalaryMode,
 	type SalarySettings,
 } from '@/src/domain'
 import {
 	formatMoneyInputFromMinor,
+	isCurrencyCode,
 	parseMoneyToMinor,
 	useI18n,
 	type AppLocale,
@@ -79,6 +85,10 @@ function rateFromSettings (
 	)
 }
 
+function toSalaryCurrencyCode (code: CurrencyCode): SalaryCurrencyCode {
+	return isCurrencyCode(code) ? (code as SalaryCurrencyCode) : 'RUB'
+}
+
 export function SalarySettingsForm ({
 	initial,
 	firstOpen = false,
@@ -87,14 +97,20 @@ export function SalarySettingsForm ({
 	onReset,
 }: SalarySettingsFormProps) {
 	const { colors } = useTheme()
-	const { t, locale, currency } = useI18n()
-	const seed = useMemo(
-		() => initial ?? defaultSalarySettings(),
-		[initial],
-	)
+	const { t, locale, currency: uiCurrencyPreference } = useI18n()
+	// Persisted salary denomination is authoritative; UI preference only seeds new drafts.
+	const seed = useMemo(() => {
+		if (initial) {
+			return normalizeSalaryCurrency(initial)
+		}
+		return defaultSalarySettingsForCurrency(
+			toSalaryCurrencyCode(uiCurrencyPreference),
+		)
+	}, [initial, uiCurrencyPreference])
+	const moneyCurrency = seed.currencyCode as CurrencyCode
 	const [mode, setMode] = useState<SalaryMode>(seed.mode)
 	const [rate, setRate] = useState(() =>
-		rateFromSettings(seed, seed.mode, currency, locale),
+		rateFromSettings(seed, seed.mode, moneyCurrency, locale),
 	)
 	const [nightBonusEnabled, setNightBonusEnabled] = useState(
 		seed.nightBonusEnabled,
@@ -110,7 +126,11 @@ export function SalarySettingsForm ({
 			formatHundredthsInput(150, locale),
 	)
 	const [overtimeHourlyRate, setOvertimeHourlyRate] = useState(
-		formatMoneyInputFromMinor(seed.overtimeHourlyRateMinor, currency, locale),
+		formatMoneyInputFromMinor(
+			seed.overtimeHourlyRateMinor,
+			moneyCurrency,
+			locale,
+		),
 	)
 	const [extraMultiplier, setExtraMultiplier] = useState(
 		formatHundredthsInput(seed.extraShiftMultiplierHundredths, locale) ||
@@ -119,7 +139,7 @@ export function SalarySettingsForm ({
 	const [errors, setErrors] = useState<FormErrors>({})
 
 	const draftSettings = useMemo((): SalarySettings | null => {
-		const parsedRate = parseMoneyToMinor(rate, currency)
+		const parsedRate = parseMoneyToMinor(rate, moneyCurrency)
 		const parsedNight = parsePercentToBps(nightBonus)
 		const parsedOvertimeMult = parseMultiplierToHundredths(
 			overtimeMultiplier,
@@ -128,7 +148,7 @@ export function SalarySettingsForm ({
 		const parsedOvertimeRate =
 			overtimeHourlyRate.trim().length === 0
 				? { ok: true as const, value: 0 }
-				: parseMoneyToMinor(overtimeHourlyRate, currency)
+				: parseMoneyToMinor(overtimeHourlyRate, moneyCurrency)
 		if (
 			!parsedRate.ok ||
 			parsedRate.value <= 0 ||
@@ -157,11 +177,13 @@ export function SalarySettingsForm ({
 				: seed.overtimeMultiplierHundredths,
 			overtimeHourlyRateMinor: parsedOvertimeRate.value,
 			extraShiftMultiplierHundredths: parsedExtra.value,
+			currencyCode: seed.currencyCode,
+			currencyMinorScale: seed.currencyMinorScale,
 		}
 	}, [
-		currency,
 		extraMultiplier,
 		mode,
+		moneyCurrency,
 		nightBonus,
 		nightBonusEnabled,
 		overtimeEnabled,
@@ -172,12 +194,12 @@ export function SalarySettingsForm ({
 	])
 
 	const preview = draftSettings
-		? formatSalaryPreviewLabel(t, locale, currency, draftSettings)
+		? formatSalaryPreviewLabel(t, locale, moneyCurrency, draftSettings)
 		: []
 
 	const handleModeChange = (next: SalaryMode) => {
 		setMode(next)
-		const stored = rateFromSettings(seed, next, currency, locale)
+		const stored = rateFromSettings(seed, next, moneyCurrency, locale)
 		if (stored.length > 0) {
 			setRate(stored)
 		}
@@ -186,7 +208,7 @@ export function SalarySettingsForm ({
 
 	const handleSave = () => {
 		const nextErrors: FormErrors = {}
-		const parsedRate = parseMoneyToMinor(rate, currency)
+		const parsedRate = parseMoneyToMinor(rate, moneyCurrency)
 		if (!parsedRate.ok) {
 			nextErrors.rate = t(parsedRate.messageKey)
 		} else if (parsedRate.value <= 0) {
@@ -225,7 +247,7 @@ export function SalarySettingsForm ({
 		if (overtimeHourlyRate.trim().length > 0) {
 			const parsedOvertimeRate = parseMoneyToMinor(
 				overtimeHourlyRate,
-				currency,
+				moneyCurrency,
 			)
 			if (!parsedOvertimeRate.ok) {
 				nextErrors.overtimeRate = t(parsedOvertimeRate.messageKey)
@@ -264,8 +286,8 @@ export function SalarySettingsForm ({
 			overtimeMultiplierHundredths: overtimeHundredths,
 			overtimeHourlyRateMinor: overtimeRateMinor,
 			extraShiftMultiplierHundredths: extraHundredths,
-			currencyCode: seed.currencyCode ?? 'RUB',
-			currencyMinorScale: seed.currencyMinorScale ?? 100,
+			currencyCode: seed.currencyCode,
+			currencyMinorScale: seed.currencyMinorScale,
 			createdAt: seed.createdAt || now,
 			updatedAt: now,
 			profileId: seed.profileId ?? null,

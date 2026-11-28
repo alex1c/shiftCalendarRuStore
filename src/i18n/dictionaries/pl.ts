@@ -196,6 +196,19 @@ export const pl: MessageCatalog = {
 	'onboarding.custom.editor': 'Zmiana',
 	'onboarding.cycleItem.title': 'Element cyklu',
 
+	// Cycle item editor
+	'onboarding.cycleItem.missing': 'This shift was already removed.',
+	'onboarding.cycleItem.back': 'Back',
+	'onboarding.cycleItem.step': 'Shift {index}',
+	'onboarding.cycleItem.noHours': 'No working hours',
+	'onboarding.cycleItem.replaceWith': 'Zastąp przez',
+	'onboarding.cycleItem.day': 'Day',
+	'onboarding.cycleItem.night': 'Night',
+	'onboarding.cycleItem.off': 'Day off',
+	'onboarding.cycleItem.custom': 'Custom shift',
+	'onboarding.cycleItem.editParams': 'Edit details',
+	'onboarding.cycleItem.delete': 'Remove step',
+
 	// Salary
 	'salary.title': 'Wynagrodzenie i zarobki',
 	'salary.settings': 'Ustawienia wynagrodzenia',
@@ -678,4 +691,16 @@ export const pl: MessageCatalog = {
 	'custom.shortPlaceholder': 'Ev',
 'preset.customCard': 'Własny grafik',
 	'preset.customCardBody': 'Ułóż własną sekwencję zmian.',
+	// Custom builder leftovers
+	'custom.noHours': 'No working hours',
+	'custom.moveLeft': 'Move left',
+	'custom.moveRight': 'Move right',
+	'custom.duplicate': 'Copy',
+	'custom.duplicateA11y': 'Duplicate',
+	'custom.deleteItem': 'Delete',
+	'custom.scheduleName': 'Schedule name',
+	'custom.schedulePlaceholder': 'My schedule',
+	'onboarding.cycleItem.deleteTitle': 'Remove this shift?',
+	'onboarding.cycleItem.deleteBody': 'The step will be removed from the cycle.',
+
 }

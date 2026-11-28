@@ -6,12 +6,10 @@
 import type { DayOverrideMap, ShiftType, WorkSchedule } from '@/src/types'
 import { buildMonthGrid, type MonthGridCell } from './calendar-grid'
 import { formatCalendarDate, daysInMonth } from './dates'
-import { formatDurationMinutes } from './duration'
 import {
 	WEEKDAY_LABELS_MONDAY_FIRST,
 	formatDayListInMonth,
 	formatMonthYear,
-	ruPlural,
 } from './format'
 import {
 	OVERRIDE_TYPE_LABELS,
@@ -56,11 +54,22 @@ export type CalendarExportSummaryId =
 	| 'extraShifts'
 	| 'overtime'
 
+/** Structured quantity — localize units in i18n, never preformatted Russian. */
+export type CalendarExportSummaryQuantity =
+	| { unit: 'count'; amount: number }
+	| { unit: 'minutes'; amount: number }
+	| { unit: 'days'; amount: number }
+
 export type CalendarExportSummaryLine = {
 	/** Stable semantic id — localize by this, never by array index. */
 	id: CalendarExportSummaryId
 	label: string
+	/**
+	 * Display string produced by localize-pdf from `quantity`.
+	 * Domain may leave a neutral numeric placeholder.
+	 */
 	value: string
+	quantity: CalendarExportSummaryQuantity
 }
 
 export type CalendarExportCell = {
@@ -209,36 +218,42 @@ function buildSummaryLines (stats: PeriodStats): CalendarExportSummaryLine[] {
 		id: 'workShifts',
 		label: 'Смен',
 		value: String(stats.workShifts),
+		quantity: { unit: 'count', amount: stats.workShifts },
 	})
 	lines.push({
 		id: 'workHours',
 		label: 'Рабочих часов',
-		value: formatDurationMinutes(stats.workMinutes),
+		value: String(stats.workMinutes),
+		quantity: { unit: 'minutes', amount: stats.workMinutes },
 	})
 	lines.push({
 		id: 'offDays',
 		label: 'Выходных',
 		value: String(stats.offDays),
+		quantity: { unit: 'count', amount: stats.offDays },
 	})
 	if (stats.vacationDays > 0) {
 		lines.push({
 			id: 'vacation',
 			label: 'Отпуск',
-			value: `${stats.vacationDays} ${ruPlural(stats.vacationDays, 'день', 'дня', 'дней')}`,
+			value: String(stats.vacationDays),
+			quantity: { unit: 'days', amount: stats.vacationDays },
 		})
 	}
 	if (stats.sickDays > 0) {
 		lines.push({
 			id: 'sick',
 			label: 'Больничный',
-			value: `${stats.sickDays} ${ruPlural(stats.sickDays, 'день', 'дня', 'дней')}`,
+			value: String(stats.sickDays),
+			quantity: { unit: 'days', amount: stats.sickDays },
 		})
 	}
 	if (stats.dayOffDays > 0) {
 		lines.push({
 			id: 'dayOff',
 			label: 'Отгул',
-			value: `${stats.dayOffDays} ${ruPlural(stats.dayOffDays, 'день', 'дня', 'дней')}`,
+			value: String(stats.dayOffDays),
+			quantity: { unit: 'days', amount: stats.dayOffDays },
 		})
 	}
 	if (stats.extraShifts > 0) {
@@ -246,13 +261,15 @@ function buildSummaryLines (stats: PeriodStats): CalendarExportSummaryLine[] {
 			id: 'extraShifts',
 			label: 'Доп. смены',
 			value: String(stats.extraShifts),
+			quantity: { unit: 'count', amount: stats.extraShifts },
 		})
 	}
 	if (stats.overtimeMinutes > 0) {
 		lines.push({
 			id: 'overtime',
 			label: 'Переработка',
-			value: formatDurationMinutes(stats.overtimeMinutes),
+			value: String(stats.overtimeMinutes),
+			quantity: { unit: 'minutes', amount: stats.overtimeMinutes },
 		})
 	}
 	return lines
