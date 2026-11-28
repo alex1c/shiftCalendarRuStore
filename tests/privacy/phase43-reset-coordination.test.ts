@@ -112,6 +112,15 @@ async function waitFor (
 	}
 }
 
+/** Wipe while React providers may update — always await act. */
+async function wipeLocalData () {
+	let result: Awaited<ReturnType<typeof clearAllLocalAppData>> | null = null
+	await act(async () => {
+		result = await clearAllLocalAppData()
+	})
+	return result!
+}
+
 describe('Phase 4.3 reset coordination', () => {
 	const renderers: ReactTestRenderer[] = []
 
@@ -178,17 +187,12 @@ describe('Phase 4.3 reset coordination', () => {
 		await Promise.resolve()
 		expect(release).not.toBeNull()
 
-		let wipe: Awaited<ReturnType<typeof clearAllLocalAppData>> | null = null
-		const wipePromise = (async () => {
-			await act(async () => {
-				wipe = await clearAllLocalAppData()
-			})
-		})()
+		const wipePromise = wipeLocalData()
 		release!()
 		await prefDone!
-		await wipePromise
+		const wipe = await wipePromise
 
-		expect(wipe!.ok).toBe(true)
+		expect(wipe.ok).toBe(true)
 		expect(await AsyncStorage.getItem(UI_PREFERENCES_STORAGE_KEY)).toBeNull()
 		expect((await readUiPreferences()).locale).toBe('system')
 	})
@@ -222,20 +226,31 @@ describe('Phase 4.3 reset coordination', () => {
 				),
 			)
 		})
-		await Promise.resolve()
+		await act(async () => {
+			await Promise.resolve()
+		})
 		expect(release).not.toBeNull()
 
-		const wipePromise = clearAllLocalAppData()
-		await flush()
-		release!()
-		await wipePromise
+		// Wipe while restore is blocked; release inside the same awaited act.
+		let wipe: Awaited<ReturnType<typeof clearAllLocalAppData>> | null = null
+		await act(async () => {
+			const wipePromise = clearAllLocalAppData()
+			release!()
+			wipe = await wipePromise
+		})
 		await flush()
 
+		expect(wipe!.ok).toBe(true)
 		const gates = getOptionalSdkPermissions()
 		expect(gates.adsAllowed).toBe(false)
 		expect(gates.analyticsAllowed).toBe(false)
 		expect(api!.ads).toBeNull()
 		expect(api!.analytics).toBeNull()
+		// P2: wipe during restore must leave consent ready without restart.
+		expect(api!.ready).toBe(true)
+		if (api!.requirement.requiresExplicitConsent) {
+			expect(api!.pending).toBe(true)
+		}
 	})
 
 	it('C: delayed consent persistence cannot restore deleted consent', async () => {
@@ -275,11 +290,12 @@ describe('Phase 4.3 reset coordination', () => {
 		})
 		await waitFor(() => release != null)
 
-		const wipePromise = clearAllLocalAppData()
+		const wipePromise = wipeLocalData()
 		release!()
 		await saveDone!
 		const wipe = await wipePromise
 		expect(wipe.ok).toBe(true)
+		expect(api!.ready).toBe(true)
 
 		const keys = await AsyncStorage.getAllKeys()
 		const consentKeys = keys.filter(
@@ -336,7 +352,7 @@ describe('Phase 4.3 reset coordination', () => {
 		await waitFor(() => release != null)
 
 		// Start wipe without awaiting — it drains the paused reschedule.
-		const wipePromise = clearAllLocalAppData()
+		const wipePromise = wipeLocalData()
 		release!('granted')
 		const wipe = await wipePromise
 		await reschedulePromise
@@ -400,7 +416,7 @@ describe('Phase 4.3 reset coordination', () => {
 		}
 		expect(releaseSecond).not.toBeNull()
 
-		const wipePromise = clearAllLocalAppData()
+		const wipePromise = wipeLocalData()
 		releaseSecond!()
 		await reschedulePromise
 		const wipe = await wipePromise
@@ -453,7 +469,7 @@ describe('Phase 4.3 reset coordination', () => {
 		})
 		await waitFor(() => resolveSave != null)
 
-		const wipePromise = clearAllLocalAppData()
+		const wipePromise = wipeLocalData()
 		resolveSave!()
 		await persistDone!
 		const wipe = await wipePromise
@@ -467,7 +483,7 @@ describe('Phase 4.3 reset coordination', () => {
 			.spyOn(NotificationService, 'cancelShiftReminderNotifications')
 			.mockResolvedValue({ ok: false, error: 'cancel_failed' })
 
-		const wipe = await clearAllLocalAppData()
+		const wipe = await wipeLocalData()
 		expect(wipe.ok).toBe(false)
 		expect(wipe.cancelledNotifications).toBe(false)
 
@@ -530,9 +546,7 @@ describe('Phase 4.3 reset coordination', () => {
 		})
 		await waitFor(() => bootstrap?.ready === true && i18n != null)
 
-		await act(async () => {
-			await clearAllLocalAppData()
-		})
+		await wipeLocalData()
 		await flush()
 
 		expect(bootstrap!.profiles).toEqual([])
@@ -540,6 +554,10 @@ describe('Phase 4.3 reset coordination', () => {
 		expect(bootstrap!.notificationSettings).toBeNull()
 		expect(i18n!.preference).toBe('system')
 		expect(consent!.ads).toBeNull()
+		expect(consent!.ready).toBe(true)
+		if (consent!.requirement.requiresExplicitConsent) {
+			expect(consent!.pending).toBe(true)
+		}
 		expect(getOptionalSdkPermissions().adsAllowed).toBe(false)
 
 		await act(async () => {
@@ -571,9 +589,7 @@ describe('Phase 4.3 reset coordination', () => {
 		})
 		await waitFor(() => bootstrap?.ready === true)
 
-		await act(async () => {
-			await clearAllLocalAppData()
-		})
+		await wipeLocalData()
 
 		jest.mocked(saveNotificationSettings).mockResolvedValue(undefined)
 		const salary: SalarySettings = withSalaryCurrency(

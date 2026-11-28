@@ -146,15 +146,16 @@ describe('P1-5 clear-local-data orchestration (AppBootstrap)', () => {
 
 		expect(resolveSave).not.toBeNull()
 
+		// Race wipe against in-flight persist inside one awaited act so React
+		// state updates from memory reset stay inside act scope.
 		let clearResult: Awaited<ReturnType<typeof clearAllLocalAppData>> | null =
 			null
-		const clearPromise = act(async () => {
-			clearResult = await clearAllLocalAppData()
+		await act(async () => {
+			const clearPromise = clearAllLocalAppData()
+			resolveSave!()
+			await persistDone!
+			clearResult = await clearPromise
 		})
-
-		resolveSave!()
-		await persistDone!
-		await clearPromise
 
 		expect(clearResult!.ok).toBe(true)
 		expect(bootstrap!.notificationSettings).toBeNull()
@@ -197,12 +198,12 @@ describe('P1-5 clear-local-data orchestration (AppBootstrap)', () => {
 			persistDone = bootstrap!.persistSalarySettings(salary)
 		})
 
-		const clearPromise = act(async () => {
-			await clearAllLocalAppData()
+		await act(async () => {
+			const clearPromise = clearAllLocalAppData()
+			resolveSave!()
+			await persistDone!
+			await clearPromise
 		})
-		resolveSave!()
-		await persistDone!
-		await clearPromise
 
 		expect(bootstrap!.salarySettings).toBeNull()
 	})
@@ -267,11 +268,17 @@ describe('P1-5 clear-local-data orchestration (AppBootstrap)', () => {
 			await flush()
 		})
 
-		const first = await clearAllLocalAppData()
+		let first: Awaited<ReturnType<typeof clearAllLocalAppData>> | null = null
+		await act(async () => {
+			first = await clearAllLocalAppData()
+		})
 		const genAfterFirst = getLocalDataClearGeneration()
-		const second = await clearAllLocalAppData()
-		expect(first.ok).toBe(true)
-		expect(second.ok).toBe(true)
+		let second: Awaited<ReturnType<typeof clearAllLocalAppData>> | null = null
+		await act(async () => {
+			second = await clearAllLocalAppData()
+		})
+		expect(first!.ok).toBe(true)
+		expect(second!.ok).toBe(true)
 		expect(getLocalDataClearGeneration()).toBeGreaterThan(genAfterFirst)
 		expect(bootstrap!.profiles).toEqual([])
 		expect(bootstrap!.salarySettings).toBeNull()

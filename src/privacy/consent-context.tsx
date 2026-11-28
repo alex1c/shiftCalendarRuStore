@@ -171,6 +171,7 @@ export function PrivacyConsentProvider ({
 
 	useEffect(() => {
 		// Wipe clears consent RAM so grants cannot linger after storage scrub.
+		// Leave ready=true with pending purposes so consent UI works without restart.
 		return registerLocalDataProviderReset(() => {
 			saveGeneration.current += 1
 			setAnalytics(null)
@@ -178,7 +179,9 @@ export function PrivacyConsentProvider ({
 			setPersistError(null)
 			setPendingRetry(null)
 			setUpdatedAtIso(null)
+			setStorageStatus('ok')
 			failClosedOptionalSdks()
+			setReady(true)
 		})
 	}, [])
 
@@ -192,10 +195,18 @@ export function PrivacyConsentProvider ({
 			const generation = getLocalDataClearGeneration()
 			const persisted = await readPersistedPrivacyConsent()
 			// Stale restore after wipe must never re-enable SDK permissions.
-			if (
-				cancelled ||
-				!isLocalDataGenerationCurrent(generation)
-			) {
+			if (cancelled) {
+				return
+			}
+			if (!isLocalDataGenerationCurrent(generation)) {
+				// Wipe invalidated this read — stay pending/fail-closed and ready
+				// so the consent gate remains usable without restarting the app.
+				setAnalytics(null)
+				setAds(null)
+				setPersistError(null)
+				setPendingRetry(null)
+				failClosedOptionalSdks()
+				setReady(true)
 				return
 			}
 
