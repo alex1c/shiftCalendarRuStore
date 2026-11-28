@@ -3,7 +3,7 @@
 **STATUS:** PHASE 4.1 FIXES COMPLETE — READY FOR CODEX RECHECK  
 **Branch:** `feature/google-play-adaptation`  
 **Baseline SHA:** `0deb4082f0833ccd9cee989c2a726da8c8510c84`  
-**Final SHA:** *(filled at commit tip)*  
+**Final SHA:** 520b0110bfa5a009031422fabf4c5f875d925eff  
 **Google Play production ads:** still **disabled**  
 **Merge to main:** not performed  
 **Phase 5:** not approved — independent Codex recheck required
