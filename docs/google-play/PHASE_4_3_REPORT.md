@@ -3,7 +3,7 @@
 **STATUS:** PHASE 4.3 RESET COORDINATION COMPLETE — READY FOR FINAL TARGETED RECHECK
 **Branch:** `feature/google-play-adaptation`
 **Baseline SHA:** `cc2521e01f510caa125c92861cb17ee483bb3de0`
-**Final SHA:** `(filled at commit tip)`
+**Final SHA:** `8b6d53fa48c58468b17a0add5658da4495abf0c9`
 **Google Play production ads:** still **disabled**
 **Merge to main:** not performed
 **Phase 5:** not approved — independent Codex recheck required
