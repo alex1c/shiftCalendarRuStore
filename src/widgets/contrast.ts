@@ -95,11 +95,12 @@ export function resolveWidgetChipColors (
 	preferredForeground: string,
 	scheme: 'light' | 'dark',
 ): { background: string; foreground: string } {
-	// Light chips: strong wash toward white. Dark chips: lift raw dark fills
-	// toward a mid tone first so yellow-on-olive pairs cannot survive.
+	// Light chips: moderate wash — stronger hue than the first 5.2.1 pass,
+	// still soft enough for dark ink at ≥4.5:1. Dark chips: lift raw fills
+	// toward a mid tone so yellow-on-olive pairs cannot survive.
 	const softBg =
 		scheme === 'light'
-			? lightenTowardWhite(background, 0.72)
+			? lightenTowardWhite(background, 0.55)
 			: lightenTowardWhite(
 				darkenTowardBlack(background, 0.05),
 				0.35,

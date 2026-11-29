@@ -314,6 +314,7 @@ object WidgetRenderer {
 		val shortFmt = DateTimeFormatter.ofPattern("EEE d", locale)
 
 		val minHeight = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
+		val minWidth = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
 		// Rough mapping: taller widgets show more rows (3–7).
 		val visibleRows = when {
 			minHeight >= 180 -> 7
@@ -321,6 +322,9 @@ object WidgetRenderer {
 			minHeight >= 110 -> 4
 			else -> 3
 		}
+		// Wide compact widgets (~4 cells) can show full localized shift names;
+		// narrow sizes keep short labels to avoid clipping.
+		val useFullShiftName = minWidth >= 180
 
 		for (i in rowIds.indices) {
 			if (i >= visibleRows) {
@@ -332,10 +336,7 @@ object WidgetRenderer {
 			val iso = date.format(ISO)
 			val day = dayAt(days, iso)
 			views.setTextViewText(dateIds[i], date.format(shortFmt))
-			views.setTextViewText(
-				shiftIds[i],
-				day?.optString("shortLabel") ?: day?.optString("label") ?: "—",
-			)
+			views.setTextViewText(shiftIds[i], compactShiftLabel(day, useFullShiftName))
 			views.setTextViewText(hoursIds[i], formatHours(day, use24))
 
 			val isToday = iso == todayIso
@@ -382,8 +383,12 @@ object WidgetRenderer {
 		val primary = inkPrimary(context, dark)
 		val secondary = inkSecondary(context, dark)
 
-		val monthName = monthLabels?.optString(today.monthValue - 1)
-			?: today.month.name.lowercase().replaceFirstChar { it.titlecase() }
+		val localeTag = snapshot.optString("locale", Locale.getDefault().toLanguageTag())
+		val locale = Locale.forLanguageTag(localeTag)
+		// Prefer snapshot labels (already title-cased); fall back to locale LLLL.
+		val rawMonth = monthLabels?.optString(today.monthValue - 1)?.takeIf { it.isNotBlank() }
+			?: today.format(DateTimeFormatter.ofPattern("LLLL", locale))
+		val monthName = capitalizeHeading(rawMonth, locale)
 		views.setTextViewText(R.id.widget_month_title, "$monthName ${today.year}")
 		views.setTextColor(R.id.widget_month_title, primary)
 
@@ -429,28 +434,28 @@ object WidgetRenderer {
 			val short = day?.optString("shortLabel") ?: ""
 			val text = if (short.isBlank()) "${cell.day}" else "${cell.day}\n$short"
 			views.setTextViewText(id, text)
-			views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, 11f)
+			// Slightly larger date type when the cell has room (was 11sp).
+			views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, 12f)
 
-			if (day != null) {
+			val isToday = cell.iso == todayIso
+			if (isToday) {
+				// Outline drawable is more distinctive than a flat mint wash alone.
+				views.setInt(id, "setBackgroundResource", R.drawable.widget_cell_today)
+				views.setTextColor(id, context.getColor(R.color.widget_today_ring))
+			} else if (day != null) {
 				views.setInt(id, "setBackgroundColor", chipBg(day, dark))
 				// Dark ink on soft pastel cells — predictable ≥4.5:1 on washed chips.
 				views.setTextColor(id, primary)
-				val label = day.optString("label", "")
-				if (short.isNotBlank() && label.isNotBlank() && legend.size < 3) {
-					legend.add("$short $label")
-				}
 			} else {
 				views.setInt(id, "setBackgroundColor", Color.TRANSPARENT)
 				views.setTextColor(id, secondary)
 			}
 
-			if (cell.iso == todayIso) {
-				views.setTextColor(id, context.getColor(R.color.widget_today_ring))
-				views.setInt(
-					id,
-					"setBackgroundColor",
-					context.getColor(R.color.widget_today_bg_light),
-				)
+			if (day != null) {
+				val label = day.optString("label", "")
+				if (short.isNotBlank() && label.isNotBlank() && legend.size < 3) {
+					legend.add("$short $label")
+				}
 			}
 		}
 
@@ -470,6 +475,29 @@ object WidgetRenderer {
 			R.id.widget_legend,
 		)
 		return views
+	}
+
+	/**
+	 * Compact shift column: full localized name when width allows, else short label.
+	 */
+	private fun compactShiftLabel(day: JSONObject?, useFullName: Boolean): String {
+		if (day == null) return "—"
+		val full = day.optString("label", "").trim()
+		val short = day.optString("shortLabel", "").trim()
+		return when {
+			useFullName && full.isNotEmpty() -> full
+			short.isNotEmpty() -> short
+			full.isNotEmpty() -> full
+			else -> "—"
+		}
+	}
+
+	/** Locale-aware first-letter title case for month headings. */
+	private fun capitalizeHeading(value: String, locale: Locale): String {
+		val trimmed = value.trim()
+		if (trimmed.isEmpty()) return value
+		val first = trimmed.substring(0, 1).uppercase(locale)
+		return first + trimmed.substring(1)
 	}
 
 	/**

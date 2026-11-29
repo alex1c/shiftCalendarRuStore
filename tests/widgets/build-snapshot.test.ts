@@ -214,4 +214,25 @@ describe('buildWidgetSnapshot', () => {
 		const json = JSON.stringify(snap)
 		expect(json).not.toMatch(/"salary"|kopeck|"hourlyRate"|bonusMinor/i)
 	})
+
+	it('title-cases month headings for locales with lowercase CLDR months', () => {
+		const ru = buildWidgetSnapshot({
+			profiles: [profile],
+			activeProfileId: profile.id,
+			locale: 'ru',
+			weekStartsOn: 1,
+			use24HourClock: true,
+			anchorDate: '2026-11-28',
+		})
+		expect(ru.monthLabels[10]).toMatch(/^Н/)
+		const en = buildWidgetSnapshot({
+			profiles: [profile],
+			activeProfileId: profile.id,
+			locale: 'en',
+			weekStartsOn: 1,
+			use24HourClock: true,
+			anchorDate: '2026-11-28',
+		})
+		expect(en.monthLabels[10]).toBe('November')
+	})
 })

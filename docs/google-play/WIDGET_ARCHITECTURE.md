@@ -54,7 +54,10 @@ Adopted −45…+400. Wipe-gate and stale-write protection unchanged.
 |------|----------------|
 | Neutral surfaces | Cream `#FFFDF8` / dark `#221F1B` root — **never** paint the whole widget with a raw shift color |
 | Text ink | Explicit primary `#1C1916` / secondary greys; structural text ignores washed chip foregrounds |
-| Soft chips | `resolveWidgetChipColors` softens user shift hues and picks WCAG ≥ 4.5:1 foregrounds |
+| Soft chips | `resolveWidgetChipColors` softens user shift hues (light wash ~0.55) and picks WCAG ≥ 4.5:1 foregrounds |
+| Compact labels | Full localized `label` when min width ≥ 180 dp; else `shortLabel` |
+| Today (monthly) | `widget_cell_today` mint fill + 2 dp outline |
+| Month title | Locale-aware first-letter capitalization |
 | Forced light chrome | Widgets stay on light cream even when the app/system is dark (avoids muddy OEM fills) |
 | Clicks | `bindClick` attaches the same `PendingIntent` to root **and** child views (RemoteViews children do not bubble clicks on ColorOS) |
 

@@ -198,9 +198,21 @@ function buildMonthLabels (locale: AppLocale): WidgetSnapshot['monthLabels'] {
 	const formatter = new Intl.DateTimeFormat(intl, { month: 'long' })
 	const labels: string[] = []
 	for (let month = 0; month < 12; month += 1) {
-		labels.push(formatter.format(new Date(Date.UTC(2026, month, 1))))
+		const raw = formatter.format(new Date(Date.UTC(2026, month, 1)))
+		// CLDR long months are lowercase in some locales (ru, fr, …).
+		// Widget headings use locale-aware title case of the first letter.
+		labels.push(capitalizeHeading(raw, intl))
 	}
 	return labels as WidgetSnapshot['monthLabels']
+}
+
+/** Title-case the first letter for calendar headings without uppercasing the whole word. */
+function capitalizeHeading (value: string, intlLocale: string): string {
+	const trimmed = value.trim()
+	if (!trimmed) return value
+	const first = trimmed[0]
+	const rest = trimmed.slice(1)
+	return `${first.toLocaleUpperCase(intlLocale)}${rest}`
 }
 
 /**

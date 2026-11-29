@@ -10,8 +10,8 @@
 	<color name="widget_text_secondary_dark">#D8D0C4</color>
 	<color name="widget_border_light">#D5CDBF</color>
 	<color name="widget_border_dark">#3E3932</color>
-	<color name="widget_today_ring">#3F6B58</color>
-	<color name="widget_today_bg_light">#DCE8E1</color>
+	<color name="widget_today_ring">#2F5A48</color>
+	<color name="widget_today_bg_light">#C5DDD2</color>
 	<color name="widget_row_divider_light">#E8E2D6</color>
 	<color name="widget_chip_fallback_light">#E8E2D6</color>
 </resources>

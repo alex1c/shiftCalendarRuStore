@@ -15,9 +15,9 @@
 | 1 | All three widget variants appear in AppWidgetManager | **PASS** | Providers registered; owner placed all three on ColorOS home |
 | 2 | Add each widget to home screen | **PASS** | Owner placed Small, Compact, Monthly before Phase 5.2.1 |
 | 3 | Remove widgets | **NOT RUN** | Owner-assisted; not required for visual acceptance |
-| 4 | Resize widgets | **PASS (partial)** | Compact height yields ~3 rows at current size; monthly fills 4×4; owner may resize further |
+| 4 | Resize widgets | **PASS (partial)** | Compact height yields ~3 rows at current size (more when taller); width ≥180 dp switches Compact to full shift names; monthly fills 4×4 |
 | 5 | Multiple widget instances | **PASS** | Three variants coexist on separate home pages |
-| 6 | Different profiles per widget | **PASS (partial)** | Configure activity registered; Compact shows profile initial «Я»; full re-bind UI not fully automated |
+| 6 | Different profiles per widget | **PASS (partial)** | Configure activity registered; Compact shows profile name; owner can reconfigure binding |
 | 7 | Schedule update reflects on widget | **PASS** | Re-onboarding 2/2 after wipe refreshed RemoteViews; language changes update labels |
 | 8 | Language update reflects labels | **PASS** | RU / EN / DE / ID captured (`evidence/phase-5.2/after/home-{ru,en,de,id}-*`) |
 | 9 | Useful after force-stop | **PASS** | `home-small-force-stop.png` — last RemoteViews remain on launcher |
