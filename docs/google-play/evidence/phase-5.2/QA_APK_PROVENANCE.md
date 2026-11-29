@@ -1,4 +1,4 @@
-# Phase 5.2.1 QA APK provenance (polish)
+# Phase 5.2.1 QA APK provenance (polish — installed)
 
 | Field | Value |
 |-------|--------|
@@ -11,8 +11,8 @@
 | Size | 87 721 896 bytes |
 | SHA-256 | `D6DF74C6C9C57B6A8462EDDAB8EBBFEBDFA9EA5B2A4890DD70940D4EDF27AF93` |
 | Device versionName / versionCode | `1.0.2` / `3` |
-| Source baseline | `ee46928` + Compact/Monthly polish |
-| Device serial | `6af40c5` (OPPO CPH2687RU) — **offline at polish build time** |
-| Production package preserved | Yes |
-| Build | `scripts/build-qa-apk.ps1 -SkipPrebuild -SkipInstall` |
+| Device lastUpdateTime | **2026-11-29 13:38:19** (`adb install -r`, no rebuild) |
+| Source tip | `ac32a3c` / `0a2fdc2` polish commits |
+| Device serial | `6af40c5` (OPPO CPH2687RU) — authorized |
+| Production package preserved | Yes (`com.calculatorplatform.shiftcalendar`) |
 | Widget providers | Small / Compact / Monthly |
