@@ -7,7 +7,7 @@
 | Branch | `feature/google-play-adaptation` |
 | Baseline | `7979dd41eef4d8f8ed605634b1fe44a8ffb80461` |
 | Feature SHA | `ac32a3c` (polish) |
-| Final SHA | _(set after this docs commit)_ |
+| Final SHA | `db7727de8466dc7398fe721f9fdd55d72145a2d3` |
 | Device | OPPO CPH2687RU · serial `6af40c5` |
 | QA package | `com.calculatorplatform.shiftcalendar.qa` |
 | Production | Preserved (`com.calculatorplatform.shiftcalendar`) |
@@ -84,3 +84,4 @@ Wipe-gate / stale-write unchanged. No second calendar engine.
 ## Privacy / ads
 
 Google Play production ads remain disabled. QA demo ads only on QA package. Wipe uses shared gate including widget snapshot.
+
