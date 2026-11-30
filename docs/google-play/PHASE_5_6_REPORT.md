@@ -9,8 +9,8 @@ This is **not** a self-approval of Checkpoint B.
 | Branch | `feature/google-play-adaptation` |
 | Audited target | `5747566` |
 | Phase 4 baseline | `7bfa58f` |
-| Feature SHA | _(filled after commit)_ |
-| Final SHA | _(filled after commit)_ |
+| Feature SHA | `83a9381` |
+| Final SHA | `7856092` |
 | Google Play production ads | Disabled (preserved) |
 | Phase 6 | Not started |
 | Merge to main | Not done |

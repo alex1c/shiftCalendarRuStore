@@ -30,7 +30,7 @@
 | Pass-after | `tests/domain/salary-checkpoint-b.test.ts` — exit **0** |
 | Remaining limitations | Exact break wall-clock still uses allocation policy when unknown. |
 | Physical verification | Not required (pure domain). |
-| Implementation SHA | _(feature commit)_ |
+| Implementation SHA | `83a9381` |
 
 ## B-02 — Incorrect premium precedence
 
