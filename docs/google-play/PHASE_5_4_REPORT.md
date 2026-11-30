@@ -6,6 +6,8 @@
 |-------|--------|
 | Branch | `feature/google-play-adaptation` |
 | Baseline | `4573ad1` |
+| Feature SHA | `130e12f` |
+| Final SHA | `130e12f` |
 | Feature | PNG image export + RFC 5545 ICS export |
 | Google Play production ads | Disabled (preserved) |
 | Production AAB | Not built |
