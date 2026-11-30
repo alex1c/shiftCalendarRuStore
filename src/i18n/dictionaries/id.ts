@@ -61,6 +61,7 @@ export const id: MessageCatalog = {
 	'more.title': 'Lainnya',
 	'more.profiles': 'Jadwal saya',
 	'more.mySchedule': 'Jadwal kerja saya',
+	'more.compare': 'Bandingkan jadwal',
 	'more.salary': 'Bayaran & penghasilan',
 	'more.notifications': 'Notifikasi',
 	'more.backup': 'Cadangan',
@@ -79,6 +80,7 @@ export const id: MessageCatalog = {
 	'calendar.sharePdf': 'PDF',
 	'calendar.shareImage': 'Gambar',
 	'calendar.empty': 'Tambahkan jadwal untuk melihat shift Anda.',
+	'calendar.compareSchedules': 'Bandingkan dua jadwal',
 
 	// Today
 	'today.title': 'Hari ini',
@@ -785,6 +787,49 @@ export const id: MessageCatalog = {
 	'widget.picker.compact': 'Shift — Mendatang',
 	'widget.picker.monthly': 'Shift — Bulan',
 	// End Phase 5.2 Android widgets
+
+	// Phase 5.3 compare schedules
+	'compare.title': 'Bandingkan jadwal',
+	'compare.scheduleDayDisclaimer':
+		'Perbandingan hari sipil pada jadwal — bukan waktu luang per menit. Shift malam atau panjang dapat melewati batas hari.',
+	'compare.needTwoProfiles':
+		'Perbandingan memerlukan dua jadwal. Buat profil lain — Anda tidak perlu memasukkan siklus yang sama lagi.',
+	'compare.createProfile': 'Buat jadwal',
+	'compare.openProfiles': 'Jadwal saya',
+	'compare.profileA': 'Jadwal pertama',
+	'compare.profileB': 'Jadwal kedua',
+	'compare.selectProfileA': 'Pilih jadwal pertama: {name}',
+	'compare.selectProfileB': 'Pilih jadwal kedua: {name}',
+	'compare.swap': 'Tukar',
+	'compare.pickTwo': 'Pilih dua jadwal yang berbeda.',
+	'compare.prevMonth': 'Bulan sebelumnya',
+	'compare.nextMonth': 'Bulan berikutnya',
+	'compare.today': 'Kembali ke bulan ini',
+	'compare.legend': 'Sel menampilkan {a} / {b} (singkatan shift)',
+	'compare.legendCommonOff':
+		'Sorotan hijau — hari libur terjadwal bersama (bukan sakit).',
+	'compare.statsTitle': 'Bulan ini',
+	'compare.stats.commonOff': 'Hari libur terjadwal bersama: {count}',
+	'compare.stats.bothWork': 'Keduanya bekerja: {count}',
+	'compare.stats.onlyFirst': 'Hanya {name} yang bekerja: {count}',
+	'compare.stats.onlySecond': 'Hanya {name} yang bekerja: {count}',
+	'compare.stats.nextCommonOff': 'Hari libur bersama berikutnya: {date}',
+	'compare.stats.nextCommonOffNone':
+		'Tidak ada hari libur bersama dalam {days} hari ke depan',
+	'compare.stats.nextBlock':
+		'Blok libur bersama berikutnya: {start}–{end} ({count} hari)',
+	'compare.dayTitle': 'Hari {date}',
+	'compare.category.bothOff': 'Hari libur terjadwal bersama',
+	'compare.category.bothWork': 'Keduanya bekerja',
+	'compare.category.onlyFirst': 'Hanya jadwal pertama yang bekerja',
+	'compare.category.onlySecond': 'Hanya jadwal kedua yang bekerja',
+	'compare.category.mixed':
+		'Status non-kerja berbeda (mis. sakit dan libur)',
+	'compare.overnight': 'Shift melewati tengah malam',
+	'compare.override': 'Perubahan manual: {type}',
+	'compare.vacation': 'Cuti',
+	'compare.sick': 'Sakit (tidak dihitung sebagai libur bersama)',
+	// End Phase 5.3 compare schedules
 
 	// End Phase 5.1 international templates
 

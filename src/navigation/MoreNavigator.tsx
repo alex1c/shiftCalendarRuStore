@@ -7,6 +7,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { useI18n } from '@/src/i18n'
 import { AboutScreen } from '@/src/screens/AboutScreen'
 import { BackupScreen } from '@/src/screens/BackupScreen'
+import { CompareSchedulesScreen } from '@/src/screens/CompareSchedulesScreen'
 import { LanguageSettingsScreen } from '@/src/screens/LanguageSettingsScreen'
 import { LearningScreen } from '@/src/screens/LearningScreen'
 import { MoreScreen } from '@/src/screens/MoreScreen'
@@ -49,6 +50,11 @@ export function MoreNavigator () {
 				name="MySchedule"
 				component={MyScheduleScreen}
 				options={{ title: t('mySchedule.title') }}
+			/>
+			<Stack.Screen
+				name="CompareSchedules"
+				component={CompareSchedulesScreen}
+				options={{ title: t('compare.title') }}
 			/>
 			<Stack.Screen
 				name="Salary"

@@ -61,6 +61,7 @@ export const it: MessageCatalog = {
 	'more.title': 'Altro',
 	'more.profiles': 'I miei turni',
 	'more.mySchedule': 'Il mio piano turni',
+	'more.compare': 'Confronta i turni',
 	'more.salary': 'Paga e guadagni',
 	'more.notifications': 'Notifiche',
 	'more.backup': 'Backup',
@@ -79,6 +80,7 @@ export const it: MessageCatalog = {
 	'calendar.sharePdf': 'PDF',
 	'calendar.shareImage': 'Immagine',
 	'calendar.empty': 'Aggiungi un piano turni per vedere i tuoi turni.',
+	'calendar.compareSchedules': 'Confronta due piani turni',
 
 	// Today
 	'today.title': 'Oggi',
@@ -783,6 +785,49 @@ export const it: MessageCatalog = {
 	'widget.picker.compact': 'Turno — Prossimi',
 	'widget.picker.monthly': 'Turno — Mese',
 	// End Phase 5.2 Android widgets
+
+	// Phase 5.3 compare schedules
+	'compare.title': 'Confronta i turni',
+	'compare.scheduleDayDisclaimer':
+		'Confronto per giorni civili del piano — non per minuti di tempo libero. I turni notturni o lunghi possono attraversare il giorno civile.',
+	'compare.needTwoProfiles':
+		'Servono due piani turni per confrontare. Crea un altro profilo: non serve reinserire lo stesso ciclo.',
+	'compare.createProfile': 'Crea piano turni',
+	'compare.openProfiles': 'I miei piani turni',
+	'compare.profileA': 'Primo piano',
+	'compare.profileB': 'Secondo piano',
+	'compare.selectProfileA': 'Seleziona il primo piano: {name}',
+	'compare.selectProfileB': 'Seleziona il secondo piano: {name}',
+	'compare.swap': 'Scambia',
+	'compare.pickTwo': 'Scegli due piani diversi.',
+	'compare.prevMonth': 'Mese precedente',
+	'compare.nextMonth': 'Mese successivo',
+	'compare.today': 'Torna a questo mese',
+	'compare.legend': 'La cella mostra {a} / {b} (abbreviazioni)',
+	'compare.legendCommonOff':
+		'Evidenza verde — giorno di riposo programmato in comune (non malattia).',
+	'compare.statsTitle': 'Questo mese',
+	'compare.stats.commonOff': 'Giorni di riposo programmati in comune: {count}',
+	'compare.stats.bothWork': 'Entrambi lavorano: {count}',
+	'compare.stats.onlyFirst': 'Lavora solo {name}: {count}',
+	'compare.stats.onlySecond': 'Lavora solo {name}: {count}',
+	'compare.stats.nextCommonOff': 'Prossimo riposo in comune: {date}',
+	'compare.stats.nextCommonOffNone':
+		'Nessun riposo in comune nei prossimi {days} giorni',
+	'compare.stats.nextBlock':
+		'Prossimo blocco di riposi in comune: {start}–{end} ({count} giorni)',
+	'compare.dayTitle': 'Giorno {date}',
+	'compare.category.bothOff': 'Riposo programmato in comune',
+	'compare.category.bothWork': 'Entrambi lavorano',
+	'compare.category.onlyFirst': 'Lavora solo il primo piano',
+	'compare.category.onlySecond': 'Lavora solo il secondo piano',
+	'compare.category.mixed':
+		'Stati non lavorativi misti (es. malattia e riposo)',
+	'compare.overnight': 'Il turno supera la mezzanotte',
+	'compare.override': 'Modifica manuale: {type}',
+	'compare.vacation': 'Ferie',
+	'compare.sick': 'Malattia (non conta come riposo in comune)',
+	// End Phase 5.3 compare schedules
 
 	// End Phase 5.1 international templates
 

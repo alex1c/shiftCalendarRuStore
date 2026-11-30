@@ -1,0 +1,17 @@
+﻿
+> shiftcalendarrustore@1.0.2 lint
+> eslint .
+
+
+D:\petProject\shiftCalendarRuStore\src\privacy\consent-context.tsx
+  262:5  warning  React Hook useEffect has a missing dependency: 'requirement'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+D:\petProject\shiftCalendarRuStore\tests\ads\banner-placements.test.ts
+  25:61  warning  Array type using 'Array<T>' is forbidden. Use 'T[]' instead  @typescript-eslint/array-type
+
+D:\petProject\shiftCalendarRuStore\tests\domain\schedule-templates\golden-vectors.test.ts
+  19:11  warning  Array type using 'Array<T>' is forbidden. Use 'T[]' instead  @typescript-eslint/array-type
+
+✖ 3 problems (0 errors, 3 warnings)
+  0 errors and 2 warnings potentially fixable with the `--fix` option.
+

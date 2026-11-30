@@ -29,6 +29,7 @@ import { UI_HINTS_STORAGE_KEY } from '@/src/learning/uiHints'
 import { UI_PREFERENCES_STORAGE_KEY } from '@/src/i18n/preferences'
 import { cancelShiftReminderNotifications } from '@/src/notifications/NotificationService'
 import { clearAllAppOwnedStorage } from '@/src/storage'
+import { COMPARE_PREFERENCES_STORAGE_KEY } from '@/src/storage/compare-preferences'
 
 import {
 	clearPersistedPrivacyConsent,
@@ -96,6 +97,7 @@ export function listAppOwnedAsyncStorageKeys (): string[] {
 		consent.denyIntent,
 		UI_HINTS_STORAGE_KEY,
 		UI_PREFERENCES_STORAGE_KEY,
+		COMPARE_PREFERENCES_STORAGE_KEY,
 		ADS_FIRST_LAUNCH_STORAGE_KEY,
 		ADS_LAUNCH_COUNTER_STORAGE_KEY,
 	]

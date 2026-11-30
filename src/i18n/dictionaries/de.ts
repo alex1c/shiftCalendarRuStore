@@ -61,6 +61,7 @@ export const de: MessageCatalog = {
 	'more.title': 'Mehr',
 	'more.profiles': 'Meine Schichtpläne',
 	'more.mySchedule': 'Mein Schichtplan',
+	'more.compare': 'Schichtpläne vergleichen',
 	'more.salary': 'Vergütung & Verdienst',
 	'more.notifications': 'Benachrichtigungen',
 	'more.backup': 'Sicherung',
@@ -79,6 +80,7 @@ export const de: MessageCatalog = {
 	'calendar.sharePdf': 'PDF',
 	'calendar.shareImage': 'Bild',
 	'calendar.empty': 'Füge einen Schichtplan hinzu, um deine Schichten zu sehen.',
+	'calendar.compareSchedules': 'Zwei Schichtpläne vergleichen',
 
 	// Today
 	'today.title': 'Heute',
@@ -787,6 +789,49 @@ export const de: MessageCatalog = {
 	'widget.picker.compact': 'Schicht — Demnächst',
 	'widget.picker.monthly': 'Schicht — Monat',
 	// End Phase 5.2 Android widgets
+
+	// Phase 5.3 compare schedules
+	'compare.title': 'Schichtpläne vergleichen',
+	'compare.scheduleDayDisclaimer':
+		'Vergleich nach Kalendertagen des Plans — nicht nach freier Zeit in Minuten. Nacht- und Langschichten können Tagesgrenzen überschreiten.',
+	'compare.needTwoProfiles':
+		'Zum Vergleichen brauchst du zwei Pläne. Erstelle ein weiteres Profil — denselben Zyklus musst du nicht erneut eingeben.',
+	'compare.createProfile': 'Schichtplan erstellen',
+	'compare.openProfiles': 'Meine Schichtpläne',
+	'compare.profileA': 'Erster Plan',
+	'compare.profileB': 'Zweiter Plan',
+	'compare.selectProfileA': 'Ersten Plan wählen: {name}',
+	'compare.selectProfileB': 'Zweiten Plan wählen: {name}',
+	'compare.swap': 'Tauschen',
+	'compare.pickTwo': 'Wähle zwei unterschiedliche Pläne.',
+	'compare.prevMonth': 'Vorheriger Monat',
+	'compare.nextMonth': 'Nächster Monat',
+	'compare.today': 'Zum aktuellen Monat',
+	'compare.legend': 'Zelle zeigt {a} / {b} Schichtkürzel',
+	'compare.legendCommonOff':
+		'Grüne Markierung — gemeinsamer geplanter freier Tag (kein Krankenstand).',
+	'compare.statsTitle': 'Dieser Monat',
+	'compare.stats.commonOff': 'Gemeinsame geplante freie Tage: {count}',
+	'compare.stats.bothWork': 'Beide arbeiten: {count}',
+	'compare.stats.onlyFirst': 'Nur {name} arbeitet: {count}',
+	'compare.stats.onlySecond': 'Nur {name} arbeitet: {count}',
+	'compare.stats.nextCommonOff': 'Nächster gemeinsamer freier Tag: {date}',
+	'compare.stats.nextCommonOffNone':
+		'Kein gemeinsamer freier Tag in den nächsten {days} Tagen',
+	'compare.stats.nextBlock':
+		'Nächster Block gemeinsamer freier Tage: {start}–{end} ({count} Tage)',
+	'compare.dayTitle': 'Tag {date}',
+	'compare.category.bothOff': 'Gemeinsamer geplanter freier Tag',
+	'compare.category.bothWork': 'Beide arbeiten',
+	'compare.category.onlyFirst': 'Nur der erste Plan arbeitet',
+	'compare.category.onlySecond': 'Nur der zweite Plan arbeitet',
+	'compare.category.mixed':
+		'Gemischte Nicht-Arbeitsstatus (z. B. Krankenstand und frei)',
+	'compare.overnight': 'Schicht überschreitet Mitternacht',
+	'compare.override': 'Manuelle Änderung: {type}',
+	'compare.vacation': 'Urlaub',
+	'compare.sick': 'Krankenstand (zählt nicht als gemeinsamer freier Tag)',
+	// End Phase 5.3 compare schedules
 
 	// End Phase 5.1 international templates
 

@@ -37,6 +37,10 @@ export function MoreScreen ({ navigation }: Props) {
 						onPress={() => navigation.navigate('MySchedule')}
 					/>
 					<SecondaryLink
+						label={t('more.compare')}
+						onPress={() => navigation.navigate('CompareSchedules')}
+					/>
+					<SecondaryLink
 						label={t('more.salary')}
 						onPress={() => navigation.navigate('Salary')}
 					/>

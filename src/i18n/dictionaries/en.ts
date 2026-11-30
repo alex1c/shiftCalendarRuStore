@@ -61,6 +61,7 @@ export const en: MessageCatalog = {
 	'more.title': 'More',
 	'more.profiles': 'My schedules',
 	'more.mySchedule': 'My schedule',
+	'more.compare': 'Compare schedules',
 	'more.salary': 'Pay & earnings',
 	'more.notifications': 'Notifications',
 	'more.backup': 'Backup',
@@ -79,6 +80,7 @@ export const en: MessageCatalog = {
 	'calendar.sharePdf': 'PDF',
 	'calendar.shareImage': 'Image',
 	'calendar.empty': 'Add a schedule to see your shifts.',
+	'calendar.compareSchedules': 'Compare two schedules',
 
 	// Today
 	'today.title': 'Today',
@@ -780,6 +782,49 @@ export const en: MessageCatalog = {
 	'widget.picker.compact': 'Shift — Upcoming',
 	'widget.picker.monthly': 'Shift — Month',
 	// End Phase 5.2 Android widgets
+
+	// Phase 5.3 compare schedules
+	'compare.title': 'Compare schedules',
+	'compare.scheduleDayDisclaimer':
+		'Schedule-day comparison — not minute-level free time. Overnight and extended shifts can cross civil-day boundaries.',
+	'compare.needTwoProfiles':
+		'Comparing needs two schedules. Create another profile — you do not re-enter the same cycle.',
+	'compare.createProfile': 'Create schedule',
+	'compare.openProfiles': 'My schedules',
+	'compare.profileA': 'First schedule',
+	'compare.profileB': 'Second schedule',
+	'compare.selectProfileA': 'Select first schedule: {name}',
+	'compare.selectProfileB': 'Select second schedule: {name}',
+	'compare.swap': 'Swap',
+	'compare.pickTwo': 'Pick two different schedules.',
+	'compare.prevMonth': 'Previous month',
+	'compare.nextMonth': 'Next month',
+	'compare.today': 'Back to this month',
+	'compare.legend': 'Cell shows {a} / {b} shift abbreviations',
+	'compare.legendCommonOff':
+		'Green highlight — common scheduled day off (not sick leave).',
+	'compare.statsTitle': 'This month',
+	'compare.stats.commonOff': 'Common scheduled days off: {count}',
+	'compare.stats.bothWork': 'Both work: {count}',
+	'compare.stats.onlyFirst': 'Only {name} works: {count}',
+	'compare.stats.onlySecond': 'Only {name} works: {count}',
+	'compare.stats.nextCommonOff': 'Next common day off: {date}',
+	'compare.stats.nextCommonOffNone':
+		'No common day off within the next {days} days',
+	'compare.stats.nextBlock':
+		'Next common off block: {start}–{end} ({count} days)',
+	'compare.dayTitle': 'Day {date}',
+	'compare.category.bothOff': 'Common scheduled day off',
+	'compare.category.bothWork': 'Both work',
+	'compare.category.onlyFirst': 'Only the first schedule works',
+	'compare.category.onlySecond': 'Only the second schedule works',
+	'compare.category.mixed':
+		'Mixed non-work statuses (for example sick and day off)',
+	'compare.overnight': 'Shift crosses midnight',
+	'compare.override': 'Manual override: {type}',
+	'compare.vacation': 'Vacation',
+	'compare.sick': 'Sick leave (not counted as a common day off)',
+	// End Phase 5.3 compare schedules
 
 	// End Phase 5.1 international templates
 

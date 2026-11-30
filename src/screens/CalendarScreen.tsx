@@ -12,7 +12,7 @@ import { DayDetails } from '@/src/components/DayDetails'
 import { MonthCalendar } from '@/src/components/MonthCalendar'
 import { ProfileSwitcher } from '@/src/components/ProfileSwitcher'
 import { Screen } from '@/src/components/Screen'
-import { SurfaceCard } from '@/src/components/ui'
+import { SecondaryLink, SurfaceCard } from '@/src/components/ui'
 import { BannerAdSlot, useAds, useAdsProtectionFlag } from '@/src/ads'
 import {
 	ANALYTICS_EVENTS,
@@ -526,6 +526,15 @@ export function CalendarScreen ({ navigation, route }: Props) {
 					</Pressable>
 				</View>
 			) : null}
+
+			{/* Dedicated compare screen — free offline dual-profile analysis. */}
+			<SecondaryLink
+				label={t('calendar.compareSchedules')}
+				onPress={() => {
+					const tabs = navigation.getParent()
+					tabs?.navigate('More', { screen: 'CompareSchedules' })
+				}}
+			/>
 
 			{showCombined && peerProfile && activeProfile ? (
 				<View style={styles.legend}>

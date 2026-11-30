@@ -61,6 +61,7 @@ export const tr: MessageCatalog = {
 	'more.title': 'Daha fazla',
 	'more.profiles': 'Çalışma programlarım',
 	'more.mySchedule': 'Çalışma programım',
+	'more.compare': 'Programları karşılaştır',
 	'more.salary': 'Ücret ve kazanç',
 	'more.notifications': 'Bildirimler',
 	'more.backup': 'Yedekleme',
@@ -79,6 +80,7 @@ export const tr: MessageCatalog = {
 	'calendar.sharePdf': 'PDF',
 	'calendar.shareImage': 'Görsel',
 	'calendar.empty': 'Vardiyalarınızı görmek için bir program ekleyin.',
+	'calendar.compareSchedules': 'İki programı karşılaştır',
 
 	// Today
 	'today.title': 'Bugün',
@@ -784,6 +786,49 @@ export const tr: MessageCatalog = {
 	'widget.picker.compact': 'Vardiya — Yaklaşan',
 	'widget.picker.monthly': 'Vardiya — Ay',
 	// End Phase 5.2 Android widgets
+
+	// Phase 5.3 compare schedules
+	'compare.title': 'Programları karşılaştır',
+	'compare.scheduleDayDisclaimer':
+		'Takvim günü karşılaştırması — dakika düzeyinde boş zaman değil. Gece veya uzun vardiyalar sivil gün sınırını aşabilir.',
+	'compare.needTwoProfiles':
+		'Karşılaştırma için iki program gerekir. Başka bir profil oluşturun — aynı döngüyü yeniden girmeniz gerekmez.',
+	'compare.createProfile': 'Program oluştur',
+	'compare.openProfiles': 'Programlarım',
+	'compare.profileA': 'Birinci program',
+	'compare.profileB': 'İkinci program',
+	'compare.selectProfileA': 'Birinci programı seç: {name}',
+	'compare.selectProfileB': 'İkinci programı seç: {name}',
+	'compare.swap': 'Değiştir',
+	'compare.pickTwo': 'İki farklı program seçin.',
+	'compare.prevMonth': 'Önceki ay',
+	'compare.nextMonth': 'Sonraki ay',
+	'compare.today': 'Bu aya dön',
+	'compare.legend': 'Hücre {a} / {b} vardiya kısaltmalarını gösterir',
+	'compare.legendCommonOff':
+		'Yeşil vurgu — ortak planlı izin günü (rapor değil).',
+	'compare.statsTitle': 'Bu ay',
+	'compare.stats.commonOff': 'Ortak planlı izin günleri: {count}',
+	'compare.stats.bothWork': 'İkisi de çalışıyor: {count}',
+	'compare.stats.onlyFirst': 'Yalnızca {name} çalışıyor: {count}',
+	'compare.stats.onlySecond': 'Yalnızca {name} çalışıyor: {count}',
+	'compare.stats.nextCommonOff': 'Sonraki ortak izin: {date}',
+	'compare.stats.nextCommonOffNone':
+		'Sonraki {days} gün içinde ortak izin yok',
+	'compare.stats.nextBlock':
+		'Sonraki ortak izin bloğu: {start}–{end} ({count} gün)',
+	'compare.dayTitle': 'Gün {date}',
+	'compare.category.bothOff': 'Ortak planlı izin günü',
+	'compare.category.bothWork': 'İkisi de çalışıyor',
+	'compare.category.onlyFirst': 'Yalnızca birinci program çalışıyor',
+	'compare.category.onlySecond': 'Yalnızca ikinci program çalışıyor',
+	'compare.category.mixed':
+		'Karışık çalışmama durumları (ör. rapor ve izin)',
+	'compare.overnight': 'Vardiya gece yarısını aşıyor',
+	'compare.override': 'Manuel değişiklik: {type}',
+	'compare.vacation': 'İzin',
+	'compare.sick': 'Rapor (ortak izin sayılmaz)',
+	// End Phase 5.3 compare schedules
 
 	// End Phase 5.1 international templates
 

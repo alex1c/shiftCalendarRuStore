@@ -62,6 +62,7 @@ export const pl: MessageCatalog = {
 	'more.title': 'Więcej',
 	'more.profiles': 'Moje grafiki',
 	'more.mySchedule': 'Mój grafik',
+	'more.compare': 'Porównaj grafiki',
 	'more.salary': 'Wynagrodzenie i zarobki',
 	'more.notifications': 'Powiadomienia',
 	'more.backup': 'Kopia zapasowa',
@@ -80,6 +81,7 @@ export const pl: MessageCatalog = {
 	'calendar.sharePdf': 'PDF',
 	'calendar.shareImage': 'Obraz',
 	'calendar.empty': 'Dodaj grafik, aby zobaczyć swoje zmiany.',
+	'calendar.compareSchedules': 'Porównaj dwa grafiki',
 
 	// Today
 	'today.title': 'Dziś',
@@ -786,6 +788,49 @@ export const pl: MessageCatalog = {
 	'widget.picker.compact': 'Zmiana — Najbliższe',
 	'widget.picker.monthly': 'Zmiana — Miesiąc',
 	// End Phase 5.2 Android widgets
+
+	// Phase 5.3 compare schedules
+	'compare.title': 'Porównaj grafiki',
+	'compare.scheduleDayDisclaimer':
+		'Porównanie według dni kalendarzowych grafiku — nie według minut wolnego czasu. Zmiany nocne lub długie mogą przekraczać dobę.',
+	'compare.needTwoProfiles':
+		'Do porównania potrzebne są dwa grafiki. Utwórz kolejny profil — nie trzeba ponownie wpisywać tego samego cyklu.',
+	'compare.createProfile': 'Utwórz grafik',
+	'compare.openProfiles': 'Moje grafiki',
+	'compare.profileA': 'Pierwszy grafik',
+	'compare.profileB': 'Drugi grafik',
+	'compare.selectProfileA': 'Wybierz pierwszy grafik: {name}',
+	'compare.selectProfileB': 'Wybierz drugi grafik: {name}',
+	'compare.swap': 'Zamień',
+	'compare.pickTwo': 'Wybierz dwa różne grafiki.',
+	'compare.prevMonth': 'Poprzedni miesiąc',
+	'compare.nextMonth': 'Następny miesiąc',
+	'compare.today': 'Wróć do bieżącego miesiąca',
+	'compare.legend': 'Komórka pokazuje {a} / {b} (skróty zmian)',
+	'compare.legendCommonOff':
+		'Zielone podświetlenie — wspólny zaplanowany dzień wolny (nie L4).',
+	'compare.statsTitle': 'Ten miesiąc',
+	'compare.stats.commonOff': 'Wspólne zaplanowane dni wolne: {count}',
+	'compare.stats.bothWork': 'Oboje pracują: {count}',
+	'compare.stats.onlyFirst': 'Pracuje tylko {name}: {count}',
+	'compare.stats.onlySecond': 'Pracuje tylko {name}: {count}',
+	'compare.stats.nextCommonOff': 'Najbliższy wspólny dzień wolny: {date}',
+	'compare.stats.nextCommonOffNone':
+		'Brak wspólnego dnia wolnego w ciągu {days} dni',
+	'compare.stats.nextBlock':
+		'Najbliższy blok wspólnych dni wolnych: {start}–{end} ({count} dni)',
+	'compare.dayTitle': 'Dzień {date}',
+	'compare.category.bothOff': 'Wspólny zaplanowany dzień wolny',
+	'compare.category.bothWork': 'Oboje pracują',
+	'compare.category.onlyFirst': 'Pracuje tylko pierwszy grafik',
+	'compare.category.onlySecond': 'Pracuje tylko drugi grafik',
+	'compare.category.mixed':
+		'Różne statusy niepracujące (np. L4 i dzień wolny)',
+	'compare.overnight': 'Zmiana przechodzi przez północ',
+	'compare.override': 'Ręczna zmiana: {type}',
+	'compare.vacation': 'Urlop',
+	'compare.sick': 'L4 (nie liczy się jako wspólny dzień wolny)',
+	// End Phase 5.3 compare schedules
 
 	// End Phase 5.1 international templates
 

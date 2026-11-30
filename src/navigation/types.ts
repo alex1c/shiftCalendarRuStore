@@ -25,6 +25,7 @@ export type MoreStackParamList = {
 	MoreHome: undefined
 	MySchedules: undefined
 	MySchedule: undefined
+	CompareSchedules: undefined
 	Salary: undefined
 	SalarySettings: undefined
 	Notifications: undefined

@@ -105,6 +105,7 @@ export type BannerPlacement =
 	| 'backup'
 	| 'edit_day'
 	| 'about'
+	| 'compare'
 
 /**
  * Map calm / browse screens to RuStore production banner blocks.
@@ -126,6 +127,7 @@ export const RUSTORE_BANNER_PLACEMENT_UNITS: Record<
 	backup: yandexAdsRustoreProduction.banners[2],
 	edit_day: yandexAdsRustoreProduction.banners[2],
 	about: yandexAdsRustoreProduction.banners[2],
+	compare: yandexAdsRustoreProduction.banners[2],
 }
 
 /** Maps UI banner placements to Google Play logical names. */
@@ -145,6 +147,7 @@ export const GOOGLE_PLAY_BANNER_LOGICAL_BY_PLACEMENT: Record<
 	backup: 'GP_BANNER_OTHER',
 	edit_day: 'GP_BANNER_OTHER',
 	about: 'GP_BANNER_OTHER',
+	compare: 'GP_BANNER_OTHER',
 }
 
 export type AdRuntimeVariant = 'production' | 'development'

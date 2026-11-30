@@ -58,6 +58,7 @@ export const ru = {
 	'more.title': 'Ещё',
 	'more.profiles': 'Мои графики',
 	'more.mySchedule': 'Мой график',
+	'more.compare': 'Сравнить графики',
 	'more.salary': 'Оплата и зарплата',
 	'more.notifications': 'Уведомления',
 	'more.backup': 'Резервная копия',
@@ -76,6 +77,7 @@ export const ru = {
 	'calendar.sharePdf': 'PDF',
 	'calendar.shareImage': 'Изображение',
 	'calendar.empty': 'Добавьте график, чтобы видеть смены.',
+	'calendar.compareSchedules': 'Сравнить два графика',
 
 	// Today
 	'today.title': 'Сегодня',
@@ -780,6 +782,49 @@ export const ru = {
 	'widget.picker.compact': 'Смена — ближайшие дни',
 	'widget.picker.monthly': 'Смена — месяц',
 	// End Phase 5.2 Android widgets
+
+	// Phase 5.3 compare schedules
+	'compare.title': 'Сравнение графиков',
+	'compare.scheduleDayDisclaimer':
+		'Сравнение по календарным дням расписания, а не по минутам свободного времени. Ночные и суточные смены могут пересекать сутки.',
+	'compare.needTwoProfiles':
+		'Для сравнения нужны два графика. Создайте второй профиль — данные вводить заново не нужно.',
+	'compare.createProfile': 'Создать график',
+	'compare.openProfiles': 'Мои графики',
+	'compare.profileA': 'Первый график',
+	'compare.profileB': 'Второй график',
+	'compare.selectProfileA': 'Выбрать первый график: {name}',
+	'compare.selectProfileB': 'Выбрать второй график: {name}',
+	'compare.swap': 'Поменять местами',
+	'compare.pickTwo': 'Выберите два разных графика.',
+	'compare.prevMonth': 'Предыдущий месяц',
+	'compare.nextMonth': 'Следующий месяц',
+	'compare.today': 'К текущему месяцу',
+	'compare.legend': 'В ячейке: {a} / {b} (сокращения смен)',
+	'compare.legendCommonOff':
+		'Зелёная подсветка — общий запланированный выходной (не больничный).',
+	'compare.statsTitle': 'За месяц',
+	'compare.stats.commonOff': 'Общих запланированных выходных: {count}',
+	'compare.stats.bothWork': 'Оба работают: {count}',
+	'compare.stats.onlyFirst': 'Только {name} работает: {count}',
+	'compare.stats.onlySecond': 'Только {name} работает: {count}',
+	'compare.stats.nextCommonOff': 'Ближайший общий выходной: {date}',
+	'compare.stats.nextCommonOffNone':
+		'Общего выходного в ближайшие {days} дн. не найдено',
+	'compare.stats.nextBlock':
+		'Ближайший блок общих выходных: {start}–{end} ({count} дн.)',
+	'compare.dayTitle': 'День {date}',
+	'compare.category.bothOff': 'Общий запланированный выходной',
+	'compare.category.bothWork': 'Оба работают',
+	'compare.category.onlyFirst': 'Работает только первый график',
+	'compare.category.onlySecond': 'Работает только второй график',
+	'compare.category.mixed':
+		'Разные нерабочие статусы (например, больничный и выходной)',
+	'compare.overnight': 'Смена пересекает полночь',
+	'compare.override': 'Ручная правка: {type}',
+	'compare.vacation': 'Отпуск',
+	'compare.sick': 'Больничный (не считается общим выходным)',
+	// End Phase 5.3 compare schedules
 
 	// End Phase 5.1 international templates
 

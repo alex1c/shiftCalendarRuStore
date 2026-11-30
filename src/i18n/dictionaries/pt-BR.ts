@@ -61,6 +61,7 @@ export const ptBR: MessageCatalog = {
 	'more.title': 'Mais',
 	'more.profiles': 'Minhas escalas',
 	'more.mySchedule': 'Minha escala',
+	'more.compare': 'Comparar escalas',
 	'more.salary': 'Pagamento e ganhos',
 	'more.notifications': 'Notificações',
 	'more.backup': 'Backup',
@@ -79,6 +80,7 @@ export const ptBR: MessageCatalog = {
 	'calendar.sharePdf': 'PDF',
 	'calendar.shareImage': 'Imagem',
 	'calendar.empty': 'Adicione uma escala para ver seus turnos.',
+	'calendar.compareSchedules': 'Comparar duas escalas',
 
 	// Today
 	'today.title': 'Hoje',
@@ -785,6 +787,49 @@ export const ptBR: MessageCatalog = {
 	'widget.picker.compact': 'Turno — Próximos',
 	'widget.picker.monthly': 'Turno — Mês',
 	// End Phase 5.2 Android widgets
+
+	// Phase 5.3 compare schedules
+	'compare.title': 'Comparar escalas',
+	'compare.scheduleDayDisclaimer':
+		'Comparação por dias civis da escala — não por minutos livres. Turnos noturnos ou longos podem cruzar o dia civil.',
+	'compare.needTwoProfiles':
+		'É preciso ter duas escalas para comparar. Crie outro perfil — não é necessário digitar o mesmo ciclo de novo.',
+	'compare.createProfile': 'Criar escala',
+	'compare.openProfiles': 'Minhas escalas',
+	'compare.profileA': 'Primeira escala',
+	'compare.profileB': 'Segunda escala',
+	'compare.selectProfileA': 'Selecionar primeira escala: {name}',
+	'compare.selectProfileB': 'Selecionar segunda escala: {name}',
+	'compare.swap': 'Trocar',
+	'compare.pickTwo': 'Escolha duas escalas diferentes.',
+	'compare.prevMonth': 'Mês anterior',
+	'compare.nextMonth': 'Próximo mês',
+	'compare.today': 'Voltar a este mês',
+	'compare.legend': 'A célula mostra {a} / {b} (abreviações)',
+	'compare.legendCommonOff':
+		'Destaque verde — folga programada em comum (não atestado).',
+	'compare.statsTitle': 'Este mês',
+	'compare.stats.commonOff': 'Folgas programadas em comum: {count}',
+	'compare.stats.bothWork': 'Ambos trabalham: {count}',
+	'compare.stats.onlyFirst': 'Só {name} trabalha: {count}',
+	'compare.stats.onlySecond': 'Só {name} trabalha: {count}',
+	'compare.stats.nextCommonOff': 'Próxima folga em comum: {date}',
+	'compare.stats.nextCommonOffNone':
+		'Nenhuma folga em comum nos próximos {days} dias',
+	'compare.stats.nextBlock':
+		'Próximo bloco de folgas em comum: {start}–{end} ({count} dias)',
+	'compare.dayTitle': 'Dia {date}',
+	'compare.category.bothOff': 'Folga programada em comum',
+	'compare.category.bothWork': 'Ambos trabalham',
+	'compare.category.onlyFirst': 'Só a primeira escala trabalha',
+	'compare.category.onlySecond': 'Só a segunda escala trabalha',
+	'compare.category.mixed':
+		'Status não trabalhados diferentes (ex.: atestado e folga)',
+	'compare.overnight': 'O turno cruza a meia-noite',
+	'compare.override': 'Alteração manual: {type}',
+	'compare.vacation': 'Férias',
+	'compare.sick': 'Atestado (não conta como folga em comum)',
+	// End Phase 5.3 compare schedules
 
 	// End Phase 5.1 international templates
 

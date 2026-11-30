@@ -260,6 +260,27 @@ export {
 	type ScheduleProfile,
 } from './profiles'
 export {
+	COMPARE_FUTURE_SEARCH_DAYS,
+	COMPARE_SCHEDULES_CONTRACT_VERSION,
+	buildCompareSchedulesBundle,
+	classifyProfileDay,
+	compareDayCategory,
+	compareSchedulesInMonth,
+	compareSchedulesOnDate,
+	describeOverrideType,
+	findCompareForwardOutlook,
+	isRecreationalScheduledOff,
+	type CommonOffBlock,
+	type CompareDayCategory,
+	type CompareDayResult,
+	type CompareForwardOutlook,
+	type CompareMonthStats,
+	type CompareProfileSlice,
+	type CompareSchedulesBundle,
+	type CompareSchedulesInput,
+	type ProfileDayClass,
+} from './compare-schedules'
+export {
 	DEFAULT_REMINDER_OFFSET_MINUTES,
 	MAX_REMINDER_OFFSETS,
 	MAX_REMINDER_OFFSET_MINUTES,

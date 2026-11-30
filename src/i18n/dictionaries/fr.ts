@@ -61,6 +61,7 @@ export const fr: MessageCatalog = {
 	'more.title': 'Plus',
 	'more.profiles': 'Mes plannings',
 	'more.mySchedule': 'Mon planning',
+	'more.compare': 'Comparer les plannings',
 	'more.salary': 'Rémunération et gains',
 	'more.notifications': 'Notifications',
 	'more.backup': 'Sauvegarde',
@@ -79,6 +80,7 @@ export const fr: MessageCatalog = {
 	'calendar.sharePdf': 'PDF',
 	'calendar.shareImage': 'Image',
 	'calendar.empty': 'Ajoutez un planning pour voir vos postes.',
+	'calendar.compareSchedules': 'Comparer deux plannings',
 
 	// Today
 	'today.title': 'Aujourd’hui',
@@ -786,6 +788,49 @@ export const fr: MessageCatalog = {
 	'widget.picker.compact': 'Vacation — À venir',
 	'widget.picker.monthly': 'Vacation — Mois',
 	// End Phase 5.2 Android widgets
+
+	// Phase 5.3 compare schedules
+	'compare.title': 'Comparer les plannings',
+	'compare.scheduleDayDisclaimer':
+		'Comparaison par jours civils du planning — pas par minutes de temps libre. Les postes de nuit ou prolongés peuvent chevaucher deux jours.',
+	'compare.needTwoProfiles':
+		'Il faut deux plannings pour comparer. Créez un autre profil — inutile de ressaisir le même cycle.',
+	'compare.createProfile': 'Créer un planning',
+	'compare.openProfiles': 'Mes plannings',
+	'compare.profileA': 'Premier planning',
+	'compare.profileB': 'Deuxième planning',
+	'compare.selectProfileA': 'Choisir le premier planning : {name}',
+	'compare.selectProfileB': 'Choisir le deuxième planning : {name}',
+	'compare.swap': 'Inverser',
+	'compare.pickTwo': 'Choisissez deux plannings différents.',
+	'compare.prevMonth': 'Mois précédent',
+	'compare.nextMonth': 'Mois suivant',
+	'compare.today': 'Revenir à ce mois',
+	'compare.legend': 'La cellule affiche {a} / {b} (abréviations)',
+	'compare.legendCommonOff':
+		'Surlignage vert — jour de repos planifié commun (pas un arrêt maladie).',
+	'compare.statsTitle': 'Ce mois-ci',
+	'compare.stats.commonOff': 'Jours de repos planifiés communs : {count}',
+	'compare.stats.bothWork': 'Les deux travaillent : {count}',
+	'compare.stats.onlyFirst': 'Seul {name} travaille : {count}',
+	'compare.stats.onlySecond': 'Seul {name} travaille : {count}',
+	'compare.stats.nextCommonOff': 'Prochain jour de repos commun : {date}',
+	'compare.stats.nextCommonOffNone':
+		'Aucun jour de repos commun dans les {days} prochains jours',
+	'compare.stats.nextBlock':
+		'Prochain bloc de repos communs : {start}–{end} ({count} jours)',
+	'compare.dayTitle': 'Jour {date}',
+	'compare.category.bothOff': 'Jour de repos planifié commun',
+	'compare.category.bothWork': 'Les deux travaillent',
+	'compare.category.onlyFirst': 'Seul le premier planning travaille',
+	'compare.category.onlySecond': 'Seul le deuxième planning travaille',
+	'compare.category.mixed':
+		'Statuts non travaillés différents (ex. maladie et repos)',
+	'compare.overnight': 'Le poste chevauche minuit',
+	'compare.override': 'Modification manuelle : {type}',
+	'compare.vacation': 'Congés',
+	'compare.sick': 'Arrêt maladie (non compté comme repos commun)',
+	// End Phase 5.3 compare schedules
 
 	// End Phase 5.1 international templates
 

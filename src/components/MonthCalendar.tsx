@@ -31,6 +31,8 @@ type MonthCalendarProps = {
 	overriddenDates?: ReadonlySet<string>
 	/** Compact two-profile labels `Д/В`. When set, cells skip shift fill. */
 	combinedByDate?: Record<string, { left: string; right: string }>
+	/** Soft wash for common scheduled days off (compare mode). */
+	commonOffDates?: ReadonlySet<string>
 	todayDate: string
 	selectedDate: string
 	onSelectDate: (date: string) => void
@@ -54,6 +56,7 @@ export function MonthCalendar ({
 	shiftsByDate,
 	overriddenDates,
 	combinedByDate,
+	commonOffDates,
 	todayDate,
 	selectedDate,
 	onSelectDate,
@@ -107,8 +110,9 @@ export function MonthCalendar ({
 							const faded = !cell.inCurrentMonth && !isSelected
 							const isOverridden = overriddenDates?.has(cell.date) ?? false
 
+							const isCommonOff = commonOffDates?.has(cell.date) ?? false
 							let backgroundColor = combined
-								? colors.surface
+								? (isCommonOff ? colors.successMuted : colors.surface)
 								: palette.background
 							let borderColor = 'transparent'
 							let borderWidth = 2
@@ -123,6 +127,9 @@ export function MonthCalendar ({
 							} else if (isToday) {
 								borderColor = colors.todayRing
 								borderWidth = 3
+							} else if (isCommonOff && combined) {
+								borderColor = colors.success
+								borderWidth = 1
 							}
 
 							const shortName = combined

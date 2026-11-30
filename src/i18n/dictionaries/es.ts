@@ -61,6 +61,7 @@ export const es: MessageCatalog = {
 	'more.title': 'Más',
 	'more.profiles': 'Mis horarios',
 	'more.mySchedule': 'Mi horario',
+	'more.compare': 'Comparar horarios',
 	'more.salary': 'Pago e ingresos',
 	'more.notifications': 'Notificaciones',
 	'more.backup': 'Copia de seguridad',
@@ -79,6 +80,7 @@ export const es: MessageCatalog = {
 	'calendar.sharePdf': 'PDF',
 	'calendar.shareImage': 'Imagen',
 	'calendar.empty': 'Añade un horario para ver tus turnos.',
+	'calendar.compareSchedules': 'Comparar dos horarios',
 
 	// Today
 	'today.title': 'Hoy',
@@ -783,6 +785,49 @@ export const es: MessageCatalog = {
 	'widget.picker.compact': 'Turno — Próximos',
 	'widget.picker.monthly': 'Turno — Mes',
 	// End Phase 5.2 Android widgets
+
+	// Phase 5.3 compare schedules
+	'compare.title': 'Comparar horarios',
+	'compare.scheduleDayDisclaimer':
+		'Comparación por días del calendario del horario, no por minutos libres. Los turnos nocturnos o largos pueden cruzar el día civil.',
+	'compare.needTwoProfiles':
+		'Para comparar hacen falta dos horarios. Crea otro perfil: no hace falta volver a introducir el mismo ciclo.',
+	'compare.createProfile': 'Crear horario',
+	'compare.openProfiles': 'Mis horarios',
+	'compare.profileA': 'Primer horario',
+	'compare.profileB': 'Segundo horario',
+	'compare.selectProfileA': 'Elegir primer horario: {name}',
+	'compare.selectProfileB': 'Elegir segundo horario: {name}',
+	'compare.swap': 'Intercambiar',
+	'compare.pickTwo': 'Elige dos horarios distintos.',
+	'compare.prevMonth': 'Mes anterior',
+	'compare.nextMonth': 'Mes siguiente',
+	'compare.today': 'Volver a este mes',
+	'compare.legend': 'La celda muestra {a} / {b} (abreviaturas)',
+	'compare.legendCommonOff':
+		'Resaltado verde: día libre programado en común (no baja médica).',
+	'compare.statsTitle': 'Este mes',
+	'compare.stats.commonOff': 'Días libres programados en común: {count}',
+	'compare.stats.bothWork': 'Ambos trabajan: {count}',
+	'compare.stats.onlyFirst': 'Solo trabaja {name}: {count}',
+	'compare.stats.onlySecond': 'Solo trabaja {name}: {count}',
+	'compare.stats.nextCommonOff': 'Próximo día libre en común: {date}',
+	'compare.stats.nextCommonOffNone':
+		'No hay día libre en común en los próximos {days} días',
+	'compare.stats.nextBlock':
+		'Próximo bloque de días libres en común: {start}–{end} ({count} días)',
+	'compare.dayTitle': 'Día {date}',
+	'compare.category.bothOff': 'Día libre programado en común',
+	'compare.category.bothWork': 'Ambos trabajan',
+	'compare.category.onlyFirst': 'Solo trabaja el primer horario',
+	'compare.category.onlySecond': 'Solo trabaja el segundo horario',
+	'compare.category.mixed':
+		'Estados no laborales distintos (p. ej. baja y día libre)',
+	'compare.overnight': 'El turno cruza la medianoche',
+	'compare.override': 'Cambio manual: {type}',
+	'compare.vacation': 'Vacaciones',
+	'compare.sick': 'Baja médica (no cuenta como día libre en común)',
+	// End Phase 5.3 compare schedules
 
 	// End Phase 5.1 international templates
 
