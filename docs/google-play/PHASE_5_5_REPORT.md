@@ -6,8 +6,8 @@
 |-------|--------|
 | Branch | `feature/google-play-adaptation` |
 | Baseline | `e32f675` |
-| Feature SHA | _(filled after commit)_ |
-| Final SHA | _(filled after commit)_ |
+| Feature SHA | `b7077bc` |
+| Final SHA | `b7077bc` |
 | Feature | Unpaid breaks, paid-hour semantics, premium stacking, Salary breakdown |
 | Google Play production ads | Disabled (preserved) |
 | Production AAB | Not built |
