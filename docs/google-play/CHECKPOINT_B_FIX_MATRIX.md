@@ -44,7 +44,7 @@
 | Interpretation | Disabled higher premium does not suppress lower. Fixed-shift mutual exclusion is whole-shift. |
 | Remaining limitations | No statutory stacking rules beyond documented policy. |
 | Physical verification | Salary UI breakdown vs computed amounts on device (deferred OPPO QA). |
-| Implementation SHA | _(feature commit)_ |
+| Implementation SHA | 83a9381 |
 
 ## B-03 — Continental template duration mismatch
 
@@ -56,7 +56,7 @@
 | Fail-before / Pass-after | `tests/domain/continental-night.test.ts` + golden clocks — exit **0** after fix |
 | Migration | **No silent rewrite** of already-persisted Continental profiles. New factory creates get 22:00–06:00. Explicit `shiftTypes` / user customizations preserved. Optional repair left to user edit. |
 | Physical verification | Calendar / Today / widgets / ICS clocks for new Continental profile (OPPO). |
-| Implementation SHA | _(feature commit)_ |
+| Implementation SHA | 83a9381 |
 
 ## B-04 — False-success widget deletion
 
@@ -69,7 +69,7 @@
 | Pass-after | `tests/widgets/widget-wipe-authoritative.test.ts` — throw/fail → wipe ok:false; retry after release → ok; exit **0** |
 | Remaining limitations | Physical native `File.delete` failure recovery on OPPO not device-proven here. |
 | Physical verification | Complete local deletion with widgets on OPPO. |
-| Implementation SHA | _(feature commit)_ |
+| Implementation SHA | 83a9381 |
 
 ## B-05 — Exports recreate deleted data
 
@@ -82,7 +82,7 @@
 | Pass-after | `tests/export/export-wipe-coordination.test.ts` — pause-before-publish across wipe → `EXPORT_ABORTED_WIPE`; exit **0** |
 | Remaining limitations | Files already handed to external share targets are outside app control. Share sheet itself is not held open indefinitely by wipe. |
 | Physical verification | PNG/PDF/ICS share + wipe on device. |
-| Implementation SHA | _(feature commit)_ |
+| Implementation SHA | 83a9381 |
 
 ## B-06 — Incorrect comparison export statistics
 
@@ -94,7 +94,7 @@
 | Pass-after | `tests/domain/export-compare-stats.test.ts` — exit **0** |
 | Remaining limitations | Calendar “common free days” helper in profiles remains for non-export UX if still referenced. |
 | Physical verification | Combined PNG/PDF common-off list vs Compare screen. |
-| Implementation SHA | _(feature commit)_ |
+| Implementation SHA | 83a9381 |
 
 ## B-07 — Widget timezone-dependent labels
 
@@ -106,7 +106,7 @@
 | Pass-after | `tests/widgets/weekday-month-utc.test.ts` across UTC/LA/NY/Berlin/Jakarta/+14/−11 — exit **0** |
 | Remaining limitations | Real schedule civil days remain local; only synthetic label anchors forced UTC. |
 | Physical verification | Widget weekday header on OPPO with non-UTC device TZ. |
-| Implementation SHA | _(feature commit)_ |
+| Implementation SHA | 83a9381 |
 
 ## B-08 — Widget configuration replaces variant
 
@@ -118,7 +118,7 @@
 | Automated coverage | Source resolution helper; full AppWidgetManager ownership needs device. |
 | Remaining limitations | Physical OPPO multi-variant configure pending. |
 | Physical verification | Configure Small vs Monthly independently on OPPO. |
-| Implementation SHA | _(feature commit)_ |
+| Implementation SHA | 83a9381 |
 
 ## B-09 — Baseline-to-target whitespace gate
 
@@ -129,7 +129,7 @@
 | Production files | Listed docs under `docs/google-play/` (whitespace-only). |
 | Pass-after | Committed-range check exit **0** after Phase 5.6 commit. |
 | Physical verification | N/A |
-| Implementation SHA | _(feature commit)_ |
+| Implementation SHA | 83a9381 |
 
 ---
 
