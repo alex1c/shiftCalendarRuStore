@@ -89,5 +89,3 @@ ndroid:theme="@android:style/Theme.DeviceDefault.Light.Dialog.Alert" >
 /intent-filter>
   android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:230:        </act
 ivity>
-
-

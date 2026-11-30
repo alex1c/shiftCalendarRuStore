@@ -84,4 +84,3 @@ Wipe-gate / stale-write unchanged. No second calendar engine.
 ## Privacy / ads
 
 Google Play production ads remain disabled. QA demo ads only on QA package. Wipe uses shared gate including widget snapshot.
-
