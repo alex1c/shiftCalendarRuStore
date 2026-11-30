@@ -10,7 +10,7 @@ This is **not** a self-approval of Checkpoint B.
 | Audited target | `5747566` |
 | Phase 4 baseline | `7bfa58f` |
 | Feature SHA | `83a9381` |
-| Final SHA | `6997c0e` |
+| Final SHA | `94154de` |
 | Google Play production ads | Disabled (preserved) |
 | Phase 6 | Not started |
 | Merge to main | Not done |
