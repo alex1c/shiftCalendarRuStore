@@ -1,8 +1,8 @@
 # Checkpoint B Fix Matrix (Phase 5.6)
 
-**Audited target:** `5747566`  
-**Accepted Phase 4 baseline:** `7bfa58f`  
-**Codex Checkpoint B verdict (pre-fix):** REJECT  
+**Audited target:** `5747566`
+**Accepted Phase 4 baseline:** `7bfa58f`
+**Codex Checkpoint B verdict (pre-fix):** REJECT
 **This document:** implemented corrective fixes — not a self-approval of Checkpoint B.
 
 | ID | Severity | Status |
