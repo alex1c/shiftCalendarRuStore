@@ -28,7 +28,10 @@ import {
 	useI18n,
 	type CurrencyCode,
 } from '@/src/i18n'
-import { formatStatsPeriodLabelLocalized } from '@/src/i18n/ui-copy'
+import {
+	formatDurationLabel,
+	formatStatsPeriodLabelLocalized,
+} from '@/src/i18n/ui-copy'
 import type { MoreStackParamList } from '@/src/navigation/types'
 import { spacing, typography, useTheme } from '@/src/theme'
 
@@ -171,6 +174,42 @@ export function SalaryScreen ({ navigation }: Props) {
 
 			<SurfaceCard style={styles.breakdown}>
 				<BreakdownRow
+					label={t('salary.scheduledDays')}
+					value={String(totals.regularShifts + totals.extraShifts)}
+				/>
+				<BreakdownRow
+					label={t('salary.scheduledHours')}
+					value={formatDurationLabel(t, totals.scheduledMinutes)}
+				/>
+				{totals.unpaidBreakMinutes > 0 ? (
+					<BreakdownRow
+						label={t('salary.unpaidBreakHours')}
+						value={formatDurationLabel(t, totals.unpaidBreakMinutes)}
+					/>
+				) : null}
+				<BreakdownRow
+					label={t('salary.paidHours')}
+					value={formatDurationLabel(
+						t,
+						totals.regularMinutes + totals.extraShiftMinutes,
+					)}
+				/>
+				{totals.nightMinutes > 0 ? (
+					<BreakdownRow
+						label={t('salary.paidNightHours')}
+						value={formatDurationLabel(t, totals.nightMinutes)}
+					/>
+				) : null}
+				{totals.overtimeMinutes > 0 ? (
+					<BreakdownRow
+						label={t('salary.overtimeHours')}
+						value={formatDurationLabel(t, totals.overtimeMinutes)}
+					/>
+				) : null}
+			</SurfaceCard>
+
+			<SurfaceCard style={styles.breakdown}>
+				<BreakdownRow
 					label={t('salary.basePay')}
 					value={formatMoneyFromMinor(
 						totals.regularPayMinor,
@@ -178,30 +217,56 @@ export function SalaryScreen ({ navigation }: Props) {
 						locale,
 					)}
 				/>
-				<BreakdownRow
-					label={t('salary.night')}
-					value={formatMoneyDeltaFromMinor(
-						totals.nightBonusMinor,
-						salaryCurrency,
-						locale,
-					)}
-				/>
-				<BreakdownRow
-					label={t('salary.overtime')}
-					value={formatMoneyDeltaFromMinor(
-						totals.overtimePayMinor,
-						salaryCurrency,
-						locale,
-					)}
-				/>
-				<BreakdownRow
-					label={t('salary.extra')}
-					value={formatMoneyDeltaFromMinor(
-						totals.extraShiftPayMinor,
-						salaryCurrency,
-						locale,
-					)}
-				/>
+				{totals.nightBonusMinor > 0 ? (
+					<BreakdownRow
+						label={t('salary.night')}
+						value={formatMoneyDeltaFromMinor(
+							totals.nightBonusMinor,
+							salaryCurrency,
+							locale,
+						)}
+					/>
+				) : null}
+				{totals.weekendPremiumMinor > 0 ? (
+					<BreakdownRow
+						label={t('salary.weekend')}
+						value={formatMoneyDeltaFromMinor(
+							totals.weekendPremiumMinor,
+							salaryCurrency,
+							locale,
+						)}
+					/>
+				) : null}
+				{totals.holidayPremiumMinor > 0 ? (
+					<BreakdownRow
+						label={t('salary.holiday')}
+						value={formatMoneyDeltaFromMinor(
+							totals.holidayPremiumMinor,
+							salaryCurrency,
+							locale,
+						)}
+					/>
+				) : null}
+				{totals.overtimePayMinor > 0 ? (
+					<BreakdownRow
+						label={t('salary.overtime')}
+						value={formatMoneyDeltaFromMinor(
+							totals.overtimePayMinor,
+							salaryCurrency,
+							locale,
+						)}
+					/>
+				) : null}
+				{totals.extraShiftPayMinor > 0 ? (
+					<BreakdownRow
+						label={t('salary.extra')}
+						value={formatMoneyDeltaFromMinor(
+							totals.extraShiftPayMinor,
+							salaryCurrency,
+							locale,
+						)}
+					/>
+				) : null}
 			</SurfaceCard>
 
 			<Text style={[styles.disclaimer, { color: colors.textTertiary }]}>

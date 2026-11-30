@@ -32,6 +32,7 @@ import {
 	isWorkSchedule,
 	normalizeNotificationSettings,
 	normalizeSalaryCurrency,
+	normalizeSalarySettings,
 	normalizeScheduleProfile,
 	replaceProfile,
 	resolveActiveProfile,
@@ -172,8 +173,8 @@ function parseSalarySettings (value: unknown): SalarySettings | null {
 	if (!candidate) {
 		return null
 	}
-	// Attach legacy RUB semantics without converting stored minors.
-	return normalizeSalaryCurrency(candidate)
+	// Attach legacy RUB + Phase 5.5 defaults without converting stored minors.
+	return normalizeSalarySettings(normalizeSalaryCurrency(candidate))
 }
 
 function parseNotificationSettings (

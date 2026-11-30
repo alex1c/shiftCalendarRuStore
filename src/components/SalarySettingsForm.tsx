@@ -21,7 +21,7 @@ import {
 } from '@/src/components/ui'
 import {
 	defaultSalarySettingsForCurrency,
-	normalizeSalaryCurrency,
+	normalizeSalarySettings,
 	parseMultiplierToHundredths,
 	parsePercentToBps,
 	type SalaryCurrencyCode,
@@ -48,6 +48,10 @@ type FormErrors = {
 	overtimeMultiplier?: string
 	overtimeRate?: string
 	extra?: string
+	break?: string
+	weekend?: string
+	holiday?: string
+	holidayDates?: string
 }
 
 type SalarySettingsFormProps = {
@@ -101,7 +105,7 @@ export function SalarySettingsForm ({
 	// Persisted salary denomination is authoritative; UI preference only seeds new drafts.
 	const seed = useMemo(() => {
 		if (initial) {
-			return normalizeSalaryCurrency(initial)
+			return normalizeSalarySettings(initial)
 		}
 		return defaultSalarySettingsForCurrency(
 			toSalaryCurrencyCode(uiCurrencyPreference),
@@ -135,6 +139,25 @@ export function SalarySettingsForm ({
 	const [extraMultiplier, setExtraMultiplier] = useState(
 		formatHundredthsInput(seed.extraShiftMultiplierHundredths, locale) ||
 			'1',
+	)
+	const [unpaidBreak, setUnpaidBreak] = useState(
+		String(seed.defaultUnpaidBreakMinutes || 0),
+	)
+	const [advancedOpen, setAdvancedOpen] = useState(false)
+	const [weekendPremiumEnabled, setWeekendPremiumEnabled] = useState(
+		seed.weekendPremiumEnabled,
+	)
+	const [weekendPremium, setWeekendPremium] = useState(
+		formatHundredthsInput(seed.weekendPremiumBps, locale) || '0',
+	)
+	const [holidayPremiumEnabled, setHolidayPremiumEnabled] = useState(
+		seed.holidayPremiumEnabled,
+	)
+	const [holidayPremium, setHolidayPremium] = useState(
+		formatHundredthsInput(seed.holidayPremiumBps, locale) || '0',
+	)
+	const [holidayDates, setHolidayDates] = useState(
+		seed.holidayDates.join(', '),
 	)
 	const [errors, setErrors] = useState<FormErrors>({})
 
@@ -267,6 +290,59 @@ export function SalarySettingsForm ({
 			extraHundredths = parsedExtra.value
 		}
 
+		const breakParsed = Number.parseInt(unpaidBreak.replace(/\D/g, ''), 10)
+		let breakMinutes = seed.defaultUnpaidBreakMinutes
+		if (unpaidBreak.trim().length === 0) {
+			breakMinutes = 0
+		} else if (!Number.isFinite(breakParsed) || breakParsed < 0) {
+			nextErrors.break = t('salary.breakInvalid')
+		} else {
+			breakMinutes = breakParsed
+		}
+
+		let weekendBps = seed.weekendPremiumBps
+		if (weekendPremiumEnabled) {
+			const parsedWeekend = parsePercentToBps(weekendPremium)
+			if (!parsedWeekend.ok) {
+				nextErrors.weekend = localizeMoneyValidationMessage(
+					t,
+					parsedWeekend.message,
+				)
+			} else {
+				weekendBps = parsedWeekend.value
+			}
+		}
+
+		let holidayBps = seed.holidayPremiumBps
+		if (holidayPremiumEnabled) {
+			const parsedHoliday = parsePercentToBps(holidayPremium)
+			if (!parsedHoliday.ok) {
+				nextErrors.holiday = localizeMoneyValidationMessage(
+					t,
+					parsedHoliday.message,
+				)
+			} else {
+				holidayBps = parsedHoliday.value
+			}
+		}
+
+		// Explicit user-defined civil dates only — never inferred from locale.
+		let parsedHolidayDates = seed.holidayDates
+		if (holidayPremiumEnabled) {
+			parsedHolidayDates = []
+			const rawDates = holidayDates
+				.split(/[,;\s]+/)
+				.map((part) => part.trim())
+				.filter((part) => part.length > 0)
+			for (const part of rawDates) {
+				if (!/^\d{4}-\d{2}-\d{2}$/.test(part)) {
+					nextErrors.holidayDates = t('salary.holidayDatesInvalid')
+					break
+				}
+				parsedHolidayDates.push(part)
+			}
+		}
+
 		setErrors(nextErrors)
 		if (Object.keys(nextErrors).length > 0 || !parsedRate.ok) {
 			return
@@ -274,6 +350,7 @@ export function SalarySettingsForm ({
 
 		const now = new Date().toISOString()
 		onSave({
+			...seed,
 			enabled: true,
 			mode,
 			hourlyRateMinor:
@@ -286,6 +363,12 @@ export function SalarySettingsForm ({
 			overtimeMultiplierHundredths: overtimeHundredths,
 			overtimeHourlyRateMinor: overtimeRateMinor,
 			extraShiftMultiplierHundredths: extraHundredths,
+			defaultUnpaidBreakMinutes: breakMinutes,
+			weekendPremiumEnabled,
+			weekendPremiumBps: weekendBps,
+			holidayPremiumEnabled,
+			holidayPremiumBps: holidayBps,
+			holidayDates: parsedHolidayDates,
 			currencyCode: seed.currencyCode,
 			currencyMinorScale: seed.currencyMinorScale,
 			createdAt: seed.createdAt || now,
@@ -417,6 +500,26 @@ export function SalarySettingsForm ({
 
 			<SurfaceCard style={styles.card}>
 				<Text style={[styles.section, { color: colors.textPrimary }]}>
+					{t('salary.breakSection')}
+				</Text>
+				<AppTextField
+					label={t('salary.defaultUnpaidBreak')}
+					value={unpaidBreak}
+					onChangeText={setUnpaidBreak}
+					placeholder="0"
+					keyboardType="number-pad"
+					error={errors.break}
+				/>
+				<Text style={[styles.preview, { color: colors.textTertiary }]}>
+					{t('salary.breakHintHourly')}
+				</Text>
+				<Text style={[styles.preview, { color: colors.textTertiary }]}>
+					{t('salary.breakHintShift')}
+				</Text>
+			</SurfaceCard>
+
+			<SurfaceCard style={styles.card}>
+				<Text style={[styles.section, { color: colors.textPrimary }]}>
 					{t('salary.extraSection')}
 				</Text>
 				<AppTextField
@@ -427,6 +530,67 @@ export function SalarySettingsForm ({
 					keyboardType="decimal-pad"
 					error={errors.extra}
 				/>
+			</SurfaceCard>
+
+			<SurfaceCard style={styles.card}>
+				<Pressable
+					accessibilityRole="button"
+					onPress={() => setAdvancedOpen((open) => !open)}
+				>
+					<Text style={[styles.section, { color: colors.primary }]}>
+						{advancedOpen
+							? t('salary.advancedHide')
+							: t('salary.advancedShow')}
+					</Text>
+				</Pressable>
+				{advancedOpen ? (
+					<>
+						<AppSwitchRow
+							label={t('salary.weekendPremium')}
+							value={weekendPremiumEnabled}
+							onValueChange={setWeekendPremiumEnabled}
+						/>
+						{weekendPremiumEnabled ? (
+							<AppTextField
+								label={t('salary.weekendPremiumPercent')}
+								value={weekendPremium}
+								onChangeText={setWeekendPremium}
+								placeholder="10"
+								keyboardType="decimal-pad"
+								error={errors.weekend}
+							/>
+						) : null}
+						<AppSwitchRow
+							label={t('salary.holidayPremium')}
+							value={holidayPremiumEnabled}
+							onValueChange={setHolidayPremiumEnabled}
+						/>
+						{holidayPremiumEnabled ? (
+							<>
+								<AppTextField
+									label={t('salary.holidayPremiumPercent')}
+									value={holidayPremium}
+									onChangeText={setHolidayPremium}
+									placeholder="10"
+									keyboardType="decimal-pad"
+									error={errors.holiday}
+								/>
+								<AppTextField
+									label={t('salary.holidayDates')}
+									value={holidayDates}
+									onChangeText={setHolidayDates}
+									placeholder="2026-12-25, 2027-01-01"
+									error={errors.holidayDates}
+								/>
+							</>
+						) : null}
+						<Text
+							style={[styles.preview, { color: colors.textTertiary }]}
+						>
+							{t('salary.premiumStackHint')}
+						</Text>
+					</>
+				) : null}
 			</SurfaceCard>
 
 			<AppButton label={t('common.save')} onPress={handleSave} />

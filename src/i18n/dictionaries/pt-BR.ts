@@ -864,6 +864,31 @@ export const ptBR: MessageCatalog = {
 	'ics.description.hours': '{start}–{end}',
 	// End Phase 5.4 image + ICS export
 
+	// Phase 5.5 salary breaks / premiums
+	'salary.breakSection': 'Intervalos não remunerados',
+	'salary.defaultUnpaidBreak': 'Intervalo padrão (minutos)',
+	'salary.breakHintHourly': 'O pagamento por hora usa o tempo pago após intervalos.',
+	'salary.breakHintShift': 'O valor fixo por turno não é reduzido por intervalos.',
+	'salary.breakInvalid': 'Informe um número inteiro ≥ 0.',
+	'salary.advancedShow': 'Compensação avançada',
+	'salary.advancedHide': 'Ocultar compensação avançada',
+	'salary.weekendPremium': 'Adicional de fim de semana',
+	'salary.weekendPremiumPercent': 'Adicional de fim de semana (%)',
+	'salary.premiumStackHint': 'Adicionais não se acumulam nas mesmas horas: a noite tem prioridade.',
+	'salary.scheduledDays': 'Dias de trabalho planejados',
+	'salary.scheduledHours': 'Horas planejadas',
+	'salary.unpaidBreakHours': 'Horas de intervalo não remunerado',
+	'salary.paidHours': 'Horas trabalhadas pagas',
+	'salary.paidNightHours': 'Horas noturnas pagas',
+	'salary.overtimeHours': 'Horas extras',
+	'salary.weekend': 'Pagamento do adicional de fim de semana',
+	'salary.holiday': 'Pagamento do adicional de feriado',
+	'salary.holidayPremium': 'Adicional de feriado',
+	'salary.holidayPremiumPercent': 'Adicional de feriado (%)',
+	'salary.holidayDates': 'Datas de feriado (AAAA-MM-DD)',
+	'salary.holidayDatesInvalid': 'Use datas AAAA-MM-DD separadas por vírgulas.',
+	// End Phase 5.5 salary breaks / premiums
+
 	// End Phase 5.1 international templates
 
 }

@@ -222,17 +222,27 @@ export {
 	isSalaryMode,
 	isSalarySettings,
 	normalizeSalaryCurrency,
+	normalizeSalarySettings,
+	resolveUnpaidBreakMinutes,
 	salaryCurrencyMinorScale,
 	salaryHasMonetaryRates,
 	salarySliceForDay,
 	resolveAuthoritativeSalaryCurrency,
 	defaultSalarySettingsForCurrency,
 	withSalaryCurrency,
+	type BreakAllocationPolicy,
+	type NightPayMode,
 	type SalaryCurrencyCode,
 	type SalaryMode,
 	type SalarySettings,
 	type SalaryTotals,
 } from './salary'
+export {
+	allocateUnpaidBreak,
+	isHolidayCivilDate,
+	isWeekendCivilDate,
+	splitScheduledNightDayMinutes,
+} from './salary-time'
 export {
 	DEFAULT_PRIMARY_PROFILE_NAME,
 	DEFAULT_SECONDARY_PROFILE_NAME,

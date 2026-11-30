@@ -863,6 +863,31 @@ export const tr: MessageCatalog = {
 	'ics.description.hours': '{start}–{end}',
 	// End Phase 5.4 image + ICS export
 
+	// Phase 5.5 salary breaks / premiums
+	'salary.breakSection': 'Ücretsiz molalar',
+	'salary.defaultUnpaidBreak': 'Varsayılan mola (dakika)',
+	'salary.breakHintHourly': 'Saatlik ücret, ücretsiz moladan sonraki ödenen süreyi kullanır.',
+	'salary.breakHintShift': 'Sabit vardiya ücreti molalarla azaltılmaz.',
+	'salary.breakInvalid': '0 veya daha büyük bir tam sayı girin.',
+	'salary.advancedShow': 'Gelişmiş ücretlendirme',
+	'salary.advancedHide': 'Gelişmiş ücretlendirmeyi gizle',
+	'salary.weekendPremium': 'Hafta sonu primi',
+	'salary.weekendPremiumPercent': 'Hafta sonu primi (%)',
+	'salary.premiumStackHint': 'Primler aynı saatlerde birikmez: gece önceliklidir.',
+	'salary.scheduledDays': 'Planlanan çalışma günleri',
+	'salary.scheduledHours': 'Planlanan saatler',
+	'salary.unpaidBreakHours': 'Ücretsiz mola saatleri',
+	'salary.paidHours': 'Ödenen çalışma saatleri',
+	'salary.paidNightHours': 'Ödenen gece saatleri',
+	'salary.overtimeHours': 'Fazla mesai saatleri',
+	'salary.weekend': 'Hafta sonu prim tutarı',
+	'salary.holiday': 'Tatil prim tutarı',
+	'salary.holidayPremium': 'Tatil primi',
+	'salary.holidayPremiumPercent': 'Tatil primi (%)',
+	'salary.holidayDates': 'Tatil tarihleri (YYYY-AA-GG)',
+	'salary.holidayDatesInvalid': 'YYYY-AA-GG tarihlerini virgülle ayırın.',
+	// End Phase 5.5 salary breaks / premiums
+
 	// End Phase 5.1 international templates
 
 }

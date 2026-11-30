@@ -861,6 +861,31 @@ export const en: MessageCatalog = {
 	'ics.description.hours': '{start}–{end}',
 	// End Phase 5.4 image + ICS export
 
+	// Phase 5.5 salary breaks / premiums
+	'salary.breakSection': 'Unpaid breaks',
+	'salary.defaultUnpaidBreak': 'Default unpaid break (minutes)',
+	'salary.breakHintHourly': 'Hourly pay uses paid working time after unpaid breaks.',
+	'salary.breakHintShift': 'Fixed per-shift pay is not reduced by unpaid breaks.',
+	'salary.breakInvalid': 'Enter a non-negative whole number of minutes.',
+	'salary.advancedShow': 'Advanced compensation',
+	'salary.advancedHide': 'Hide advanced compensation',
+	'salary.weekendPremium': 'Weekend premium',
+	'salary.weekendPremiumPercent': 'Weekend premium (%)',
+	'salary.premiumStackHint': 'Premiums do not stack on the same hours: night wins over holiday and weekend.',
+	'salary.scheduledDays': 'Scheduled working days',
+	'salary.scheduledHours': 'Scheduled hours',
+	'salary.unpaidBreakHours': 'Unpaid break hours',
+	'salary.paidHours': 'Paid working hours',
+	'salary.paidNightHours': 'Paid night hours',
+	'salary.overtimeHours': 'Overtime hours',
+	'salary.weekend': 'Weekend premium pay',
+	'salary.holiday': 'Holiday premium pay',
+	'salary.holidayPremium': 'Holiday premium',
+	'salary.holidayPremiumPercent': 'Holiday premium (%)',
+	'salary.holidayDates': 'Holiday dates (YYYY-MM-DD)',
+	'salary.holidayDatesInvalid': 'Use YYYY-MM-DD dates separated by commas.',
+	// End Phase 5.5 salary breaks / premiums
+
 	// End Phase 5.1 international templates
 
 }

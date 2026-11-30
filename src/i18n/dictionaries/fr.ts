@@ -865,6 +865,31 @@ export const fr: MessageCatalog = {
 	'ics.description.hours': '{start}–{end}',
 	// End Phase 5.4 image + ICS export
 
+	// Phase 5.5 salary breaks / premiums
+	'salary.breakSection': 'Pauses non payées',
+	'salary.defaultUnpaidBreak': 'Pause par défaut (minutes)',
+	'salary.breakHintHourly': 'Le taux horaire s’applique au temps payé après les pauses.',
+	'salary.breakHintShift': 'Le forfait par poste n’est pas réduit par les pauses.',
+	'salary.breakInvalid': 'Saisissez un entier ≥ 0.',
+	'salary.advancedShow': 'Rémunération avancée',
+	'salary.advancedHide': 'Masquer la rémunération avancée',
+	'salary.weekendPremium': 'Prime week-end',
+	'salary.weekendPremiumPercent': 'Prime week-end (%)',
+	'salary.premiumStackHint': 'Les primes ne se cumulent pas sur les mêmes heures : la nuit prime.',
+	'salary.scheduledDays': 'Jours travaillés planifiés',
+	'salary.scheduledHours': 'Heures planifiées',
+	'salary.unpaidBreakHours': 'Heures de pause non payées',
+	'salary.paidHours': 'Heures travaillées payées',
+	'salary.paidNightHours': 'Heures de nuit payées',
+	'salary.overtimeHours': 'Heures supplémentaires',
+	'salary.weekend': 'Prime week-end (montant)',
+	'salary.holiday': 'Prime jour férié (montant)',
+	'salary.holidayPremium': 'Prime jour férié',
+	'salary.holidayPremiumPercent': 'Prime jour férié (%)',
+	'salary.holidayDates': 'Dates fériées (AAAA-MM-JJ)',
+	'salary.holidayDatesInvalid': 'Utilisez AAAA-MM-JJ séparés par des virgules.',
+	// End Phase 5.5 salary breaks / premiums
+
 	// End Phase 5.1 international templates
 
 }

@@ -862,6 +862,31 @@ export const it: MessageCatalog = {
 	'ics.description.hours': '{start}–{end}',
 	// End Phase 5.4 image + ICS export
 
+	// Phase 5.5 salary breaks / premiums
+	'salary.breakSection': 'Pause non retribuite',
+	'salary.defaultUnpaidBreak': 'Pausa predefinita (minuti)',
+	'salary.breakHintHourly': 'La paga oraria usa il tempo retribuito dopo le pause.',
+	'salary.breakHintShift': 'Il forfait per turno non si riduce per le pause.',
+	'salary.breakInvalid': 'Inserisci un intero ≥ 0.',
+	'salary.advancedShow': 'Compenso avanzato',
+	'salary.advancedHide': 'Nascondi compenso avanzato',
+	'salary.weekendPremium': 'Maggiorazione weekend',
+	'salary.weekendPremiumPercent': 'Maggiorazione weekend (%)',
+	'salary.premiumStackHint': 'Le maggiorazioni non si accumulano sulle stesse ore: la notte ha priorità.',
+	'salary.scheduledDays': 'Giorni lavorativi pianificati',
+	'salary.scheduledHours': 'Ore pianificate',
+	'salary.unpaidBreakHours': 'Ore di pausa non retribuita',
+	'salary.paidHours': 'Ore lavorate retribuite',
+	'salary.paidNightHours': 'Ore notturne retribuite',
+	'salary.overtimeHours': 'Ore di straordinario',
+	'salary.weekend': 'Importo maggiorazione weekend',
+	'salary.holiday': 'Importo maggiorazione festiva',
+	'salary.holidayPremium': 'Maggiorazione festiva',
+	'salary.holidayPremiumPercent': 'Maggiorazione festiva (%)',
+	'salary.holidayDates': 'Date festive (AAAA-MM-GG)',
+	'salary.holidayDatesInvalid': 'Usa date AAAA-MM-GG separate da virgole.',
+	// End Phase 5.5 salary breaks / premiums
+
 	// End Phase 5.1 international templates
 
 }

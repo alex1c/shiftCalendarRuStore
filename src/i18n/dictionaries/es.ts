@@ -862,6 +862,31 @@ export const es: MessageCatalog = {
 	'ics.description.hours': '{start}–{end}',
 	// End Phase 5.4 image + ICS export
 
+	// Phase 5.5 salary breaks / premiums
+	'salary.breakSection': 'Pausas no pagadas',
+	'salary.defaultUnpaidBreak': 'Pausa predeterminada (minutos)',
+	'salary.breakHintHourly': 'El pago por hora usa el tiempo pagado tras restar pausas.',
+	'salary.breakHintShift': 'El pago fijo por turno no se reduce por pausas.',
+	'salary.breakInvalid': 'Introduce un número entero ≥ 0.',
+	'salary.advancedShow': 'Compensación avanzada',
+	'salary.advancedHide': 'Ocultar compensación avanzada',
+	'salary.weekendPremium': 'Prima de fin de semana',
+	'salary.weekendPremiumPercent': 'Prima de fin de semana (%)',
+	'salary.premiumStackHint': 'Las primas no se acumulan en las mismas horas: la noche tiene prioridad.',
+	'salary.scheduledDays': 'Días laborales planificados',
+	'salary.scheduledHours': 'Horas planificadas',
+	'salary.unpaidBreakHours': 'Horas de pausa no pagada',
+	'salary.paidHours': 'Horas de trabajo pagadas',
+	'salary.paidNightHours': 'Horas nocturnas pagadas',
+	'salary.overtimeHours': 'Horas extra',
+	'salary.weekend': 'Pago de prima de fin de semana',
+	'salary.holiday': 'Pago de prima festiva',
+	'salary.holidayPremium': 'Prima festiva',
+	'salary.holidayPremiumPercent': 'Prima festiva (%)',
+	'salary.holidayDates': 'Fechas festivas (AAAA-MM-DD)',
+	'salary.holidayDatesInvalid': 'Usa fechas AAAA-MM-DD separadas por comas.',
+	// End Phase 5.5 salary breaks / premiums
+
 	// End Phase 5.1 international templates
 
 }

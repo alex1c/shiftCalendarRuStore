@@ -861,6 +861,31 @@ export const ru = {
 	'ics.description.hours': '{start}–{end}',
 	// End Phase 5.4 image + ICS export
 
+	// Phase 5.5 salary breaks / premiums
+	'salary.breakSection': 'Неоплачиваемые перерывы',
+	'salary.defaultUnpaidBreak': 'Перерыв по умолчанию (минуты)',
+	'salary.breakHintHourly': 'При почасовой оплате считаются только оплачиваемые часы после перерыва.',
+	'salary.breakHintShift': 'Фиксированная оплата за смену не уменьшается из‑за перерыва.',
+	'salary.breakInvalid': 'Введите целое число минут ≥ 0.',
+	'salary.advancedShow': 'Расширенные настройки оплаты',
+	'salary.advancedHide': 'Скрыть расширенные настройки',
+	'salary.weekendPremium': 'Надбавка за выходные',
+	'salary.weekendPremiumPercent': 'Надбавка за выходные (%)',
+	'salary.premiumStackHint': 'Надбавки не суммируются на одни и те же часы: ночь важнее праздника и выходного.',
+	'salary.scheduledDays': 'Запланированные рабочие дни',
+	'salary.scheduledHours': 'Запланированные часы',
+	'salary.unpaidBreakHours': 'Неоплачиваемые перерывы',
+	'salary.paidHours': 'Оплачиваемые часы',
+	'salary.paidNightHours': 'Оплачиваемые ночные часы',
+	'salary.overtimeHours': 'Часы переработки',
+	'salary.weekend': 'Доплата за выходные',
+	'salary.holiday': 'Доплата за праздники',
+	'salary.holidayPremium': 'Надбавка за праздники',
+	'salary.holidayPremiumPercent': 'Надбавка за праздники (%)',
+	'salary.holidayDates': 'Праздничные даты (ГГГГ-ММ-ДД)',
+	'salary.holidayDatesInvalid': 'Укажите даты ГГГГ-ММ-ДД через запятую.',
+	// End Phase 5.5 salary breaks / premiums
+
 	// End Phase 5.1 international templates
 
 } as const

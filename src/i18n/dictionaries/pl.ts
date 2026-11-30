@@ -865,6 +865,31 @@ export const pl: MessageCatalog = {
 	'ics.description.hours': '{start}–{end}',
 	// End Phase 5.4 image + ICS export
 
+	// Phase 5.5 salary breaks / premiums
+	'salary.breakSection': 'Niepłatne przerwy',
+	'salary.defaultUnpaidBreak': 'Domyślna przerwa (minuty)',
+	'salary.breakHintHourly': 'Stawka godzinowa dotyczy czasu płatnego po odjęciu przerw.',
+	'salary.breakHintShift': 'Stała stawka za zmianę nie jest obniżana przez przerwy.',
+	'salary.breakInvalid': 'Podaj całkowitą liczbę ≥ 0.',
+	'salary.advancedShow': 'Zaawansowane wynagrodzenie',
+	'salary.advancedHide': 'Ukryj zaawansowane wynagrodzenie',
+	'salary.weekendPremium': 'Premia weekendowa',
+	'salary.weekendPremiumPercent': 'Premia weekendowa (%)',
+	'salary.premiumStackHint': 'Premie nie kumulują się na tych samych godzinach: noc ma pierwszeństwo.',
+	'salary.scheduledDays': 'Zaplanowane dni pracy',
+	'salary.scheduledHours': 'Zaplanowane godziny',
+	'salary.unpaidBreakHours': 'Niepłatne przerwy',
+	'salary.paidHours': 'Płatne godziny pracy',
+	'salary.paidNightHours': 'Płatne godziny nocne',
+	'salary.overtimeHours': 'Nadgodziny',
+	'salary.weekend': 'Kwota premii weekendowej',
+	'salary.holiday': 'Kwota premii świątecznej',
+	'salary.holidayPremium': 'Premia świąteczna',
+	'salary.holidayPremiumPercent': 'Premia świąteczna (%)',
+	'salary.holidayDates': 'Daty świąt (RRRR-MM-DD)',
+	'salary.holidayDatesInvalid': 'Podaj daty RRRR-MM-DD oddzielone przecinkami.',
+	// End Phase 5.5 salary breaks / premiums
+
 	// End Phase 5.1 international templates
 
 }

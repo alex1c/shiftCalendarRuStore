@@ -90,4 +90,51 @@ describe('salary settings storage', () => {
 		await clearSalarySettings()
 		await expect(getSalarySettings()).resolves.toBeNull()
 	})
+
+	it('round-trips Phase 5.5 break and premium fields', async () => {
+		const created = {
+			...sampleSettings(),
+			defaultUnpaidBreakMinutes: 45,
+			shiftTypeBreakMinutes: { day: 30 },
+			nightPayMode: 'interval' as const,
+			nightIntervalStart: '22:00',
+			nightIntervalEnd: '06:00',
+			breakAllocation: 'from_day_first' as const,
+			weekendPremiumEnabled: true,
+			weekendPremiumBps: 1000,
+			holidayPremiumEnabled: true,
+			holidayPremiumBps: 2000,
+			holidayDates: ['2026-12-25'],
+		}
+		await saveSalarySettings(created)
+		await expect(getSalarySettings()).resolves.toEqual(created)
+	})
+
+	it('normalizes legacy salary JSON missing Phase 5.5 fields', async () => {
+		await AsyncStorage.setItem(
+			STORAGE_KEYS.salary,
+			JSON.stringify({
+				schemaVersion: 1,
+				settings: {
+					enabled: true,
+					mode: 'hourly',
+					hourlyRateMinor: 45_000,
+					shiftRateMinor: 0,
+					nightBonusEnabled: false,
+					nightBonusBps: 2000,
+					overtimeEnabled: false,
+					overtimeMultiplierHundredths: 150,
+					overtimeHourlyRateMinor: 0,
+					extraShiftMultiplierHundredths: 100,
+					createdAt: STAMP.toISOString(),
+					updatedAt: STAMP.toISOString(),
+				},
+			}),
+		)
+		const loaded = await getSalarySettings()
+		expect(loaded?.hourlyRateMinor).toBe(45_000)
+		expect(loaded?.defaultUnpaidBreakMinutes).toBe(0)
+		expect(loaded?.weekendPremiumEnabled).toBe(false)
+		expect(loaded?.currencyCode).toBe('RUB')
+	})
 })

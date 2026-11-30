@@ -2,20 +2,35 @@
  * Estimated earnings calculator over effective days.
  *
  * This is a user-facing shift calculator, not employer payroll. Vacation,
- * sick leave, taxes, holidays and regional coefficients are out of scope.
+ * sick leave, taxes, holidays and regional coefficients are out of scope
+ * unless the user explicitly configures holiday dates / premiums.
  *
  * Pay uses the same civil-date walk as statistics: cycle + overrides.
- * Money is always integer kopecks.
+ * Money is always integer minor units.
+ *
+ * Unpaid breaks (Phase 5.5):
+ * - Scheduled duration = clock span (start→end, overnight-aware).
+ * - Unpaid break is resolved from day override / shift-type map /
+ *   salary default / legacy shift.breakMinutes (in that order).
+ * - Paid working duration = scheduled − unpaid break (clamped).
+ * - Hourly mode pays on paid minutes; fixed per-shift mode pays per
+ *   shift count and does **not** reduce the agreed shift payment.
+ *
+ * Night pay modes:
+ * - `whole_shift_kind` (default, legacy): night bonus when paid kind is night.
+ * - `interval`: minutes overlapping a configurable night window.
+ *
+ * Premium stacking (explicit):
+ * - Base pay covers all paid work (or per-shift count).
+ * - At most one additive category premium per paid minute / shift:
+ *   night > holiday > weekend. Overtime and extra-shift multipliers
+ *   apply only to their own minute/shift buckets — never stacked onto
+ *   night/weekend/holiday premiums.
  *
  * Overtime double-count rule:
  * `effectiveWorkMinutes` already includes overtime extras. Salary splits
  * regular minutes (base shift duration) from `overtimeMinutes` and never
  * pays both the combined total and a second full overtime pass.
- *
- * Night bonus rule (Phase 7):
- * applied only when the paid shift kind is `night` (cycle night, or the
- * base shift under an overtime override). Custom / extra-shift kinds do
- * not get an automatic night bonus. Overtime minutes are not night-bonused.
  */
 
 import type { DayOverrideMap, WorkSchedule } from '@/src/types'
@@ -36,6 +51,16 @@ import {
 	type EffectiveDay,
 } from './overrides'
 import { clampCivilRange } from './stats'
+import { isValidClockTime, shiftDurationMinutes } from './time'
+import {
+	allocateUnpaidBreak,
+	isHolidayCivilDate,
+	isWeekendCivilDate,
+	splitScheduledNightDayMinutes,
+	type BreakAllocationPolicy,
+} from './salary-time'
+
+export type { BreakAllocationPolicy }
 
 export const SALARY_SCHEMA_VERSION = 1
 
@@ -53,6 +78,9 @@ export type SalaryCurrencyCode =
 	| 'IDR'
 
 export type SalaryMode = 'hourly' | 'shift'
+
+/** Legacy-compatible night classification vs minute-interval overlap. */
+export type NightPayMode = 'whole_shift_kind' | 'interval'
 
 export type SalarySettings = {
 	enabled: boolean
@@ -79,6 +107,25 @@ export type SalarySettings = {
 	currencyMinorScale: number
 	/** Owner profile id. Missing on Phase 7 documents; migration fills it. */
 	profileId?: string | null
+	/**
+	 * Default unpaid break when shift-type map / shift.breakMinutes are unused.
+	 * Legacy documents omit → 0 (preserve prior results).
+	 */
+	defaultUnpaidBreakMinutes: number
+	/** Optional per-shift-type unpaid break overrides (minutes). */
+	shiftTypeBreakMinutes: Record<string, number>
+	nightPayMode: NightPayMode
+	/** Inclusive night window start `HH:mm` (interval mode). */
+	nightIntervalStart: string
+	/** Exclusive-style end on clock; may be ≤ start when crossing midnight. */
+	nightIntervalEnd: string
+	breakAllocation: BreakAllocationPolicy
+	weekendPremiumEnabled: boolean
+	weekendPremiumBps: number
+	holidayPremiumEnabled: boolean
+	holidayPremiumBps: number
+	/** Explicit user-defined holiday dates `YYYY-MM-DD` — never inferred. */
+	holidayDates: string[]
 	createdAt: string
 	updatedAt: string
 }
@@ -115,12 +162,23 @@ export function salaryCurrencyMinorScale (
 export type SalaryTotals = {
 	regularPayMinor: number
 	nightBonusMinor: number
+	weekendPremiumMinor: number
+	holidayPremiumMinor: number
 	overtimePayMinor: number
 	extraShiftPayMinor: number
 	totalPayMinor: number
+	/** Clock span minutes (before unpaid break). */
+	scheduledMinutes: number
+	unpaidBreakMinutes: number
+	/** Paid working minutes after unpaid break. */
 	regularMinutes: number
+	paidDayMinutes: number
 	nightMinutes: number
 	nightShifts: number
+	weekendMinutes: number
+	weekendShifts: number
+	holidayMinutes: number
+	holidayShifts: number
 	overtimeMinutes: number
 	extraShiftMinutes: number
 	extraShifts: number
@@ -128,10 +186,17 @@ export type SalaryTotals = {
 }
 
 type DayPaySlice = {
+	scheduledMinutes: number
+	unpaidBreakMinutes: number
 	regularMinutes: number
 	regularShifts: number
+	paidDayMinutes: number
 	nightMinutes: number
 	nightShifts: number
+	weekendMinutes: number
+	weekendShifts: number
+	holidayMinutes: number
+	holidayShifts: number
 	overtimeMinutes: number
 	extraMinutes: number
 	extraShifts: number
@@ -141,12 +206,21 @@ export function emptySalaryTotals (): SalaryTotals {
 	return {
 		regularPayMinor: 0,
 		nightBonusMinor: 0,
+		weekendPremiumMinor: 0,
+		holidayPremiumMinor: 0,
 		overtimePayMinor: 0,
 		extraShiftPayMinor: 0,
 		totalPayMinor: 0,
+		scheduledMinutes: 0,
+		unpaidBreakMinutes: 0,
 		regularMinutes: 0,
+		paidDayMinutes: 0,
 		nightMinutes: 0,
 		nightShifts: 0,
+		weekendMinutes: 0,
+		weekendShifts: 0,
+		holidayMinutes: 0,
+		holidayShifts: 0,
 		overtimeMinutes: 0,
 		extraShiftMinutes: 0,
 		extraShifts: 0,
@@ -173,8 +247,111 @@ export function defaultSalarySettings (
 		currencyCode: 'RUB',
 		currencyMinorScale: 100,
 		profileId: null,
+		defaultUnpaidBreakMinutes: 0,
+		shiftTypeBreakMinutes: {},
+		nightPayMode: 'whole_shift_kind',
+		nightIntervalStart: '22:00',
+		nightIntervalEnd: '06:00',
+		breakAllocation: 'from_day_first',
+		weekendPremiumEnabled: false,
+		weekendPremiumBps: 0,
+		holidayPremiumEnabled: false,
+		holidayPremiumBps: 0,
+		holidayDates: [],
 		createdAt: stamp,
 		updatedAt: stamp,
+	}
+}
+
+function isNonNegativeInt (value: unknown): value is number {
+	return typeof value === 'number' && Number.isInteger(value) && value >= 0
+}
+
+function isNightPayMode (value: unknown): value is NightPayMode {
+	return value === 'whole_shift_kind' || value === 'interval'
+}
+
+function isBreakAllocation (value: unknown): value is BreakAllocationPolicy {
+	return (
+		value === 'from_day_first' ||
+		value === 'from_night_first' ||
+		value === 'proportional'
+	)
+}
+
+function normalizeBreakMap (
+	raw: unknown,
+): Record<string, number> {
+	if (!raw || typeof raw !== 'object') {
+		return {}
+	}
+	const out: Record<string, number> = {}
+	for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+		if (typeof key === 'string' && key.length > 0 && isNonNegativeInt(value)) {
+			out[key] = value
+		}
+	}
+	return out
+}
+
+function normalizeHolidayDates (raw: unknown): string[] {
+	if (!Array.isArray(raw)) {
+		return []
+	}
+	const out: string[] = []
+	for (const item of raw) {
+		if (typeof item === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item)) {
+			out.push(item)
+		}
+	}
+	return out
+}
+
+/**
+ * Fill missing Phase 5.5 / currency fields for legacy salary documents.
+ * Never converts amounts — only attaches defaults that preserve pay results.
+ */
+export function normalizeSalarySettings (
+	settings: SalarySettings | Record<string, unknown>,
+): SalarySettings {
+	const base = settings as Partial<SalarySettings>
+	const withCurrency = normalizeSalaryCurrency({
+		...defaultSalarySettings(),
+		...base,
+	} as SalarySettings)
+	const nightStart =
+		typeof base.nightIntervalStart === 'string' &&
+		isValidClockTime(base.nightIntervalStart)
+			? base.nightIntervalStart
+			: '22:00'
+	const nightEnd =
+		typeof base.nightIntervalEnd === 'string' &&
+		isValidClockTime(base.nightIntervalEnd)
+			? base.nightIntervalEnd
+			: '06:00'
+	return {
+		...withCurrency,
+		defaultUnpaidBreakMinutes: isNonNegativeInt(base.defaultUnpaidBreakMinutes)
+			? base.defaultUnpaidBreakMinutes
+			: 0,
+		shiftTypeBreakMinutes: normalizeBreakMap(base.shiftTypeBreakMinutes),
+		nightPayMode: isNightPayMode(base.nightPayMode)
+			? base.nightPayMode
+			: 'whole_shift_kind',
+		nightIntervalStart: nightStart,
+		nightIntervalEnd: nightEnd,
+		breakAllocation: isBreakAllocation(base.breakAllocation)
+			? base.breakAllocation
+			: 'from_day_first',
+		weekendPremiumEnabled: Boolean(base.weekendPremiumEnabled),
+		weekendPremiumBps: isNonNegativeInt(base.weekendPremiumBps)
+			? base.weekendPremiumBps
+			: 0,
+		holidayPremiumEnabled: Boolean(base.holidayPremiumEnabled),
+		holidayPremiumBps: isNonNegativeInt(base.holidayPremiumBps)
+			? base.holidayPremiumBps
+			: 0,
+		holidayDates: normalizeHolidayDates(base.holidayDates),
 	}
 }
 
@@ -197,8 +374,10 @@ export function normalizeSalaryCurrency (
 		settings.currencyMinorScale > 0
 			? settings.currencyMinorScale
 			: salaryCurrencyMinorScale(code)
+	const asSettings = settings as SalarySettings
 	return {
-		...settings,
+		...defaultSalarySettings(),
+		...asSettings,
 		currencyCode: code,
 		currencyMinorScale: scale,
 	}
@@ -214,7 +393,7 @@ export function withSalaryCurrency (
 	now: Date = new Date(),
 ): SalarySettings {
 	return {
-		...settings,
+		...normalizeSalarySettings(settings),
 		currencyCode,
 		currencyMinorScale: salaryCurrencyMinorScale(currencyCode),
 		updatedAt: now.toISOString(),
@@ -235,7 +414,7 @@ export function resolveAuthoritativeSalaryCurrency (
 	currencyMinorScale: number
 } {
 	if (settings) {
-		const normalized = normalizeSalaryCurrency(settings)
+		const normalized = normalizeSalarySettings(settings)
 		return {
 			currencyCode: normalized.currencyCode,
 			currencyMinorScale: normalized.currencyMinorScale,
@@ -274,11 +453,7 @@ export function isSalaryMode (value: unknown): value is SalaryMode {
 	return value === 'hourly' || value === 'shift'
 }
 
-function isNonNegativeInt (value: unknown): value is number {
-	return typeof value === 'number' && Number.isInteger(value) && value >= 0
-}
-
-/** True when stored settings look structurally valid (currency optional/legacy). */
+/** True when stored settings look structurally valid (new fields optional). */
 export function isSalarySettings (value: unknown): value is SalarySettings {
 	if (!value || typeof value !== 'object') {
 		return false
@@ -314,7 +489,7 @@ export function isSalarySettings (value: unknown): value is SalarySettings {
 
 /**
  * Feature is on only when the user opted in and entered a rate for the
- * active mode. Disabled / empty settings must not show `0 ₽` as earnings.
+ * active mode. Disabled / empty settings must not show `0` as earnings.
  */
 export function isSalaryEnabled (
 	settings: SalarySettings | null,
@@ -330,10 +505,17 @@ export function isSalaryEnabled (
 
 function emptySlice (): DayPaySlice {
 	return {
+		scheduledMinutes: 0,
+		unpaidBreakMinutes: 0,
 		regularMinutes: 0,
 		regularShifts: 0,
+		paidDayMinutes: 0,
 		nightMinutes: 0,
 		nightShifts: 0,
+		weekendMinutes: 0,
+		weekendShifts: 0,
+		holidayMinutes: 0,
+		holidayShifts: 0,
 		overtimeMinutes: 0,
 		extraMinutes: 0,
 		extraShifts: 0,
@@ -341,9 +523,30 @@ function emptySlice (): DayPaySlice {
 }
 
 /**
- * Night kind for pay: overtime uses the cycle/base shift, never the
- * synthetic overtime overlay (which is kind `custom`). Extra shifts are
- * not auto-classified as night even if they reuse a night template.
+ * Resolve unpaid break minutes for one effective day.
+ * Priority: explicit shift.breakMinutes from override-built shift when
+ * settings defaults are unused; else shift-type map; else salary default;
+ * else legacy shift.breakMinutes.
+ */
+export function resolveUnpaidBreakMinutes (
+	day: EffectiveDay,
+	settings: SalarySettings,
+): number {
+	const shift = day.shift
+	const typeId = shift.id
+	const mapped = settings.shiftTypeBreakMinutes[typeId]
+	if (typeof mapped === 'number' && mapped >= 0) {
+		return mapped
+	}
+	if (settings.defaultUnpaidBreakMinutes > 0) {
+		return settings.defaultUnpaidBreakMinutes
+	}
+	return Math.max(0, shift.breakMinutes || 0)
+}
+
+/**
+ * Night kind for pay (legacy mode): overtime uses the cycle/base shift.
+ * Extra / custom overrides are not auto-classified as night.
  */
 function isNightPayShift (day: EffectiveDay): boolean {
 	const type = day.override?.type
@@ -356,12 +559,134 @@ function isNightPayShift (day: EffectiveDay): boolean {
 	return day.shift.kind === 'night'
 }
 
+function classifyCategoryPremium (input: {
+	date: string
+	paidMinutes: number
+	isNightShift: boolean
+	settings: SalarySettings
+}): Pick<
+	DayPaySlice,
+	| 'nightMinutes'
+	| 'nightShifts'
+	| 'weekendMinutes'
+	| 'weekendShifts'
+	| 'holidayMinutes'
+	| 'holidayShifts'
+	| 'paidDayMinutes'
+> {
+	const {
+		date,
+		paidMinutes,
+		isNightShift,
+		settings,
+	} = input
+	const result = {
+		nightMinutes: 0,
+		nightShifts: 0,
+		weekendMinutes: 0,
+		weekendShifts: 0,
+		holidayMinutes: 0,
+		holidayShifts: 0,
+		paidDayMinutes: paidMinutes,
+	}
+	if (paidMinutes <= 0) {
+		return result
+	}
+	// Mutual exclusion: night > holiday > weekend.
+	if (settings.nightBonusEnabled && isNightShift) {
+		result.nightMinutes = paidMinutes
+		result.nightShifts = 1
+		result.paidDayMinutes = 0
+		return result
+	}
+	if (
+		settings.holidayPremiumEnabled &&
+		isHolidayCivilDate(date, settings.holidayDates)
+	) {
+		result.holidayMinutes = paidMinutes
+		result.holidayShifts = 1
+		result.paidDayMinutes = 0
+		return result
+	}
+	if (settings.weekendPremiumEnabled && isWeekendCivilDate(date)) {
+		result.weekendMinutes = paidMinutes
+		result.weekendShifts = 1
+		result.paidDayMinutes = 0
+		return result
+	}
+	return result
+}
+
+function paidMinutesForTimedShift (
+	day: EffectiveDay,
+	settings: SalarySettings,
+	timedShift: { startTime: string; endTime: string; breakMinutes: number },
+): {
+	scheduledMinutes: number
+	unpaidBreakMinutes: number
+	paidMinutes: number
+	paidDayMinutes: number
+	nightMinutes: number
+} {
+	const scheduledMinutes = shiftDurationMinutes(
+		timedShift.startTime,
+		timedShift.endTime,
+	)
+	const unpaidBreakMinutes = Math.min(
+		resolveUnpaidBreakMinutes(
+			{
+				...day,
+				shift: { ...day.shift, ...timedShift },
+			},
+			settings,
+		),
+		scheduledMinutes,
+	)
+
+	if (settings.nightPayMode === 'interval') {
+		const split = splitScheduledNightDayMinutes({
+			startTime: timedShift.startTime,
+			endTime: timedShift.endTime,
+			nightStart: settings.nightIntervalStart,
+			nightEnd: settings.nightIntervalEnd,
+		})
+		const allocated = allocateUnpaidBreak({
+			dayMinutes: split.dayMinutes,
+			nightMinutes: split.nightMinutes,
+			unpaidBreakMinutes,
+			policy: settings.breakAllocation,
+		})
+		return {
+			scheduledMinutes,
+			unpaidBreakMinutes: allocated.unpaidBreakMinutes,
+			paidMinutes: allocated.paidDayMinutes + allocated.paidNightMinutes,
+			paidDayMinutes: allocated.paidDayMinutes,
+			nightMinutes: allocated.paidNightMinutes,
+		}
+	}
+
+	// Legacy whole-shift path — paid minutes match workDurationMinutes.
+	const paidMinutes = Math.max(0, scheduledMinutes - unpaidBreakMinutes)
+	const night = isNightPayShift(day)
+	return {
+		scheduledMinutes,
+		unpaidBreakMinutes,
+		paidMinutes,
+		paidDayMinutes: night ? 0 : paidMinutes,
+		nightMinutes: night ? paidMinutes : 0,
+	}
+}
+
 /**
  * Split one effective day into unpaid / regular / extra / overtime slices.
  * Vacation, sick and day-off overrides are unpaid here on purpose.
  */
-export function salarySliceForDay (day: EffectiveDay): DayPaySlice {
+export function salarySliceForDay (
+	day: EffectiveDay,
+	settings: SalarySettings = defaultSalarySettings(),
+): DayPaySlice {
 	const slice = emptySlice()
+	const normalized = normalizeSalarySettings(settings)
 	const type = day.override?.type
 	if (
 		type === 'vacation' ||
@@ -373,7 +698,19 @@ export function salarySliceForDay (day: EffectiveDay): DayPaySlice {
 	}
 
 	if (type === 'extraShift' && isEffectiveWorkDay(day)) {
-		slice.extraMinutes = workDurationMinutes(day.shift)
+		const start = day.shift.startTime
+		const end = day.shift.endTime
+		if (!start || !end) {
+			return slice
+		}
+		const timed = paidMinutesForTimedShift(day, normalized, {
+			startTime: start,
+			endTime: end,
+			breakMinutes: day.shift.breakMinutes,
+		})
+		slice.scheduledMinutes = timed.scheduledMinutes
+		slice.unpaidBreakMinutes = timed.unpaidBreakMinutes
+		slice.extraMinutes = timed.paidMinutes
 		slice.extraShifts = 1
 		return slice
 	}
@@ -381,16 +718,51 @@ export function salarySliceForDay (day: EffectiveDay): DayPaySlice {
 	if (type === 'overtime') {
 		const overtimeMinutes = day.override?.overtimeMinutes ?? 0
 		const baseIsWork = isWorkShift(day.baseShift)
-		const regularMinutes = baseIsWork
-			? workDurationMinutes(day.baseShift)
-			: 0
 		slice.overtimeMinutes = overtimeMinutes
-		slice.regularMinutes = regularMinutes
-		if (baseIsWork) {
+		if (
+			baseIsWork &&
+			day.baseShift.startTime &&
+			day.baseShift.endTime
+		) {
+			const timed = paidMinutesForTimedShift(
+				{ ...day, shift: day.baseShift },
+				normalized,
+				{
+					startTime: day.baseShift.startTime,
+					endTime: day.baseShift.endTime,
+					breakMinutes: day.baseShift.breakMinutes,
+				},
+			)
+			slice.scheduledMinutes = timed.scheduledMinutes
+			slice.unpaidBreakMinutes = timed.unpaidBreakMinutes
+			slice.regularMinutes = timed.paidMinutes
 			slice.regularShifts = 1
-			if (isNightPayShift(day)) {
-				slice.nightMinutes = regularMinutes
+			if (normalized.nightPayMode === 'interval') {
+				slice.nightMinutes = timed.nightMinutes
+				slice.nightShifts = timed.nightMinutes > 0 ? 1 : 0
+				const rest = classifyCategoryPremium({
+					date: day.date,
+					paidMinutes: timed.paidDayMinutes,
+					isNightShift: false,
+					settings: normalized,
+				})
+				slice.weekendMinutes = rest.weekendMinutes
+				slice.weekendShifts = rest.weekendShifts
+				slice.holidayMinutes = rest.holidayMinutes
+				slice.holidayShifts = rest.holidayShifts
+				slice.paidDayMinutes = rest.paidDayMinutes
+			} else if (isNightPayShift(day)) {
+				slice.nightMinutes = timed.paidMinutes
 				slice.nightShifts = 1
+				slice.paidDayMinutes = 0
+			} else {
+				const cats = classifyCategoryPremium({
+					date: day.date,
+					paidMinutes: timed.paidMinutes,
+					isNightShift: false,
+					settings: normalized,
+				})
+				Object.assign(slice, cats)
 			}
 		}
 		return slice
@@ -400,12 +772,66 @@ export function salarySliceForDay (day: EffectiveDay): DayPaySlice {
 		return slice
 	}
 
-	const regularMinutes = workDurationMinutes(day.shift)
-	slice.regularMinutes = regularMinutes
+	const start = day.shift.startTime
+	const end = day.shift.endTime
+	if (!start || !end) {
+		return slice
+	}
+
+	const timed = paidMinutesForTimedShift(day, normalized, {
+		startTime: start,
+		endTime: end,
+		breakMinutes: day.shift.breakMinutes,
+	})
+	slice.scheduledMinutes = timed.scheduledMinutes
+	slice.unpaidBreakMinutes = timed.unpaidBreakMinutes
+	slice.regularMinutes = timed.paidMinutes
 	slice.regularShifts = 1
-	if (isNightPayShift(day)) {
-		slice.nightMinutes = regularMinutes
+
+	if (normalized.nightPayMode === 'interval') {
+		slice.nightMinutes = timed.nightMinutes
+		slice.nightShifts =
+			normalized.nightBonusEnabled && timed.nightMinutes > 0 ? 1 : 0
+		const rest = classifyCategoryPremium({
+			date: day.date,
+			paidMinutes: timed.paidDayMinutes,
+			isNightShift: false,
+			settings: normalized,
+		})
+		slice.weekendMinutes = rest.weekendMinutes
+		slice.weekendShifts = rest.weekendShifts
+		slice.holidayMinutes = rest.holidayMinutes
+		slice.holidayShifts = rest.holidayShifts
+		slice.paidDayMinutes = rest.paidDayMinutes
+		// When night bonus disabled, fold night minutes back into day/weekend/holiday.
+		if (!normalized.nightBonusEnabled && timed.nightMinutes > 0) {
+			const folded = classifyCategoryPremium({
+				date: day.date,
+				paidMinutes: timed.nightMinutes,
+				isNightShift: false,
+				settings: normalized,
+			})
+			slice.nightMinutes = 0
+			slice.nightShifts = 0
+			slice.weekendMinutes += folded.weekendMinutes
+			slice.weekendShifts += folded.weekendShifts
+			slice.holidayMinutes += folded.holidayMinutes
+			slice.holidayShifts += folded.holidayShifts
+			slice.paidDayMinutes += folded.paidDayMinutes
+		}
+	} else if (isNightPayShift(day)) {
+		// Legacy: night-kind shifts always count as night minutes (bonus may be off).
+		slice.nightMinutes = timed.paidMinutes
 		slice.nightShifts = 1
+		slice.paidDayMinutes = 0
+	} else {
+		const cats = classifyCategoryPremium({
+			date: day.date,
+			paidMinutes: timed.paidMinutes,
+			isNightShift: false,
+			settings: normalized,
+		})
+		Object.assign(slice, cats)
 	}
 	return slice
 }
@@ -440,6 +866,17 @@ function payNightBonus (
 	return applyBps(nightBasePayMinor, settings.nightBonusBps)
 }
 
+function payCategoryPremium (
+	enabled: boolean,
+	bps: number,
+	basePayMinor: number,
+): number {
+	if (!enabled || basePayMinor <= 0 || bps <= 0) {
+		return 0
+	}
+	return applyBps(basePayMinor, bps)
+}
+
 /**
  * Aggregate estimated pay from `startDate` through `endDate` inclusive.
  * UI must not recompute money — only format these integer totals.
@@ -452,8 +889,9 @@ export function computeSalaryForPeriod (
 	endDate: string,
 ): SalaryTotals {
 	const totals = emptySalaryTotals()
+	const normalized = normalizeSalarySettings(settings)
 	const range = clampCivilRange(startDate, endDate)
-	if (!range || !isSalaryEnabled(settings)) {
+	if (!range || !isSalaryEnabled(normalized)) {
 		return totals
 	}
 
@@ -461,49 +899,79 @@ export function computeSalaryForPeriod (
 	for (let offset = 0; offset <= lastIndex; offset += 1) {
 		const date = addCalendarDays(range.startDate, offset)
 		const day = getEffectiveDay(schedule, date, overrides)
-		const slice = salarySliceForDay(day)
+		const slice = salarySliceForDay(day, normalized)
+		totals.scheduledMinutes += slice.scheduledMinutes
+		totals.unpaidBreakMinutes += slice.unpaidBreakMinutes
 		totals.regularMinutes += slice.regularMinutes
 		totals.regularShifts += slice.regularShifts
+		totals.paidDayMinutes += slice.paidDayMinutes
 		totals.nightMinutes += slice.nightMinutes
 		totals.nightShifts += slice.nightShifts
+		totals.weekendMinutes += slice.weekendMinutes
+		totals.weekendShifts += slice.weekendShifts
+		totals.holidayMinutes += slice.holidayMinutes
+		totals.holidayShifts += slice.holidayShifts
 		totals.overtimeMinutes += slice.overtimeMinutes
 		totals.extraShiftMinutes += slice.extraMinutes
 		totals.extraShifts += slice.extraShifts
 	}
 
-	if (settings.mode === 'hourly') {
+	if (normalized.mode === 'hourly') {
 		totals.regularPayMinor = payForMinutes(
 			totals.regularMinutes,
-			settings.hourlyRateMinor,
+			normalized.hourlyRateMinor,
 		)
 		totals.nightBonusMinor = payNightBonus(
-			settings,
-			payForMinutes(totals.nightMinutes, settings.hourlyRateMinor),
+			normalized,
+			payForMinutes(totals.nightMinutes, normalized.hourlyRateMinor),
+		)
+		totals.weekendPremiumMinor = payCategoryPremium(
+			normalized.weekendPremiumEnabled,
+			normalized.weekendPremiumBps,
+			payForMinutes(totals.weekendMinutes, normalized.hourlyRateMinor),
+		)
+		totals.holidayPremiumMinor = payCategoryPremium(
+			normalized.holidayPremiumEnabled,
+			normalized.holidayPremiumBps,
+			payForMinutes(totals.holidayMinutes, normalized.hourlyRateMinor),
 		)
 		totals.extraShiftPayMinor = applyMultiplier(
 			payForMinutes(
 				totals.extraShiftMinutes,
-				settings.hourlyRateMinor,
+				normalized.hourlyRateMinor,
 			),
-			settings.extraShiftMultiplierHundredths,
+			normalized.extraShiftMultiplierHundredths,
 		)
 	} else {
+		// Fixed per-shift: unpaid breaks do not reduce the agreed shift payment.
 		totals.regularPayMinor =
-			totals.regularShifts * settings.shiftRateMinor
+			totals.regularShifts * normalized.shiftRateMinor
 		totals.nightBonusMinor = payNightBonus(
-			settings,
-			totals.nightShifts * settings.shiftRateMinor,
+			normalized,
+			totals.nightShifts * normalized.shiftRateMinor,
+		)
+		totals.weekendPremiumMinor = payCategoryPremium(
+			normalized.weekendPremiumEnabled,
+			normalized.weekendPremiumBps,
+			totals.weekendShifts * normalized.shiftRateMinor,
+		)
+		totals.holidayPremiumMinor = payCategoryPremium(
+			normalized.holidayPremiumEnabled,
+			normalized.holidayPremiumBps,
+			totals.holidayShifts * normalized.shiftRateMinor,
 		)
 		totals.extraShiftPayMinor = applyMultiplier(
-			totals.extraShifts * settings.shiftRateMinor,
-			settings.extraShiftMultiplierHundredths,
+			totals.extraShifts * normalized.shiftRateMinor,
+			normalized.extraShiftMultiplierHundredths,
 		)
 	}
 
-	totals.overtimePayMinor = payOvertime(settings, totals.overtimeMinutes)
+	totals.overtimePayMinor = payOvertime(normalized, totals.overtimeMinutes)
 	totals.totalPayMinor =
 		totals.regularPayMinor +
 		totals.nightBonusMinor +
+		totals.weekendPremiumMinor +
+		totals.holidayPremiumMinor +
 		totals.overtimePayMinor +
 		totals.extraShiftPayMinor
 	return totals
@@ -513,32 +981,39 @@ const PREVIEW_SHIFT_MINUTES = 12 * 60
 
 /** Short settings preview for a 12-hour sample shift. */
 export function formatSalaryPreview (settings: SalarySettings): string[] {
+	const normalized = normalizeSalarySettings(settings)
 	const lines: string[] = []
-	if (settings.mode === 'hourly' && settings.hourlyRateMinor > 0) {
-		const base = payForMinutes(
-			PREVIEW_SHIFT_MINUTES,
-			settings.hourlyRateMinor,
+	if (normalized.mode === 'hourly' && normalized.hourlyRateMinor > 0) {
+		const paid = Math.max(
+			0,
+			PREVIEW_SHIFT_MINUTES - normalized.defaultUnpaidBreakMinutes,
 		)
+		const base = payForMinutes(paid, normalized.hourlyRateMinor)
 		lines.push(
-			`При ставке ${formatRublesFromMinor(settings.hourlyRateMinor)}/ч ` +
+			`При ставке ${formatRublesFromMinor(normalized.hourlyRateMinor)}/ч ` +
 				`смена 12 ч ≈ ${formatRublesFromMinor(base)}`,
 		)
-		if (settings.nightBonusEnabled && settings.nightBonusBps > 0) {
-			const night = base + applyBps(base, settings.nightBonusBps)
+		if (normalized.nightBonusEnabled && normalized.nightBonusBps > 0) {
+			const night = base + applyBps(base, normalized.nightBonusBps)
 			lines.push(`Ночная 12 ч ≈ ${formatRublesFromMinor(night)}`)
 		}
 		return lines
 	}
-	if (settings.mode === 'shift' && settings.shiftRateMinor > 0) {
+	if (normalized.mode === 'shift' && normalized.shiftRateMinor > 0) {
 		lines.push(
-			`Смена ≈ ${formatRublesFromMinor(settings.shiftRateMinor)}`,
+			`Смена ≈ ${formatRublesFromMinor(normalized.shiftRateMinor)}`,
 		)
-		if (settings.nightBonusEnabled && settings.nightBonusBps > 0) {
+		if (normalized.nightBonusEnabled && normalized.nightBonusBps > 0) {
 			const night =
-				settings.shiftRateMinor +
-				applyBps(settings.shiftRateMinor, settings.nightBonusBps)
+				normalized.shiftRateMinor +
+				applyBps(normalized.shiftRateMinor, normalized.nightBonusBps)
 			lines.push(`Ночная смена ≈ ${formatRublesFromMinor(night)}`)
 		}
 	}
 	return lines
+}
+
+/** Test helper — mirrors legacy workDurationMinutes when settings are default. */
+export function legacyCompatiblePaidMinutes (day: EffectiveDay): number {
+	return workDurationMinutes(day.shift)
 }

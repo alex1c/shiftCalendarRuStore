@@ -864,6 +864,31 @@ export const id: MessageCatalog = {
 	'ics.description.hours': '{start}–{end}',
 	// End Phase 5.4 image + ICS export
 
+	// Phase 5.5 salary breaks / premiums
+	'salary.breakSection': 'Istirahat tidak dibayar',
+	'salary.defaultUnpaidBreak': 'Istirahat default (menit)',
+	'salary.breakHintHourly': 'Upah per jam memakai waktu dibayar setelah istirahat.',
+	'salary.breakHintShift': 'Tarif tetap per shift tidak dikurangi oleh istirahat.',
+	'salary.breakInvalid': 'Masukkan bilangan bulat ≥ 0.',
+	'salary.advancedShow': 'Kompensasi lanjutan',
+	'salary.advancedHide': 'Sembunyikan kompensasi lanjutan',
+	'salary.weekendPremium': 'Premi akhir pekan',
+	'salary.weekendPremiumPercent': 'Premi akhir pekan (%)',
+	'salary.premiumStackHint': 'Premi tidak ditumpuk pada jam yang sama: malam lebih diutamakan.',
+	'salary.scheduledDays': 'Hari kerja terjadwal',
+	'salary.scheduledHours': 'Jam terjadwal',
+	'salary.unpaidBreakHours': 'Jam istirahat tidak dibayar',
+	'salary.paidHours': 'Jam kerja dibayar',
+	'salary.paidNightHours': 'Jam malam dibayar',
+	'salary.overtimeHours': 'Jam lembur',
+	'salary.weekend': 'Bayaran premi akhir pekan',
+	'salary.holiday': 'Bayaran premi hari libur',
+	'salary.holidayPremium': 'Premi hari libur',
+	'salary.holidayPremiumPercent': 'Premi hari libur (%)',
+	'salary.holidayDates': 'Tanggal libur (TTTT-BB-HH)',
+	'salary.holidayDatesInvalid': 'Gunakan tanggal TTTT-BB-HH dipisah koma.',
+	// End Phase 5.5 salary breaks / premiums
+
 	// End Phase 5.1 international templates
 
 }

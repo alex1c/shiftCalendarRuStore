@@ -866,6 +866,31 @@ export const de: MessageCatalog = {
 	'ics.description.hours': '{start}–{end}',
 	// End Phase 5.4 image + ICS export
 
+	// Phase 5.5 salary breaks / premiums
+	'salary.breakSection': 'Unbezahlte Pausen',
+	'salary.defaultUnpaidBreak': 'Standardpause (Minuten)',
+	'salary.breakHintHourly': 'Stundenlohn gilt für bezahlte Zeit nach Abzug unbezahlter Pausen.',
+	'salary.breakHintShift': 'Feste Schichtpauschale wird durch Pausen nicht gekürzt.',
+	'salary.breakInvalid': 'Gib eine ganze Zahl ≥ 0 ein.',
+	'salary.advancedShow': 'Erweiterte Vergütung',
+	'salary.advancedHide': 'Erweiterte Vergütung ausblenden',
+	'salary.weekendPremium': 'Wochenendzuschlag',
+	'salary.weekendPremiumPercent': 'Wochenendzuschlag (%)',
+	'salary.premiumStackHint': 'Zuschläge stapeln sich nicht auf denselben Stunden: Nacht vor Feiertag und Wochenende.',
+	'salary.scheduledDays': 'Geplante Arbeitstage',
+	'salary.scheduledHours': 'Geplante Stunden',
+	'salary.unpaidBreakHours': 'Unbezahlte Pausen',
+	'salary.paidHours': 'Bezahlte Arbeitsstunden',
+	'salary.paidNightHours': 'Bezahlte Nachtstunden',
+	'salary.overtimeHours': 'Überstunden',
+	'salary.weekend': 'Wochenendzuschlag (Betrag)',
+	'salary.holiday': 'Feiertagszuschlag (Betrag)',
+	'salary.holidayPremium': 'Feiertagszuschlag',
+	'salary.holidayPremiumPercent': 'Feiertagszuschlag (%)',
+	'salary.holidayDates': 'Feiertage (JJJJ-MM-TT)',
+	'salary.holidayDatesInvalid': 'Daten als JJJJ-MM-TT, getrennt durch Kommas.',
+	// End Phase 5.5 salary breaks / premiums
+
 	// End Phase 5.1 international templates
 
 }
