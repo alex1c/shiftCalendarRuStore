@@ -81,6 +81,7 @@ export const ptBR: MessageCatalog = {
 	'calendar.shareImage': 'Imagem',
 	'calendar.empty': 'Adicione uma escala para ver seus turnos.',
 	'calendar.compareSchedules': 'Comparar duas escalas',
+	'calendar.shareA11y': 'Compartilhar escala',
 
 	// Today
 	'today.title': 'Hoje',
@@ -830,6 +831,38 @@ export const ptBR: MessageCatalog = {
 	'compare.vacation': 'Férias',
 	'compare.sick': 'Atestado (não conta como folga em comum)',
 	// End Phase 5.3 compare schedules
+
+	// Phase 5.4 image + ICS export
+	'export.formatLabel': 'Formato',
+	'export.formatIcs': 'Arquivo de calendário (ICS)',
+	'export.periodHint': 'Exportando {month}',
+	'export.icsPeriod': 'Período ICS',
+	'export.preset.current_month': 'Mês atual',
+	'export.preset.next_3_months': 'Próximos 3 meses',
+	'export.preset.next_6_months': 'Próximos 6 meses',
+	'export.preset.next_12_months': 'Próximos 12 meses',
+	'export.icsLeaveDefault': 'Folgas, férias e atestados ficam excluídos por padrão.',
+	'export.icsNotSync': 'É uma exportação de arquivo, não sincronização ao vivo. Reimportar pode criar duplicatas.',
+	'export.imagePreview': 'Prévia da imagem',
+	'export.imagePrivacy': 'Salário e notas privadas não são incluídos.',
+	'export.pdfHint': 'Cria um PDF imprimível do mês selecionado.',
+	'export.combinedHint': 'Exportação combinada: {a} + {b}',
+	'export.shareAction': 'Criar e compartilhar',
+	'export.working': 'Preparando…',
+	'export.failed': 'Não foi possível criar a exportação.',
+	'export.abortedWipe': 'Exportação cancelada: dados locais apagados.',
+	'export.rangeInvalid': 'Escolha um intervalo de no máximo {days} dias.',
+	'export.rangeMax': 'Máximo ICS: {days} dias',
+	'export.shareImageTitle': 'Compartilhar imagem da escala',
+	'export.shareIcsTitle': 'Compartilhar arquivo de calendário',
+	'export.brandLine': '{name}',
+	'export.shareMessage': '{name} — {url}',
+	'export.shareCompareImage': 'Compartilhar imagem da comparação',
+	'ics.summary.vacation': 'Férias',
+	'ics.summary.sick': 'Atestado',
+	'ics.summary.dayOff': 'Folga',
+	'ics.description.hours': '{start}–{end}',
+	// End Phase 5.4 image + ICS export
 
 	// End Phase 5.1 international templates
 

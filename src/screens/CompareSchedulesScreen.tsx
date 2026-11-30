@@ -275,6 +275,23 @@ export function CompareSchedulesScreen ({ navigation }: Props) {
 			<Text style={[styles.disclaimer, { color: colors.textTertiary }]}>
 				{t('compare.scheduleDayDisclaimer')}
 			</Text>
+			{first && second ? (
+				<SecondaryLink
+					label={t('export.shareCompareImage')}
+					onPress={() => {
+						navigation.getParent()?.navigate('Calendar', {
+							screen: 'ShareExport',
+							params: {
+								year: visible.year,
+								month: visible.month,
+								combined: true,
+								peerId: second.id,
+								profileId: first.id,
+							},
+						})
+					}}
+				/>
+			) : null}
 
 			<SurfaceCard style={styles.card}>
 				<Text style={[styles.label, { color: colors.textSecondary }]}>

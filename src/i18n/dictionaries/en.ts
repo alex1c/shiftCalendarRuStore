@@ -81,6 +81,7 @@ export const en: MessageCatalog = {
 	'calendar.shareImage': 'Image',
 	'calendar.empty': 'Add a schedule to see your shifts.',
 	'calendar.compareSchedules': 'Compare two schedules',
+	'calendar.shareA11y': 'Share schedule',
 
 	// Today
 	'today.title': 'Today',
@@ -825,6 +826,40 @@ export const en: MessageCatalog = {
 	'compare.vacation': 'Vacation',
 	'compare.sick': 'Sick leave (not counted as a common day off)',
 	// End Phase 5.3 compare schedules
+
+	// Phase 5.4 image + ICS export
+	'export.formatLabel': 'Format',
+	'export.formatIcs': 'Calendar file (ICS)',
+	'export.periodHint': 'Exporting {month}',
+	'export.icsPeriod': 'ICS period',
+	'export.preset.current_month': 'Current month',
+	'export.preset.next_3_months': 'Next 3 months',
+	'export.preset.next_6_months': 'Next 6 months',
+	'export.preset.next_12_months': 'Next 12 months',
+	'export.icsLeaveDefault':
+		'Days off, vacation and sick leave are excluded by default.',
+	'export.icsNotSync':
+		'This is a file export, not live calendar sync. Re-importing may create duplicates.',
+	'export.imagePreview': 'Image preview',
+	'export.imagePrivacy': 'Salary and private notes are not included.',
+	'export.pdfHint': 'Creates a printable PDF of the selected month.',
+	'export.combinedHint': 'Combined export: {a} + {b}',
+	'export.shareAction': 'Create and share',
+	'export.working': 'Preparing…',
+	'export.failed': 'Could not create the export.',
+	'export.abortedWipe': 'Export cancelled because local data was cleared.',
+	'export.rangeInvalid': 'Choose a range of at most {days} days.',
+	'export.rangeMax': 'ICS maximum range: {days} days',
+	'export.shareImageTitle': 'Share schedule image',
+	'export.shareIcsTitle': 'Share calendar file',
+	'export.brandLine': '{name}',
+	'export.shareMessage': '{name} — {url}',
+	'export.shareCompareImage': 'Share comparison image',
+	'ics.summary.vacation': 'Vacation',
+	'ics.summary.sick': 'Sick leave',
+	'ics.summary.dayOff': 'Day off',
+	'ics.description.hours': '{start}–{end}',
+	// End Phase 5.4 image + ICS export
 
 	// End Phase 5.1 international templates
 

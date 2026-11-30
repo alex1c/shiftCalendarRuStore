@@ -81,6 +81,7 @@ export const tr: MessageCatalog = {
 	'calendar.shareImage': 'Görsel',
 	'calendar.empty': 'Vardiyalarınızı görmek için bir program ekleyin.',
 	'calendar.compareSchedules': 'İki programı karşılaştır',
+	'calendar.shareA11y': 'Programı paylaş',
 
 	// Today
 	'today.title': 'Bugün',
@@ -829,6 +830,38 @@ export const tr: MessageCatalog = {
 	'compare.vacation': 'İzin',
 	'compare.sick': 'Rapor (ortak izin sayılmaz)',
 	// End Phase 5.3 compare schedules
+
+	// Phase 5.4 image + ICS export
+	'export.formatLabel': 'Biçim',
+	'export.formatIcs': 'Takvim dosyası (ICS)',
+	'export.periodHint': 'Dışa aktarma: {month}',
+	'export.icsPeriod': 'ICS dönemi',
+	'export.preset.current_month': 'Bu ay',
+	'export.preset.next_3_months': 'Sonraki 3 ay',
+	'export.preset.next_6_months': 'Sonraki 6 ay',
+	'export.preset.next_12_months': 'Sonraki 12 ay',
+	'export.icsLeaveDefault': 'İzin günleri, izin ve rapor varsayılan olarak hariç tutulur.',
+	'export.icsNotSync': 'Bu bir dosya dışa aktarmasıdır, canlı senkronizasyon değil. Yeniden içe aktarma kopyalar oluşturabilir.',
+	'export.imagePreview': 'Görüntü önizlemesi',
+	'export.imagePrivacy': 'Maaş ve özel notlar dahil edilmez.',
+	'export.pdfHint': 'Seçilen ayın yazdırılabilir PDF’sini oluşturur.',
+	'export.combinedHint': 'Birleşik dışa aktarma: {a} + {b}',
+	'export.shareAction': 'Oluştur ve paylaş',
+	'export.working': 'Hazırlanıyor…',
+	'export.failed': 'Dışa aktarma oluşturulamadı.',
+	'export.abortedWipe': 'Dışa aktarma iptal: yerel veriler silindi.',
+	'export.rangeInvalid': 'En fazla {days} günlük bir aralık seçin.',
+	'export.rangeMax': 'ICS üst sınırı: {days} gün',
+	'export.shareImageTitle': 'Program görüntüsünü paylaş',
+	'export.shareIcsTitle': 'Takvim dosyasını paylaş',
+	'export.brandLine': '{name}',
+	'export.shareMessage': '{name} — {url}',
+	'export.shareCompareImage': 'Karşılaştırma görüntüsünü paylaş',
+	'ics.summary.vacation': 'İzin',
+	'ics.summary.sick': 'Rapor',
+	'ics.summary.dayOff': 'İzin günü',
+	'ics.description.hours': '{start}–{end}',
+	// End Phase 5.4 image + ICS export
 
 	// End Phase 5.1 international templates
 

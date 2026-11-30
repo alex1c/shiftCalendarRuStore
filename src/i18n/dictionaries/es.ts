@@ -81,6 +81,7 @@ export const es: MessageCatalog = {
 	'calendar.shareImage': 'Imagen',
 	'calendar.empty': 'Añade un horario para ver tus turnos.',
 	'calendar.compareSchedules': 'Comparar dos horarios',
+	'calendar.shareA11y': 'Compartir horario',
 
 	// Today
 	'today.title': 'Hoy',
@@ -828,6 +829,38 @@ export const es: MessageCatalog = {
 	'compare.vacation': 'Vacaciones',
 	'compare.sick': 'Baja médica (no cuenta como día libre en común)',
 	// End Phase 5.3 compare schedules
+
+	// Phase 5.4 image + ICS export
+	'export.formatLabel': 'Formato',
+	'export.formatIcs': 'Archivo de calendario (ICS)',
+	'export.periodHint': 'Exportando {month}',
+	'export.icsPeriod': 'Periodo ICS',
+	'export.preset.current_month': 'Mes actual',
+	'export.preset.next_3_months': 'Próximos 3 meses',
+	'export.preset.next_6_months': 'Próximos 6 meses',
+	'export.preset.next_12_months': 'Próximos 12 meses',
+	'export.icsLeaveDefault': 'Los días libres, vacaciones y bajas médicas se excluyen por defecto.',
+	'export.icsNotSync': 'Es una exportación de archivo, no una sincronización en vivo. Volver a importar puede crear duplicados.',
+	'export.imagePreview': 'Vista previa de la imagen',
+	'export.imagePrivacy': 'No se incluyen salario ni notas privadas.',
+	'export.pdfHint': 'Crea un PDF imprimible del mes seleccionado.',
+	'export.combinedHint': 'Exportación combinada: {a} + {b}',
+	'export.shareAction': 'Crear y compartir',
+	'export.working': 'Preparando…',
+	'export.failed': 'No se pudo crear la exportación.',
+	'export.abortedWipe': 'Exportación cancelada: se borraron los datos locales.',
+	'export.rangeInvalid': 'Elige un rango de como máximo {days} días.',
+	'export.rangeMax': 'Máximo ICS: {days} días',
+	'export.shareImageTitle': 'Compartir imagen del horario',
+	'export.shareIcsTitle': 'Compartir archivo de calendario',
+	'export.brandLine': '{name}',
+	'export.shareMessage': '{name} — {url}',
+	'export.shareCompareImage': 'Compartir imagen de comparación',
+	'ics.summary.vacation': 'Vacaciones',
+	'ics.summary.sick': 'Baja médica',
+	'ics.summary.dayOff': 'Día libre',
+	'ics.description.hours': '{start}–{end}',
+	// End Phase 5.4 image + ICS export
 
 	// End Phase 5.1 international templates
 

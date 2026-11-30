@@ -81,6 +81,7 @@ export const fr: MessageCatalog = {
 	'calendar.shareImage': 'Image',
 	'calendar.empty': 'Ajoutez un planning pour voir vos postes.',
 	'calendar.compareSchedules': 'Comparer deux plannings',
+	'calendar.shareA11y': 'Partager le planning',
 
 	// Today
 	'today.title': 'Aujourd’hui',
@@ -831,6 +832,38 @@ export const fr: MessageCatalog = {
 	'compare.vacation': 'Congés',
 	'compare.sick': 'Arrêt maladie (non compté comme repos commun)',
 	// End Phase 5.3 compare schedules
+
+	// Phase 5.4 image + ICS export
+	'export.formatLabel': 'Format',
+	'export.formatIcs': 'Fichier calendrier (ICS)',
+	'export.periodHint': 'Export : {month}',
+	'export.icsPeriod': 'Période ICS',
+	'export.preset.current_month': 'Mois en cours',
+	'export.preset.next_3_months': '3 prochains mois',
+	'export.preset.next_6_months': '6 prochains mois',
+	'export.preset.next_12_months': '12 prochains mois',
+	'export.icsLeaveDefault': 'Les jours de repos, congés et arrêts maladie sont exclus par défaut.',
+	'export.icsNotSync': 'Il s’agit d’un export de fichier, pas d’une synchronisation. Réimporter peut créer des doublons.',
+	'export.imagePreview': 'Aperçu de l’image',
+	'export.imagePrivacy': 'Salaire et notes privées exclus.',
+	'export.pdfHint': 'Crée un PDF imprimable du mois sélectionné.',
+	'export.combinedHint': 'Export combiné : {a} + {b}',
+	'export.shareAction': 'Créer et partager',
+	'export.working': 'Préparation…',
+	'export.failed': 'Impossible de créer l’export.',
+	'export.abortedWipe': 'Export annulé : données locales effacées.',
+	'export.rangeInvalid': 'Choisissez une période de {days} jours maximum.',
+	'export.rangeMax': 'Maximum ICS : {days} jours',
+	'export.shareImageTitle': 'Partager l’image du planning',
+	'export.shareIcsTitle': 'Partager le fichier calendrier',
+	'export.brandLine': '{name}',
+	'export.shareMessage': '{name} — {url}',
+	'export.shareCompareImage': 'Partager l\'image de comparaison',
+	'ics.summary.vacation': 'Congés',
+	'ics.summary.sick': 'Arrêt maladie',
+	'ics.summary.dayOff': 'Repos',
+	'ics.description.hours': '{start}–{end}',
+	// End Phase 5.4 image + ICS export
 
 	// End Phase 5.1 international templates
 

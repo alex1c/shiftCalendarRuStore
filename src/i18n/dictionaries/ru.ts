@@ -78,6 +78,7 @@ export const ru = {
 	'calendar.shareImage': 'Изображение',
 	'calendar.empty': 'Добавьте график, чтобы видеть смены.',
 	'calendar.compareSchedules': 'Сравнить два графика',
+	'calendar.shareA11y': 'Поделиться графиком',
 
 	// Today
 	'today.title': 'Сегодня',
@@ -825,6 +826,40 @@ export const ru = {
 	'compare.vacation': 'Отпуск',
 	'compare.sick': 'Больничный (не считается общим выходным)',
 	// End Phase 5.3 compare schedules
+
+	// Phase 5.4 image + ICS export
+	'export.formatLabel': 'Формат',
+	'export.formatIcs': 'Файл календаря (ICS)',
+	'export.periodHint': 'Экспорт: {month}',
+	'export.icsPeriod': 'Период ICS',
+	'export.preset.current_month': 'Текущий месяц',
+	'export.preset.next_3_months': 'Следующие 3 месяца',
+	'export.preset.next_6_months': 'Следующие 6 месяцев',
+	'export.preset.next_12_months': 'Следующие 12 месяцев',
+	'export.icsLeaveDefault':
+		'Выходные, отпуск и больничный по умолчанию не включаются.',
+	'export.icsNotSync':
+		'Это выгрузка файла, а не синхронизация календаря. Повторный импорт может создать дубликаты.',
+	'export.imagePreview': 'Предпросмотр изображения',
+	'export.imagePrivacy': 'Зарплата и личные заметки не включаются.',
+	'export.pdfHint': 'Создаёт PDF выбранного месяца для печати.',
+	'export.combinedHint': 'Совместный экспорт: {a} + {b}',
+	'export.shareAction': 'Создать и поделиться',
+	'export.working': 'Готовим…',
+	'export.failed': 'Не удалось создать экспорт.',
+	'export.abortedWipe': 'Экспорт отменён: локальные данные очищены.',
+	'export.rangeInvalid': 'Выберите период не длиннее {days} дн.',
+	'export.rangeMax': 'Максимум для ICS: {days} дн.',
+	'export.shareImageTitle': 'Поделиться изображением графика',
+	'export.shareIcsTitle': 'Поделиться файлом календаря',
+	'export.brandLine': '{name}',
+	'export.shareMessage': '{name} — {url}',
+	'export.shareCompareImage': 'Поделиться сравнением (изображение)',
+	'ics.summary.vacation': 'Отпуск',
+	'ics.summary.sick': 'Больничный',
+	'ics.summary.dayOff': 'Выходной',
+	'ics.description.hours': '{start}–{end}',
+	// End Phase 5.4 image + ICS export
 
 	// End Phase 5.1 international templates
 

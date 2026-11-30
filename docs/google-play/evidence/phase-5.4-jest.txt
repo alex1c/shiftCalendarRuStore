@@ -1,0 +1,303 @@
+﻿
+> shiftcalendarrustore@1.0.2 test
+> jest --ci
+
+node.exe : PASS tests/domain/export-ics.test.ts
+строка:1 знак:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (PASS tests/domain/export-ics.test.ts:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+PASS tests/domain/export-image-model.test.ts
+PASS tests/domain/export-range.test.ts
+PASS tests/widgets/build-snapshot.test.ts
+PASS tests/widgets/snapshot-perf.test.ts
+  ● Console
+
+    console.log
+      [widget-snapshot-perf] profiles=1 bytes=130096 ms=121
+
+      at Object.log (tests/widgets/snapshot-perf.test.ts:52:11)
+
+    console.log
+      [widget-snapshot-perf] profiles=3 bytes=373179 ms=171
+
+      at Object.log (tests/widgets/snapshot-perf.test.ts:73:11)
+
+PASS tests/privacy/phase43-reset-coordination.test.ts
+PASS tests/widgets/widget-wipe.test.ts
+PASS tests/export/share-controller.test.ts
+PASS tests/export/ics-wipe-abort.test.ts
+PASS tests/features/app-bootstrap.test.ts
+PASS tests/domain/compare-schedules.test.ts
+PASS tests/storage/compare-preferences.test.ts
+PASS tests/widgets/contrast.test.ts
+PASS tests/i18n/salary-authoritative-denomination.test.ts
+PASS tests/ads/production-identity-gates.test.ts
+PASS tests/privacy/clear-local-data-orchestration.test.ts
+PASS tests/i18n/salary-currency-integrity.test.ts
+PASS tests/plugins/android-privacy-plugins.test.ts
+PASS tests/ads/interstitial-policy.test.ts
+PASS tests/privacy/consent.test.ts
+PASS tests/domain/export-calendar.test.ts
+PASS tests/storage/backup.test.ts
+PASS tests/i18n/plural-all-locales.test.ts
+PASS tests/domain/format.test.ts
+PASS tests/analytics/privacy.test.ts
+PASS tests/i18n/catalog-parity.test.ts
+PASS tests/domain/cycle.test.ts
+PASS tests/privacy/consent-wipe-readiness.test.ts
+PASS tests/i18n/format-plural-backup.test.ts
+PASS tests/domain/notifications.test.ts
+PASS tests/domain/salary.test.ts
+PASS tests/learning/tutorial.test.ts
+PASS tests/config/store.test.ts
+PASS tests/storage/salary.test.ts
+PASS tests/domain/today.test.ts
+PASS tests/domain/custom.test.ts
+PASS tests/domain/stats.test.ts
+PASS tests/i18n/pdf-notifications-locale.test.ts
+PASS tests/storage/schedule.test.ts
+PASS tests/privacy/regional-ads-policy.test.ts
+PASS tests/ads/qa-build-gates.test.ts
+PASS tests/i18n/pdf-summary-semantics.test.ts
+PASS tests/domain/schedule-templates/catalog.test.ts
+PASS tests/storage/notifications.test.ts
+PASS tests/domain/profiles.test.ts
+PASS tests/privacy/clear-local-data-memory.test.ts
+PASS tests/notifications/cancel-shift-reminders-result.test.ts
+  ● Console
+
+    console.warn
+      [notifications] cancel pending failed Error: enum_failed
+          at Object.<anonymous> (D:\petProject\shiftCalendarRuStore\tests\notifications\cancel-shift-reminders-result.t
+est.ts:31:27)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerato
+r.js:3:17)
+          at _next (D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerator.js:17:9)
+          at D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerator.js:22:7
+          at new Promise (<anonymous>)
+          at Object.<anonymous> (D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerato
+r.js:14:12)
+          at Promise.then.completed (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\utils.js:298:28)
+          at new Promise (<anonymous>)
+          at callAsyncCircusFn (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\utils.js:231:10)
+          at _callCircusTest (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:316:40)
+          at processTicksAndRejections (node:internal/process/task_queues:104:5)
+          at _runTest (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:252:3)
+          at _runTestsForDescribeBlock (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:126:9)
+          at _runTestsForDescribeBlock (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:121:9)
+          at run (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:71:3)
+          at runAndTransformResultsToJestFormat (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\lega
+cy-code-todo-rewrite\jestAdapterInit.js:122:21)
+          at jestAdapter (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\legacy-code-todo-rewrite\je
+stAdapter.js:79:19)
+          at runTestInternal (D:\petProject\shiftCalendarRuStore\node_modules\jest-runner\build\runTest.js:367:16)
+          at runTest (D:\petProject\shiftCalendarRuStore\node_modules\jest-runner\build\runTest.js:444:34)
+          at Object.worker (D:\petProject\shiftCalendarRuStore\node_modules\jest-runner\build\testWorker.js:106:12)
+
+      165 | 		return { ok: true }
+      166 | 	} catch (error) {
+    > 167 | 		console.warn('[notifications] cancel pending failed', error)
+          | 		        ^
+      168 | 		try {
+      169 | 			await Notifications.cancelAllScheduledNotificationsAsync()
+      170 | 			// Fallback cleared the queue — treat as definitive success.
+
+      at warn (src/notifications/NotificationService.ts:167:11)
+          at Generator.throw (<anonymous>)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _throw (node_modules/@babel/runtime/helpers/asyncToGenerator.js:20:9)
+
+    console.warn
+      [notifications] cancel-all fallback failed Error: fallback_failed
+          at Object.<anonymous> (D:\petProject\shiftCalendarRuStore\tests\notifications\cancel-shift-reminders-result.t
+est.ts:34:27)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerato
+r.js:3:17)
+          at _next (D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerator.js:17:9)
+          at D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerator.js:22:7
+          at new Promise (<anonymous>)
+          at Object.<anonymous> (D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerato
+r.js:14:12)
+          at Promise.then.completed (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\utils.js:298:28)
+          at new Promise (<anonymous>)
+          at callAsyncCircusFn (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\utils.js:231:10)
+          at _callCircusTest (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:316:40)
+          at processTicksAndRejections (node:internal/process/task_queues:104:5)
+          at _runTest (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:252:3)
+          at _runTestsForDescribeBlock (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:126:9)
+          at _runTestsForDescribeBlock (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:121:9)
+          at run (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:71:3)
+          at runAndTransformResultsToJestFormat (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\lega
+cy-code-todo-rewrite\jestAdapterInit.js:122:21)
+          at jestAdapter (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\legacy-code-todo-rewrite\je
+stAdapter.js:79:19)
+          at runTestInternal (D:\petProject\shiftCalendarRuStore\node_modules\jest-runner\build\runTest.js:367:16)
+          at runTest (D:\petProject\shiftCalendarRuStore\node_modules\jest-runner\build\runTest.js:444:34)
+          at Object.worker (D:\petProject\shiftCalendarRuStore\node_modules\jest-runner\build\testWorker.js:106:12)
+
+      171 | 			return { ok: true }
+      172 | 		} catch (fallbackError) {
+    > 173 | 			console.warn(
+          | 			        ^
+      174 | 				'[notifications] cancel-all fallback failed',
+      175 | 				fallbackError,
+      176 | 			)
+
+      at warn (src/notifications/NotificationService.ts:173:12)
+          at Generator.throw (<anonymous>)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _throw (node_modules/@babel/runtime/helpers/asyncToGenerator.js:20:9)
+
+    console.warn
+      [notifications] cancel pending failed Error: enum_failed
+          at Object.<anonymous> (D:\petProject\shiftCalendarRuStore\tests\notifications\cancel-shift-reminders-result.t
+est.ts:44:27)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerato
+r.js:3:17)
+          at _next (D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerator.js:17:9)
+          at D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerator.js:22:7
+          at new Promise (<anonymous>)
+          at Object.<anonymous> (D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerato
+r.js:14:12)
+          at Promise.then.completed (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\utils.js:298:28)
+          at new Promise (<anonymous>)
+          at callAsyncCircusFn (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\utils.js:231:10)
+          at _callCircusTest (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:316:40)
+          at processTicksAndRejections (node:internal/process/task_queues:104:5)
+          at _runTest (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:252:3)
+          at _runTestsForDescribeBlock (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:126:9)
+          at _runTestsForDescribeBlock (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:121:9)
+          at run (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:71:3)
+          at runAndTransformResultsToJestFormat (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\lega
+cy-code-todo-rewrite\jestAdapterInit.js:122:21)
+          at jestAdapter (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\legacy-code-todo-rewrite\je
+stAdapter.js:79:19)
+          at runTestInternal (D:\petProject\shiftCalendarRuStore\node_modules\jest-runner\build\runTest.js:367:16)
+          at runTest (D:\petProject\shiftCalendarRuStore\node_modules\jest-runner\build\runTest.js:444:34)
+          at Object.worker (D:\petProject\shiftCalendarRuStore\node_modules\jest-runner\build\testWorker.js:106:12)
+
+      165 | 		return { ok: true }
+      166 | 	} catch (error) {
+    > 167 | 		console.warn('[notifications] cancel pending failed', error)
+          | 		        ^
+      168 | 		try {
+      169 | 			await Notifications.cancelAllScheduledNotificationsAsync()
+      170 | 			// Fallback cleared the queue — treat as definitive success.
+
+      at warn (src/notifications/NotificationService.ts:167:11)
+          at Generator.throw (<anonymous>)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _throw (node_modules/@babel/runtime/helpers/asyncToGenerator.js:20:9)
+
+    console.warn
+      [notifications] cancel pending failed Error: enum_failed
+          at Object.<anonymous> (D:\petProject\shiftCalendarRuStore\tests\notifications\cancel-shift-reminders-result.t
+est.ts:56:23)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerato
+r.js:3:17)
+          at _next (D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerator.js:17:9)
+          at D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerator.js:22:7
+          at new Promise (<anonymous>)
+          at Object.<anonymous> (D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerato
+r.js:14:12)
+          at Promise.then.completed (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\utils.js:298:28)
+          at new Promise (<anonymous>)
+          at callAsyncCircusFn (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\utils.js:231:10)
+          at _callCircusTest (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:316:40)
+          at processTicksAndRejections (node:internal/process/task_queues:104:5)
+          at _runTest (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:252:3)
+          at _runTestsForDescribeBlock (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:126:9)
+          at _runTestsForDescribeBlock (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:121:9)
+          at run (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:71:3)
+          at runAndTransformResultsToJestFormat (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\lega
+cy-code-todo-rewrite\jestAdapterInit.js:122:21)
+          at jestAdapter (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\legacy-code-todo-rewrite\je
+stAdapter.js:79:19)
+          at runTestInternal (D:\petProject\shiftCalendarRuStore\node_modules\jest-runner\build\runTest.js:367:16)
+          at runTest (D:\petProject\shiftCalendarRuStore\node_modules\jest-runner\build\runTest.js:444:34)
+          at Object.worker (D:\petProject\shiftCalendarRuStore\node_modules\jest-runner\build\testWorker.js:106:12)
+
+      165 | 		return { ok: true }
+      166 | 	} catch (error) {
+    > 167 | 		console.warn('[notifications] cancel pending failed', error)
+          | 		        ^
+      168 | 		try {
+      169 | 			await Notifications.cancelAllScheduledNotificationsAsync()
+      170 | 			// Fallback cleared the queue — treat as definitive success.
+
+      at warn (src/notifications/NotificationService.ts:167:11)
+          at Generator.throw (<anonymous>)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _throw (node_modules/@babel/runtime/helpers/asyncToGenerator.js:20:9)
+
+    console.warn
+      [notifications] cancel-all fallback failed Error: fallback_failed
+          at Object.<anonymous> (D:\petProject\shiftCalendarRuStore\tests\notifications\cancel-shift-reminders-result.t
+est.ts:59:23)
+          at Generator.next (<anonymous>)
+          at asyncGeneratorStep (D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerato
+r.js:3:17)
+          at _next (D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerator.js:17:9)
+          at D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerator.js:22:7
+          at new Promise (<anonymous>)
+          at Object.<anonymous> (D:\petProject\shiftCalendarRuStore\node_modules\@babel\runtime\helpers\asyncToGenerato
+r.js:14:12)
+          at Promise.then.completed (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\utils.js:298:28)
+          at new Promise (<anonymous>)
+          at callAsyncCircusFn (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\utils.js:231:10)
+          at _callCircusTest (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:316:40)
+          at processTicksAndRejections (node:internal/process/task_queues:104:5)
+          at _runTest (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:252:3)
+          at _runTestsForDescribeBlock (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:126:9)
+          at _runTestsForDescribeBlock (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:121:9)
+          at run (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\run.js:71:3)
+          at runAndTransformResultsToJestFormat (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\lega
+cy-code-todo-rewrite\jestAdapterInit.js:122:21)
+          at jestAdapter (D:\petProject\shiftCalendarRuStore\node_modules\jest-circus\build\legacy-code-todo-rewrite\je
+stAdapter.js:79:19)
+          at runTestInternal (D:\petProject\shiftCalendarRuStore\node_modules\jest-runner\build\runTest.js:367:16)
+          at runTest (D:\petProject\shiftCalendarRuStore\node_modules\jest-runner\build\runTest.js:444:34)
+          at Object.worker (D:\petProject\shiftCalendarRuStore\node_modules\jest-runner\build\testWorker.js:106:12)
+
+      171 | 			return { ok: true }
+      172 | 		} catch (fallbackError) {
+    > 173 | 			console.warn(
+          | 			        ^
+      174 | 				'[notifications] cancel-all fallback failed',
+      175 | 				fallbackError,
+      176 | 			)
+
+      at warn (src/notifications/NotificationService.ts:173:12)
+          at Generator.throw (<anonymous>)
+      at asyncGeneratorStep (node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _throw (node_modules/@babel/runtime/helpers/asyncToGenerator.js:20:9)
+
+PASS tests/learning/confirm-navigation.test.ts
+PASS tests/ads/banner-focus-session.test.ts
+PASS tests/i18n/preferences-persistence.test.ts
+PASS tests/domain/backup.test.ts
+PASS tests/domain/duration.test.ts
+PASS tests/learning/ui-hints.test.ts
+PASS tests/domain/insights.test.ts
+PASS tests/analytics/activation.test.ts
+PASS tests/release/metadata.test.ts
+PASS tests/domain/overrides.test.ts
+PASS tests/domain/dates.test.ts
+PASS tests/ads/interstitial-deferred-abort.test.ts
+PASS tests/domain/money.test.ts
+PASS tests/ads/banner-placements.test.ts
+PASS tests/storage/profiles.test.ts
+PASS tests/domain/schedule-templates/golden-vectors.test.ts
+
+Test Suites: 63 passed, 63 total
+Tests:       449 passed, 449 total
+Snapshots:   0 total
+Time:        8.95 s
+Ran all test suites.

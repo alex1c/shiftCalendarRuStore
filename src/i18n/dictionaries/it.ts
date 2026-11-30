@@ -81,6 +81,7 @@ export const it: MessageCatalog = {
 	'calendar.shareImage': 'Immagine',
 	'calendar.empty': 'Aggiungi un piano turni per vedere i tuoi turni.',
 	'calendar.compareSchedules': 'Confronta due piani turni',
+	'calendar.shareA11y': 'Condividi piano turni',
 
 	// Today
 	'today.title': 'Oggi',
@@ -828,6 +829,38 @@ export const it: MessageCatalog = {
 	'compare.vacation': 'Ferie',
 	'compare.sick': 'Malattia (non conta come riposo in comune)',
 	// End Phase 5.3 compare schedules
+
+	// Phase 5.4 image + ICS export
+	'export.formatLabel': 'Formato',
+	'export.formatIcs': 'File calendario (ICS)',
+	'export.periodHint': 'Esportazione: {month}',
+	'export.icsPeriod': 'Periodo ICS',
+	'export.preset.current_month': 'Mese corrente',
+	'export.preset.next_3_months': 'Prossimi 3 mesi',
+	'export.preset.next_6_months': 'Prossimi 6 mesi',
+	'export.preset.next_12_months': 'Prossimi 12 mesi',
+	'export.icsLeaveDefault': 'Riposi, ferie e malattia sono esclusi per impostazione predefinita.',
+	'export.icsNotSync': 'È un’esportazione di file, non una sincronizzazione. Reimportare può creare duplicati.',
+	'export.imagePreview': 'Anteprima immagine',
+	'export.imagePrivacy': 'Stipendio e note private non inclusi.',
+	'export.pdfHint': 'Crea un PDF stampabile del mese selezionato.',
+	'export.combinedHint': 'Esportazione combinata: {a} + {b}',
+	'export.shareAction': 'Crea e condividi',
+	'export.working': 'Preparazione…',
+	'export.failed': 'Impossibile creare l’esportazione.',
+	'export.abortedWipe': 'Esportazione annullata: dati locali cancellati.',
+	'export.rangeInvalid': 'Scegli un intervallo di massimo {days} giorni.',
+	'export.rangeMax': 'Massimo ICS: {days} giorni',
+	'export.shareImageTitle': 'Condividi immagine del piano',
+	'export.shareIcsTitle': 'Condividi file calendario',
+	'export.brandLine': '{name}',
+	'export.shareMessage': '{name} — {url}',
+	'export.shareCompareImage': 'Condividi immagine confronto',
+	'ics.summary.vacation': 'Ferie',
+	'ics.summary.sick': 'Malattia',
+	'ics.summary.dayOff': 'Riposo',
+	'ics.description.hours': '{start}–{end}',
+	// End Phase 5.4 image + ICS export
 
 	// End Phase 5.1 international templates
 

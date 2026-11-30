@@ -39,6 +39,13 @@ export type MoreStackParamList = {
 export type CalendarStackParamList = {
 	CalendarHome: { focusDate?: string } | undefined
 	EditDay: { date: string }
+	ShareExport: {
+		year: number
+		month: number
+		combined?: boolean
+		peerId?: string | null
+		profileId?: string | null
+	}
 }
 
 export type MainTabParamList = {

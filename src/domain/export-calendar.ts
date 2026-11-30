@@ -315,6 +315,10 @@ export type BuildMonthExportModelInput = {
 	primary: ScheduleProfile
 	secondary?: ScheduleProfile | null
 	combined?: boolean
+	/** Display week start — does not alter cycle math. Default Monday. */
+	weekStartsOn?: 0 | 1
+	/** Localized weekday headings; defaults to Monday-first Russian labels. */
+	weekdayLabels?: readonly string[]
 }
 
 /**
@@ -329,7 +333,8 @@ export function buildMonthExportModel (
 	const secondary =
 		input.combined && input.secondary ? input.secondary : null
 	const mode: CalendarExportMode = secondary ? 'combined' : 'single'
-	const cellsGrid = buildMonthGrid(year, month)
+	const weekStartsOn = input.weekStartsOn ?? 1
+	const cellsGrid = buildMonthGrid(year, month, weekStartsOn)
 	const legendMap = new Map<string, LegendEntry>()
 	const cells: CalendarExportCell[] = []
 
@@ -376,7 +381,7 @@ export function buildMonthExportModel (
 		month,
 		primaryName: primary.name,
 		secondaryName: secondary?.name ?? null,
-		weekdayLabels: WEEKDAY_LABELS_MONDAY_FIRST,
+		weekdayLabels: input.weekdayLabels ?? WEEKDAY_LABELS_MONDAY_FIRST,
 		cells,
 		legend,
 		summaryLines: buildSummaryLines(stats),
@@ -391,6 +396,15 @@ export function buildMonthExportModel (
 			isPrimaryProfile: primary.isPrimary,
 		}),
 	}
+}
+
+/**
+ * PNG filename twin of the PDF helper (same slug rules, `.png` suffix).
+ */
+export function buildCalendarPngFileName (
+	input: Parameters<typeof buildCalendarPdfFileName>[0],
+): string {
+	return buildCalendarPdfFileName(input).replace(/\.pdf$/i, '.png')
 }
 
 /** Convenience for tests — effective short names in-month only. */

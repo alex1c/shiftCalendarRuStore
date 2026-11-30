@@ -3,7 +3,7 @@
  */
 
 import { useCallback, useMemo, useState } from 'react'
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect } from '@react-navigation/native'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
@@ -13,11 +13,7 @@ import { MonthCalendar } from '@/src/components/MonthCalendar'
 import { ProfileSwitcher } from '@/src/components/ProfileSwitcher'
 import { Screen } from '@/src/components/Screen'
 import { SecondaryLink, SurfaceCard } from '@/src/components/ui'
-import { BannerAdSlot, useAds, useAdsProtectionFlag } from '@/src/ads'
-import {
-	ANALYTICS_EVENTS,
-	trackEvent,
-} from '@/src/analytics'
+import { BannerAdSlot } from '@/src/ads'
 import {
 	DiscoveryHintModal,
 	dismissShareHint,
@@ -35,7 +31,6 @@ import {
 	parseCalendarDate,
 	todayCalendarDate,
 } from '@/src/domain'
-import { createAndShareCalendarPdf } from '@/src/export'
 import { useAppBootstrap } from '@/src/features/bootstrap/AppBootstrap'
 import {
 	formatMonthYear,
@@ -65,7 +60,6 @@ export function CalendarScreen ({ navigation, route }: Props) {
 	const { t, locale, weekStart } = useI18n()
 	const { schedule, overrides, clearDayOverride, profiles, activeProfile } =
 		useAppBootstrap()
-	const { recordInteraction, requestInterstitial, setShareSheet } = useAds()
 	const today = todayCalendarDate()
 	const todayParts = parseCalendarDate(today)
 
@@ -76,9 +70,7 @@ export function CalendarScreen ({ navigation, route }: Props) {
 	const [selectedDate, setSelectedDate] = useState(today)
 	const [combined, setCombined] = useState(false)
 	const [peerId, setPeerId] = useState<string | null>(null)
-	const [sharingPdf, setSharingPdf] = useState(false)
 	const [shareHintVisible, setShareHintVisible] = useState(false)
-	useAdsProtectionFlag(sharingPdf)
 
 	// Week start is a display preference only; the cycle phase never shifts.
 	const weekStartsOn = resolveWeekStartsOn(weekStart, locale)
@@ -267,77 +259,25 @@ export function CalendarScreen ({ navigation, route }: Props) {
 		navigation.navigate('EditDay', { date })
 	}
 
-	const handleSharePdf = useCallback(() => {
-		if (sharingPdf || !activeProfile) {
+	const handleSharePress = useCallback(() => {
+		if (!activeProfile) {
 			return
 		}
-		setSharingPdf(true)
-		void (async () => {
-			let shareSheetReturned = false
-			try {
-				const secondary =
-					showCombined && peerProfile ? peerProfile : null
-				// Mark share-sheet active before opening — blocks interstitial until return.
-				setShareSheet(true)
-				await createAndShareCalendarPdf({
-					year: visible.year,
-					month: visible.month,
-					primary: activeProfile,
-					secondary,
-					combined: secondary != null,
-				})
-				// Android cannot reliably prove a successful share vs dismiss.
-				shareSheetReturned = true
-				trackEvent(ANALYTICS_EVENTS.pdfShared)
-				recordInteraction()
-			} catch (error) {
-				const message =
-					error instanceof Error && error.message === 'SHARE_UNAVAILABLE'
-						? t('calendar.shareUnavailable')
-						: t('calendar.pdfFailed')
-				Alert.alert(t('calendar.shareTitle'), message)
-			} finally {
-				setShareSheet(false)
-				setSharingPdf(false)
-			}
-			if (shareSheetReturned) {
-				// Natural transition after Share activity returns and app is active.
-				setTimeout(() => {
-					void requestInterstitial('schedule_share_return')
-				}, 400)
-			}
-		})()
+		navigation.navigate('ShareExport', {
+			year: visible.year,
+			month: visible.month,
+			combined: showCombined && peerProfile != null,
+			peerId: showCombined ? peerProfile?.id ?? null : null,
+			profileId: activeProfile.id,
+		})
 	}, [
 		activeProfile,
+		navigation,
 		peerProfile,
-		recordInteraction,
-		requestInterstitial,
-		setShareSheet,
-		sharingPdf,
 		showCombined,
-		t,
 		visible.month,
 		visible.year,
 	])
-
-	const handleSharePress = useCallback(() => {
-		if (sharingPdf) {
-			return
-		}
-		Alert.alert(
-			t('calendar.shareTitle'),
-			t('calendar.shareFormat'),
-			[
-				{
-					text: t('calendar.sharePdf'),
-					onPress: () => {
-						handleSharePdf()
-					},
-				},
-				{ text: t('common.cancel'), style: 'cancel' },
-			],
-		)
-	}, [handleSharePdf, sharingPdf, t])
 
 	if (!schedule || !selectedDay || !todayDay) {
 		return null
@@ -383,11 +323,6 @@ export function CalendarScreen ({ navigation, route }: Props) {
 					onPress={() => goToMonth(1)}
 				/>
 			</View>
-			{sharingPdf ? (
-				<Text style={[styles.sharingHint, { color: colors.textSecondary }]}>
-					{t('calendar.creatingPdf')}
-				</Text>
-			) : null}
 			<View style={styles.actionRow}>
 				<Pressable
 					accessibilityRole="button"
@@ -419,15 +354,14 @@ export function CalendarScreen ({ navigation, route }: Props) {
 				</Pressable>
 				<Pressable
 					accessibilityRole="button"
-					accessibilityLabel={t('calendar.sharePdfA11y')}
-					disabled={sharingPdf}
+					accessibilityLabel={t('calendar.shareA11y')}
 					onPress={handleSharePress}
 					style={({ pressed }) => [
 						styles.actionButton,
 						{
 							backgroundColor: colors.surface,
 							borderColor: colors.border,
-							opacity: sharingPdf ? 0.45 : pressed ? 0.85 : 1,
+							opacity: pressed ? 0.85 : 1,
 						},
 					]}
 				>

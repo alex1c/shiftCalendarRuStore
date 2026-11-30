@@ -81,6 +81,7 @@ export const de: MessageCatalog = {
 	'calendar.shareImage': 'Bild',
 	'calendar.empty': 'Füge einen Schichtplan hinzu, um deine Schichten zu sehen.',
 	'calendar.compareSchedules': 'Zwei Schichtpläne vergleichen',
+	'calendar.shareA11y': 'Schichtplan teilen',
 
 	// Today
 	'today.title': 'Heute',
@@ -832,6 +833,38 @@ export const de: MessageCatalog = {
 	'compare.vacation': 'Urlaub',
 	'compare.sick': 'Krankenstand (zählt nicht als gemeinsamer freier Tag)',
 	// End Phase 5.3 compare schedules
+
+	// Phase 5.4 image + ICS export
+	'export.formatLabel': 'Format',
+	'export.formatIcs': 'Kalenderdatei (ICS)',
+	'export.periodHint': 'Export: {month}',
+	'export.icsPeriod': 'ICS-Zeitraum',
+	'export.preset.current_month': 'Aktueller Monat',
+	'export.preset.next_3_months': 'Nächste 3 Monate',
+	'export.preset.next_6_months': 'Nächste 6 Monate',
+	'export.preset.next_12_months': 'Nächste 12 Monate',
+	'export.icsLeaveDefault': 'Freie Tage, Urlaub und Krankenstand sind standardmäßig ausgeschlossen.',
+	'export.icsNotSync': 'Dies ist ein Dateiexport, keine Live-Synchronisation. Erneutes Importieren kann Duplikate erzeugen.',
+	'export.imagePreview': 'Bildvorschau',
+	'export.imagePrivacy': 'Gehalt und private Notizen sind nicht enthalten.',
+	'export.pdfHint': 'Erstellt ein druckbares PDF des gewählten Monats.',
+	'export.combinedHint': 'Kombinierter Export: {a} + {b}',
+	'export.shareAction': 'Erstellen und teilen',
+	'export.working': 'Wird vorbereitet…',
+	'export.failed': 'Export konnte nicht erstellt werden.',
+	'export.abortedWipe': 'Export abgebrochen: lokale Daten wurden gelöscht.',
+	'export.rangeInvalid': 'Wähle einen Zeitraum von höchstens {days} Tagen.',
+	'export.rangeMax': 'ICS-Maximum: {days} Tage',
+	'export.shareImageTitle': 'Schichtplan-Bild teilen',
+	'export.shareIcsTitle': 'Kalenderdatei teilen',
+	'export.brandLine': '{name}',
+	'export.shareMessage': '{name} — {url}',
+	'export.shareCompareImage': 'Vergleichsbild teilen',
+	'ics.summary.vacation': 'Urlaub',
+	'ics.summary.sick': 'Krankenstand',
+	'ics.summary.dayOff': 'Frei',
+	'ics.description.hours': '{start}–{end}',
+	// End Phase 5.4 image + ICS export
 
 	// End Phase 5.1 international templates
 

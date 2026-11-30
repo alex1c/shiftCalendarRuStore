@@ -81,6 +81,7 @@ export const id: MessageCatalog = {
 	'calendar.shareImage': 'Gambar',
 	'calendar.empty': 'Tambahkan jadwal untuk melihat shift Anda.',
 	'calendar.compareSchedules': 'Bandingkan dua jadwal',
+	'calendar.shareA11y': 'Bagikan jadwal',
 
 	// Today
 	'today.title': 'Hari ini',
@@ -830,6 +831,38 @@ export const id: MessageCatalog = {
 	'compare.vacation': 'Cuti',
 	'compare.sick': 'Sakit (tidak dihitung sebagai libur bersama)',
 	// End Phase 5.3 compare schedules
+
+	// Phase 5.4 image + ICS export
+	'export.formatLabel': 'Format',
+	'export.formatIcs': 'File kalender (ICS)',
+	'export.periodHint': 'Mengekspor {month}',
+	'export.icsPeriod': 'Periode ICS',
+	'export.preset.current_month': 'Bulan ini',
+	'export.preset.next_3_months': '3 bulan berikutnya',
+	'export.preset.next_6_months': '6 bulan berikutnya',
+	'export.preset.next_12_months': '12 bulan berikutnya',
+	'export.icsLeaveDefault': 'Hari libur, cuti, dan sakit dikecualikan secara default.',
+	'export.icsNotSync': 'Ini ekspor file, bukan sinkronisasi langsung. Impor ulang dapat membuat duplikat.',
+	'export.imagePreview': 'Pratinjau gambar',
+	'export.imagePrivacy': 'Gaji dan catatan pribadi tidak disertakan.',
+	'export.pdfHint': 'Membuat PDF yang dapat dicetak untuk bulan yang dipilih.',
+	'export.combinedHint': 'Ekspor gabungan: {a} + {b}',
+	'export.shareAction': 'Buat dan bagikan',
+	'export.working': 'Menyiapkan…',
+	'export.failed': 'Tidak dapat membuat ekspor.',
+	'export.abortedWipe': 'Ekspor dibatalkan: data lokal dihapus.',
+	'export.rangeInvalid': 'Pilih rentang paling banyak {days} hari.',
+	'export.rangeMax': 'Maksimum ICS: {days} hari',
+	'export.shareImageTitle': 'Bagikan gambar jadwal',
+	'export.shareIcsTitle': 'Bagikan file kalender',
+	'export.brandLine': '{name}',
+	'export.shareMessage': '{name} — {url}',
+	'export.shareCompareImage': 'Bagikan gambar perbandingan',
+	'ics.summary.vacation': 'Cuti',
+	'ics.summary.sick': 'Sakit',
+	'ics.summary.dayOff': 'Libur',
+	'ics.description.hours': '{start}–{end}',
+	// End Phase 5.4 image + ICS export
 
 	// End Phase 5.1 international templates
 

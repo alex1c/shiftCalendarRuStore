@@ -1,0 +1,28 @@
+﻿
+> shiftcalendarrustore@1.0.2 validate:release-config:rustore
+> node scripts/validate-release-config.cjs --store=rustore
+
+validate:release-config — store=rustore
+  ✓ app name = Мой график смен
+  ✓ package ID = com.calculatorplatform.shiftcalendar
+  ✓ version = 1.0.2 (3)
+  ✓ support email = rustore-alex1c@yandex.ru
+  ✓ privacy URLs present per store (RuStore published, Play planned)
+  ✓ both store catalog URLs defined in store config layer
+  ✓ app.config.ts embeds storeId with production fail-closed rules
+  ✓ active-store fail-closed helper present
+  ✓ resolved storeId = rustore
+  ✓ resolved appUrl = https://www.rustore.ru/catalog/app/com.calculatorplatform.shiftcalendar
+  ✓ RuStore PDF/store CTA + optional SDKs enabled
+  ✓ no cross-store host leakage in resolved appUrl
+  ✓ All RuStore Yandex production block IDs present
+  ✓ All Google Play logical placements declared
+  ✓ Google Play production map has approved cabinet unit IDs (channel still gated)
+  ✓ RuStore production map free of demo IDs
+  ✓ Google Play ads channel disabled + native init/location/backup/maven plugins present
+  ✓ production package id is not the internal QA applicationId
+  ✓ QA demo ads override is production-impossible (behavioral Jest)
+  ✓ releaseIdentity version pinned for Phase 1
+  ✓ existing Expo plugins present
+  ⚠ SHIFT_CALENDAR_SIGNING_PROPERTIES unset — config validation OK; signing check skipped
+validate:release-config PASS (store=rustore)
