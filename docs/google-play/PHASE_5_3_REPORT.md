@@ -6,6 +6,8 @@
 |-------|--------|
 | Branch | `feature/google-play-adaptation` |
 | Baseline | `80898e4` |
+| Feature SHA | `22e4ded` |
+| Final SHA | `22e4ded` |
 | Feature | Free offline dual-profile schedule comparison |
 | Google Play production ads | Disabled (preserved) |
 | Production AAB | Not built |
