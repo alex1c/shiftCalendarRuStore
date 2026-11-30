@@ -60,7 +60,7 @@ Aliases such as `2-2-3` / `2-3-2` resolve via search to Pitman; `panama` resolve
 
 ## Continental
 
-`continental-223` follows the Miller/PHMSA 28-day 8-hour sequence  
+`continental-223` follows the Miller/PHMSA 28-day 8-hour sequence
 `DDSSNNNOO DDSSSNNOO DDDSSNNOOO` mapped to morning / afternoon / night / off.
 
 It is **not** silently substituted for Panama 12h 2-2-3. Metropolitan 2-2-2 (8-day) is a related pattern noted in sources; not shipped as a silent alias of Continental.
@@ -82,11 +82,13 @@ Same civil-day cycle as `1-1` (work, off). Exposed as **aliases** on `1-1`, not 
 | ID | Kind | Default clocks | Notes |
 |----|------|----------------|-------|
 | `day` | day | 08:00–20:00 | Legacy |
-| `night` | night | 20:00–08:00 | Overnight |
+| `night` | night | 20:00–08:00 legacy; **22:00–06:00** when created from `continental-223` | Overnight |
 | `off` | off | — | |
 | `morning` | day | 06:00–14:00 | Continental |
 | `afternoon` | custom | 14:00–22:00 | Continental |
 | `duty24` | day | 08:00–08:00 | 24h via equal clocks |
+
+Existing Continental profiles that already persisted 20:00–08:00 night are **not** silently rewritten. New Continental schedules from the factory get 22:00–06:00. Users who customized times keep their values.
 
 ## Cycle-position semantics
 
@@ -101,10 +103,10 @@ Web may consume the JSON spec + golden file without mobile modules. Do not intro
 
 ## Sources (summary)
 
-- PlanKit Pitman/Panama guide  
-- BlueShifts Panama vs Pitman  
-- Circadian / getshiftcal DuPont guides  
-- Miller PHMSA continental white paper  
-- rotatingSchedule.com compare tables  
+- PlanKit Pitman/Panama guide
+- BlueShifts Panama vs Pitman
+- Circadian / getshiftcal DuPont guides
+- Miller PHMSA continental white paper
+- rotatingSchedule.com compare tables
 
 Exact URLs are listed in `international-shift-templates.v1.json`.

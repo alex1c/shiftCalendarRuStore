@@ -23,9 +23,12 @@ jest.mock('expo-notifications', () => ({
 jest.mock('expo-file-system', () => {
 	class MockFile {
 		uri: string
+		name: string
 		exists = false
 		constructor (...parts: unknown[]) {
 			this.uri = parts.map(String).join('/')
+			const last = parts[parts.length - 1]
+			this.name = typeof last === 'string' ? last : String(last)
 		}
 		create () {
 			this.exists = true
@@ -44,8 +47,19 @@ jest.mock('expo-file-system', () => {
 			return undefined
 		}
 	}
+	class MockDirectory {
+		uri: string
+		exists = true
+		constructor (...parts: unknown[]) {
+			this.uri = parts.map(String).join('/')
+		}
+		list () {
+			return [] as MockFile[]
+		}
+	}
 	return {
 		File: MockFile,
+		Directory: MockDirectory,
 		Paths: { cache: 'cache', document: 'document' },
 	}
 })
@@ -122,6 +136,8 @@ jest.mock('@/modules/shift-calendar-widget', () => {
 	const state = {
 		snapshot: null as string | null,
 		profiles: new Map<number, string | null>(),
+		/** null = succeed; 'throw' | 'fail' control clear behavior. */
+		clearMode: null as null | 'throw' | 'fail',
 	}
 	return {
 		isAndroidWidgetSupported: true,
@@ -129,6 +145,12 @@ jest.mock('@/modules/shift-calendar-widget', () => {
 			state.snapshot = json
 		}),
 		clearWidgetSnapshot: jest.fn(async () => {
+			if (state.clearMode === 'throw') {
+				throw new Error('native_clear_threw')
+			}
+			if (state.clearMode === 'fail') {
+				throw new Error('native_clear_failed')
+			}
 			state.snapshot = null
 			state.profiles.clear()
 		}),

@@ -11,7 +11,11 @@ import {
 	buildCalendarPngFileName,
 	type CalendarExportModel,
 } from '@/src/domain'
-import { isLocalDataWipeInProgress } from '@/src/privacy/local-data-mutation-gate'
+import {
+	deleteExportFileIfPresent,
+	EXPORT_ABORTED_WIPE,
+	runGuardedExport,
+} from './export-wipe-coordination'
 
 export type CreatedCalendarPng = {
 	uri: string
@@ -24,41 +28,43 @@ export const EXPORT_IMAGE_TARGET_WIDTH_PX = 1080
 /**
  * Capture `viewRef` to a cache PNG.
  * Caller must keep the view mounted and laid out before calling.
+ * Aborts if a wipe epoch starts or completes during capture.
  */
 export async function captureCalendarPng (
 	viewRef: View,
 	model: CalendarExportModel,
 ): Promise<CreatedCalendarPng> {
-	if (isLocalDataWipeInProgress()) {
-		throw new Error('EXPORT_ABORTED_WIPE')
-	}
-	const fileName = buildCalendarPngFileName({
-		year: model.year,
-		month: model.month,
-		mode: model.mode,
-		primaryName: model.primaryName,
-		secondaryName: model.secondaryName,
-		isPrimaryProfile: true,
-	})
-	const pixelRatio = PixelRatio.get()
-	const width = EXPORT_IMAGE_TARGET_WIDTH_PX / pixelRatio
-	const uri = await captureRef(viewRef, {
-		format: 'png',
-		quality: 1,
-		result: 'tmpfile',
-		width,
-		// Height left adaptive from the view layout.
-	})
-	if (isLocalDataWipeInProgress()) {
-		throw new Error('EXPORT_ABORTED_WIPE')
-	}
-	const target = new File(Paths.cache, fileName)
-	if (target.exists) {
-		target.delete()
-	}
-	const source = new File(uri)
-	await source.move(target)
-	return { uri: target.uri, fileName }
+	return runGuardedExport(
+		async () => {
+			const fileName = buildCalendarPngFileName({
+				year: model.year,
+				month: model.month,
+				mode: model.mode,
+				primaryName: model.primaryName,
+				secondaryName: model.secondaryName,
+				isPrimaryProfile: true,
+			})
+			const pixelRatio = PixelRatio.get()
+			const width = EXPORT_IMAGE_TARGET_WIDTH_PX / pixelRatio
+			const uri = await captureRef(viewRef, {
+				format: 'png',
+				quality: 1,
+				result: 'tmpfile',
+				width,
+				// Height left adaptive from the view layout.
+			})
+			const target = new File(Paths.cache, fileName)
+			if (target.exists) {
+				target.delete()
+			}
+			const source = new File(uri)
+			await source.move(target)
+			return { uri: target.uri, fileName }
+		},
+		(created) => {
+			deleteExportFileIfPresent(created.uri)
+		},
+	)
 }
 
 export async function shareCalendarPng (
@@ -70,14 +76,14 @@ export async function shareCalendarPng (
 	if (!available) {
 		throw new Error('SHARE_UNAVAILABLE')
 	}
+	// Share itself is not gated for an indefinite activity — wipe aborts
+	// publish of new files; already-handed-off URIs are outside app control.
 	await Sharing.shareAsync(uri, {
 		mimeType: 'image/png',
 		dialogTitle,
 		UTI: 'public.png',
 		...(message ? { } : {}),
 	})
-	// expo-sharing does not reliably attach EXTRA_TEXT on all Android targets;
-	// callers may copy message separately when needed.
 	void message
 }
 
@@ -88,6 +94,16 @@ export async function captureAndShareCalendarPng (
 	message?: string,
 ): Promise<CreatedCalendarPng> {
 	const created = await captureCalendarPng(viewRef, model)
-	await shareCalendarPng(created.uri, dialogTitle, message)
+	try {
+		await shareCalendarPng(created.uri, dialogTitle, message)
+	} catch (error) {
+		if (
+			error instanceof Error &&
+			error.message === EXPORT_ABORTED_WIPE
+		) {
+			deleteExportFileIfPresent(created.uri)
+		}
+		throw error
+	}
 	return created
 }

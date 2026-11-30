@@ -8,7 +8,7 @@ node.exe : PASS tests/domain/export-ics.test.ts
 + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (PASS tests/domain/export-ics.test.ts:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
- 
+
 PASS tests/domain/export-image-model.test.ts
 PASS tests/domain/export-range.test.ts
 PASS tests/widgets/build-snapshot.test.ts

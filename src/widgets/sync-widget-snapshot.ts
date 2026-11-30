@@ -30,6 +30,11 @@ export type SyncWidgetSnapshotArgs = {
 	use24HourClock?: boolean
 }
 
+export type WipeWidgetSnapshotResult = {
+	ok: boolean
+	error?: string
+}
+
 /**
  * Rebuild snapshot from live profiles and push to native storage.
  * No-ops on non-Android. Respects the wipe gate and generation.
@@ -67,16 +72,24 @@ export async function syncWidgetSnapshot (
 /**
  * Wipe native snapshot during complete local data deletion.
  * Must run inside the wipe epoch (after beginLocalDataWipe).
+ * Native exceptions and explicit failures are propagated — never swallowed.
  */
-export async function wipeWidgetSnapshotForDeletion (): Promise<void> {
+export async function wipeWidgetSnapshotForDeletion (): Promise<WipeWidgetSnapshotResult> {
 	if (!isAndroidWidgetSupported) {
-		return
+		return { ok: true }
 	}
 	try {
 		await clearWidgetSnapshot()
 		await requestWidgetUpdateAll()
-	} catch {
-		// Best-effort: wipe continues even if native bridge fails.
+		return { ok: true }
+	} catch (error) {
+		return {
+			ok: false,
+			error:
+				error instanceof Error
+					? error.message
+					: 'widget_snapshot_clear_failed',
+		}
 	}
 }
 

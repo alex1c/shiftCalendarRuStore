@@ -9,6 +9,7 @@ import path from 'path'
 
 import {
 	BUILTIN_SHIFT_TYPES,
+	createWorkScheduleFromPreset,
 	requireSchedulePreset,
 	resolveShiftFromCycle,
 	rotateCycleToStartIndex,
@@ -58,6 +59,30 @@ describe('extended duty duration', () => {
 		const duty = BUILTIN_SHIFT_TYPES.find((item) => item.id === 'duty24')
 		expect(duty).toBeTruthy()
 		expect(workDurationMinutes(duty!)).toBe(24 * 60)
+	})
+})
+
+describe('continental factory clocks', () => {
+	it('persists 8h morning/afternoon/night for a full cycle sample', () => {
+		const schedule = createWorkScheduleFromPreset({
+			preset: requireSchedulePreset('continental-223'),
+			startDate: '2027-04-05',
+			now: new Date('2027-04-05T12:00:00.000Z'),
+		})
+		const night = schedule.shiftTypes.find((s) => s.id === 'night')
+		expect(night?.startTime).toBe('22:00')
+		expect(night?.endTime).toBe('06:00')
+		expect(workDurationMinutes(night!)).toBe(8 * 60)
+		// Spot-check cycle ids still resolve against continental clocks.
+		const shift = resolveShiftFromCycle(
+			'2027-04-05',
+			schedule.cycle,
+			schedule.shiftTypes,
+			'2027-04-09',
+		)
+		expect(shift.id).toBe('night')
+		expect(shift.startTime).toBe('22:00')
+		expect(shift.endTime).toBe('06:00')
 	})
 })
 

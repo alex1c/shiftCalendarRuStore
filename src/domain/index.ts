@@ -34,6 +34,7 @@ export {
 	SHIFT_TYPE_MORNING_ID,
 	SHIFT_TYPE_NIGHT_ID,
 	SHIFT_TYPE_OFF_ID,
+	applyContinentalNightHours,
 	getDefaultShiftType,
 	requireDefaultShiftType,
 	resolveShiftTypesForCycle,

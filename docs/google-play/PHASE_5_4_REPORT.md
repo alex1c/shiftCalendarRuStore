@@ -45,8 +45,8 @@ Evidence: `docs/google-play/evidence/phase-5.4-*.txt`
 
 ## Limitations
 
-- Physical share / calendar-import QA deferred to final Phase 5 QA  
-- No live calendar sync / no calendar permissions  
-- QR codes not added (avoid dependency)  
-- Custom ICS date-range UI deferred to presets + max-bound validation  
-- PNG binary sample not checked in; model tests cover layout contracts  
+- Physical share / calendar-import QA deferred to final Phase 5 QA
+- No live calendar sync / no calendar permissions
+- QR codes not added (avoid dependency)
+- Custom ICS date-range UI deferred to presets + max-bound validation
+- PNG binary sample not checked in; model tests cover layout contracts

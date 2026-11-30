@@ -11,21 +11,21 @@ ndroid:name="expo.modules.shiftcalendarwidget.SmallShiftWidgetProvider"
 ndroid:exported="true"
   android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:169:            a
 ndroid:label="@string/widget_small_label" >
-> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:171:             
+> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:171:
    <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:172:             
+> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:172:
    <action android:name="android.appwidget.action.APPWIDGET_DELETED" />
-> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:173:             
+> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:173:
    <action android:name="android.appwidget.action.APPWIDGET_ENABLED" />
-> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:174:             
+> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:174:
    <action android:name="android.appwidget.action.APPWIDGET_DISABLED" />
-  android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:175:             
+  android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:175:
    <action android:name="android.intent.action.DATE_CHANGED" />
-  android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:176:             
+  android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:176:
    <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:182:             
+> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:182:
    android:name="android.appwidget.provider"
-  android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:183:             
+  android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:183:
    android:resource="@xml/widget_small_info" />
   android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:184:        </rec
 eiver> <!-- Compact upcoming schedule widget -->
@@ -35,21 +35,21 @@ ndroid:name="expo.modules.shiftcalendarwidget.CompactShiftWidgetProvider"
 ndroid:exported="true"
   android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:188:            a
 ndroid:label="@string/widget_compact_label" >
-> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:190:             
+> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:190:
    <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:191:             
+> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:191:
    <action android:name="android.appwidget.action.APPWIDGET_DELETED" />
-> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:192:             
+> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:192:
    <action android:name="android.appwidget.action.APPWIDGET_ENABLED" />
-> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:193:             
+> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:193:
    <action android:name="android.appwidget.action.APPWIDGET_DISABLED" />
-  android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:194:             
+  android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:194:
    <action android:name="android.intent.action.DATE_CHANGED" />
-  android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:195:             
+  android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:195:
    <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:201:             
+> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:201:
    android:name="android.appwidget.provider"
-  android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:202:             
+  android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:202:
    android:resource="@xml/widget_compact_info" />
   android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:203:        </rec
 eiver> <!-- Monthly calendar grid widget -->
@@ -59,21 +59,21 @@ ndroid:name="expo.modules.shiftcalendarwidget.MonthlyShiftWidgetProvider"
 ndroid:exported="true"
   android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:207:            a
 ndroid:label="@string/widget_monthly_label" >
-> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:209:             
+> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:209:
    <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:210:             
+> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:210:
    <action android:name="android.appwidget.action.APPWIDGET_DELETED" />
-> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:211:             
+> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:211:
    <action android:name="android.appwidget.action.APPWIDGET_ENABLED" />
-> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:212:             
+> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:212:
    <action android:name="android.appwidget.action.APPWIDGET_DISABLED" />
-  android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:213:             
+  android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:213:
    <action android:name="android.intent.action.DATE_CHANGED" />
-  android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:214:             
+  android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:214:
    <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:220:             
+> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:220:
    android:name="android.appwidget.provider"
-  android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:221:             
+  android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:221:
    android:resource="@xml/widget_monthly_info" />
   android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:222:        </rec
 eiver> <!-- Optional profile picker for a widget instance -->
@@ -83,7 +83,7 @@ ndroid:name="expo.modules.shiftcalendarwidget.WidgetConfigureActivity"
 ndroid:exported="true"
   android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:226:            a
 ndroid:theme="@android:style/Theme.DeviceDefault.Light.Dialog.Alert" >
-> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:228:             
+> android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:228:
    <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
   android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml:229:            <
 /intent-filter>

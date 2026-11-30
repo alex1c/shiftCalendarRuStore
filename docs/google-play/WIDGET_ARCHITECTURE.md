@@ -1,7 +1,7 @@
 # Android home-screen widgets — architecture
 
-**Phase:** 5.2.1  
-**Baseline:** `7979dd4` (Phase 5.2)  
+**Phase:** 5.2.1
+**Baseline:** `7979dd4` (Phase 5.2)
 **Package:** `modules/shift-calendar-widget` (local Expo module, Android only)
 
 ## Decision
@@ -80,9 +80,9 @@ Adopted −45…+400. Wipe-gate and stale-write protection unchanged.
 
 ## Variants
 
-1. **Small (~2×2)** — date ~13sp, shift name ~22sp primary, hours on soft chip ~16sp, tomorrow ~13sp; name takes remaining height  
-2. **Compact (~4×2)** — profile + today summary; `Date \| Shift \| Hours` rows; today wash; ~3–7 rows from `OPTION_APPWIDGET_MIN_HEIGHT`  
-3. **Monthly (~4×4)** — month title, weekday row, 42-cell soft-chip grid, today mint highlight, compact legend  
+1. **Small (~2×2)** — date ~13sp, shift name ~22sp primary, hours on soft chip ~16sp, tomorrow ~13sp; name takes remaining height
+2. **Compact (~4×2)** — profile + today summary; `Date \| Shift \| Hours` rows; today wash; ~3–7 rows from `OPTION_APPWIDGET_MIN_HEIGHT`
+3. **Monthly (~4×4)** — month title, weekday row, 42-cell soft-chip grid, today mint highlight, compact legend
 
 ## Privacy
 

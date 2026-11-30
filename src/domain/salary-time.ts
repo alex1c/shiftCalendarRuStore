@@ -34,8 +34,13 @@ export function shiftAbsoluteSpan (
 }
 
 /**
- * Night window as absolute spans for one civil start day.
+ * Night window as absolute spans covering every civil day the shift touches.
  * Supports intervals crossing midnight (e.g. 22:00–06:00).
+ *
+ * For wrapping windows, also include the **previous** civil day's night so
+ * early-morning hours (00:00–nightEnd) that continue yesterday's night are
+ * counted. Spans stay half-open; overlaps are summed without inventing a
+ * break position.
  */
 export function nightAbsoluteSpans (
 	nightStart: string,
@@ -46,18 +51,26 @@ export function nightAbsoluteSpans (
 	const ns = clockTimeToMinutes(nightStart)
 	const ne = clockTimeToMinutes(nightEnd)
 	const spans: ClockSpan[] = []
-	// Cover the shift's day indices (0 and possibly 1).
-	const dayStart = Math.floor(shiftStartAbs / MINUTES_PER_DAY) * MINUTES_PER_DAY
-	const dayEnd = Math.floor((shiftEndAbs - 1) / MINUTES_PER_DAY) * MINUTES_PER_DAY
-	for (let day = dayStart; day <= dayEnd; day += MINUTES_PER_DAY) {
+	const dayStart =
+		Math.floor(shiftStartAbs / MINUTES_PER_DAY) * MINUTES_PER_DAY
+	const dayEnd =
+		Math.floor((shiftEndAbs - 1) / MINUTES_PER_DAY) * MINUTES_PER_DAY
+	// Wrapping / full-day nights may begin on the previous civil day.
+	const iterStart =
+		ne <= ns ? dayStart - MINUTES_PER_DAY : dayStart
+	for (let day = iterStart; day <= dayEnd; day += MINUTES_PER_DAY) {
 		if (ne > ns) {
 			spans.push({ start: day + ns, end: day + ne })
 		} else if (ne === ns) {
-			// Full 24h night definition — treat as entire day.
+			// Full 24h night definition — treat as entire civil day.
 			spans.push({ start: day, end: day + MINUTES_PER_DAY })
 		} else {
+			// Evening segment on `day`, morning continuation on `day + 1`.
 			spans.push({ start: day + ns, end: day + MINUTES_PER_DAY })
-			spans.push({ start: day + MINUTES_PER_DAY, end: day + MINUTES_PER_DAY + ne })
+			spans.push({
+				start: day + MINUTES_PER_DAY,
+				end: day + MINUTES_PER_DAY + ne,
+			})
 		}
 	}
 	return spans

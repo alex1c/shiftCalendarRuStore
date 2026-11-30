@@ -181,7 +181,11 @@ function buildWeekdayLabels (
 	locale: AppLocale,
 ): WidgetSnapshot['weekdayLabels'] {
 	const intl = toIntlLocale(locale)
-	const formatter = new Intl.DateTimeFormat(intl, { weekday: 'short' })
+	// Force UTC so synthetic anchors are not shifted by the host TZ.
+	const formatter = new Intl.DateTimeFormat(intl, {
+		weekday: 'short',
+		timeZone: 'UTC',
+	})
 	// Anchor on a known Sunday (2026-01-04) so index 0 = Sunday.
 	const sunday = new Date(Date.UTC(2026, 0, 4))
 	const labels: string[] = []
@@ -195,7 +199,10 @@ function buildWeekdayLabels (
 
 function buildMonthLabels (locale: AppLocale): WidgetSnapshot['monthLabels'] {
 	const intl = toIntlLocale(locale)
-	const formatter = new Intl.DateTimeFormat(intl, { month: 'long' })
+	const formatter = new Intl.DateTimeFormat(intl, {
+		month: 'long',
+		timeZone: 'UTC',
+	})
 	const labels: string[] = []
 	for (let month = 0; month < 12; month += 1) {
 		const raw = formatter.format(new Date(Date.UTC(2026, month, 1)))

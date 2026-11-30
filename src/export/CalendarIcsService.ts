@@ -16,7 +16,10 @@ import {
 	type IcsBuildInput,
 	type IcsBuildResult,
 } from '@/src/domain'
-import { isLocalDataWipeInProgress } from '@/src/privacy/local-data-mutation-gate'
+import {
+	deleteExportFileIfPresent,
+	runGuardedExport,
+} from './export-wipe-coordination'
 
 export type CreatedCalendarIcs = IcsBuildResult & {
 	uri: string
@@ -24,36 +27,37 @@ export type CreatedCalendarIcs = IcsBuildResult & {
 
 /**
  * Serialize ICS into the cache directory.
- * Aborts cleanly when a wipe epoch is active.
+ * Aborts cleanly when a wipe epoch is active or completes mid-write.
  */
 export async function createCalendarIcs (
 	input: IcsBuildInput,
 ): Promise<CreatedCalendarIcs> {
-	if (isLocalDataWipeInProgress()) {
-		throw new Error('EXPORT_ABORTED_WIPE')
-	}
-	const built = buildIcsCalendar(input)
-	if (isLocalDataWipeInProgress()) {
-		throw new Error('EXPORT_ABORTED_WIPE')
-	}
-	const slug = toAsciiFileSlug(input.calendarName) || 'schedule'
-	const fileName = built.fileName.includes(slug)
-		? built.fileName
-		: built.fileName.replace(
-			'shift_schedule_',
-			`shift_schedule_${slug}_`,
-		)
-	const target = new File(Paths.cache, fileName)
-	target.create({ overwrite: true })
-	// UTF-8 via legacy writer — matches backup path for Android ContentResolver.
-	await writeAsStringAsync(target.uri, built.ics, {
-		encoding: EncodingType.UTF8,
-	})
-	return {
-		...built,
-		fileName,
-		uri: target.uri,
-	}
+	return runGuardedExport(
+		async () => {
+			const built = buildIcsCalendar(input)
+			const slug = toAsciiFileSlug(input.calendarName) || 'schedule'
+			const fileName = built.fileName.includes(slug)
+				? built.fileName
+				: built.fileName.replace(
+					'shift_schedule_',
+					`shift_schedule_${slug}_`,
+				)
+			const target = new File(Paths.cache, fileName)
+			target.create({ overwrite: true })
+			// UTF-8 via legacy writer — matches backup path for Android ContentResolver.
+			await writeAsStringAsync(target.uri, built.ics, {
+				encoding: EncodingType.UTF8,
+			})
+			return {
+				...built,
+				fileName,
+				uri: target.uri,
+			}
+		},
+		(created) => {
+			deleteExportFileIfPresent(created.uri)
+		},
+	)
 }
 
 export async function shareCalendarIcs (

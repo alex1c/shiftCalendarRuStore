@@ -192,12 +192,13 @@ export const SCHEDULE_TEMPLATE_DEFINITIONS: ScheduleTemplateDefinition[] = [
 		id: 'continental-223',
 		name: 'Continental 2-2-3',
 		description:
-			'8-часовая континентальная ротация утро/день/ночь за 28 дней.',
+			'8-часовая континентальная ротация утро 06–14 / день 14–22 / ночь 22–06 за 28 дней.',
 		cycle: [...CONTINENTAL_223_CYCLE],
 		category: 'rotating',
 		aliases: ['continental', 'continental 2-2-3', 'continental rota'],
 		typicalDurationHours: 8,
-		notes: 'Not interchangeable with Panama 12h 2-2-3.',
+		notes:
+			'Night is 22:00–06:00 for this template only; legacy night stays 20:00–08:00. Not interchangeable with Panama 12h 2-2-3.',
 	},
 	{
 		id: '4-4-dn',

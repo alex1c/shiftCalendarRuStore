@@ -128,3 +128,23 @@ export function resolveShiftTypesForCycle (
 	}
 	return result
 }
+
+/**
+ * Continental 2-2-3 advertises an 8-hour morning/afternoon/night rota.
+ * Legacy global night remains 20:00–08:00; only Continental copies get
+ * 22:00–06:00. Does not rewrite persisted user schedules.
+ */
+export function applyContinentalNightHours (
+	shiftTypes: readonly ShiftType[],
+): ShiftType[] {
+	return shiftTypes.map((shift) => {
+		if (shift.id !== SHIFT_TYPE_NIGHT_ID) {
+			return { ...shift }
+		}
+		return {
+			...shift,
+			startTime: '22:00',
+			endTime: '06:00',
+		}
+	})
+}

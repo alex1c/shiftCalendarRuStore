@@ -28,3 +28,9 @@ export {
 	type ShareExportHooks,
 } from './ShareExportController'
 export { resolveExportBranding, type ExportBranding } from './branding'
+export {
+	clearAppOwnedExportCacheFiles,
+	resetExportWipeHooksForTests,
+	setExportPauseBeforePublishForTests,
+	EXPORT_ABORTED_WIPE,
+} from './export-wipe-coordination'

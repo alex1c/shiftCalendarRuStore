@@ -51,9 +51,9 @@
 
 ## Calculation examples
 
-1. **Legacy hourly** — 12 h day, 450/h, break fields 0 → 540.00 major (scale 100).  
-2. **Hourly + 60 min break** — scheduled 12 h, paid 11 h.  
-3. **Shift 5000 + 90 min break** — pay still 5000; break hours shown.  
+1. **Legacy hourly** — 12 h day, 450/h, break fields 0 → 540.00 major (scale 100).
+2. **Hourly + 60 min break** — scheduled 12 h, paid 11 h.
+3. **Shift 5000 + 90 min break** — pay still 5000; break hours shown.
 4. **Night interval 20–08 vs 22–06** — 8 h night; day-first 60 min break leaves night intact.
 
 Rounding: `mulDivRound` half-up on integer minor units (`payForMinutes`, `applyBps`, `applyMultiplier`).
@@ -84,10 +84,10 @@ Evidence: `docs/google-play/evidence/phase-5.5-jest.txt`, `phase-5.5-eslint.txt`
 
 ## Known limitations
 
-- Not statutory payroll / tax / net pay.  
-- No remote or locale-inferred holiday calendars.  
-- Break wall-clock position optional (allocation policy when unknown).  
-- Physical device acceptance deferred to consolidated Codex Checkpoint B.  
+- Not statutory payroll / tax / net pay.
+- No remote or locale-inferred holiday calendars.
+- Break wall-clock position optional (allocation policy when unknown).
+- Physical device acceptance deferred to consolidated Codex Checkpoint B.
 - No production AAB; no merge to main.
 
 ## Scope compliance

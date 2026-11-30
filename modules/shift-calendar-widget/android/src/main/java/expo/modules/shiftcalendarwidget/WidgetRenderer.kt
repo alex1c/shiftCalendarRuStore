@@ -46,6 +46,32 @@ object WidgetRenderer {
 		}
 	}
 
+	/**
+	 * Resolve which layout variant owns [widgetId].
+	 * Returns null for missing / invalid ids so configuration is a no-op.
+	 */
+	fun resolveVariantForWidgetId(
+		context: Context,
+		manager: AppWidgetManager,
+		widgetId: Int,
+	): Variant? {
+		if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+			return null
+		}
+		val info = try {
+			manager.getAppWidgetInfo(widgetId)
+		} catch (_: RuntimeException) {
+			null
+		} ?: return null
+		val className = info.provider?.className ?: return null
+		return when {
+			className.endsWith("SmallShiftWidgetProvider") -> Variant.SMALL
+			className.endsWith("CompactShiftWidgetProvider") -> Variant.COMPACT
+			className.endsWith("MonthlyShiftWidgetProvider") -> Variant.MONTHLY
+			else -> null
+		}
+	}
+
 	fun buildViews(
 		context: Context,
 		widgetId: Int,

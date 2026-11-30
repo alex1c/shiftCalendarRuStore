@@ -8,7 +8,7 @@ node.exe : PASS tests/storage/compare-preferences.test.ts (6.014 s)
 + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (PASS tests/stor...st.ts (6.014 s):String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
- 
+
 PASS tests/widgets/widget-wipe.test.ts (5.69 s)
 PASS tests/widgets/snapshot-perf.test.ts (5.956 s)
   ● Console

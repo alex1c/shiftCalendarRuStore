@@ -50,19 +50,14 @@ class WidgetConfigureActivity : Activity() {
 		list.setOnItemClickListener { _, _, position, _ ->
 			WidgetSnapshotStore.setWidgetProfile(this, widgetId, ids[position])
 			val manager = AppWidgetManager.getInstance(this)
-			// Refresh every variant layout for this id (only one provider owns it).
-			manager.updateAppWidget(
-				widgetId,
-				WidgetRenderer.buildViews(this, widgetId, WidgetRenderer.Variant.SMALL, manager),
-			)
-			manager.updateAppWidget(
-				widgetId,
-				WidgetRenderer.buildViews(this, widgetId, WidgetRenderer.Variant.COMPACT, manager),
-			)
-			manager.updateAppWidget(
-				widgetId,
-				WidgetRenderer.buildViews(this, widgetId, WidgetRenderer.Variant.MONTHLY, manager),
-			)
+			// Update only the provider that owns this widget id.
+			val variant = WidgetRenderer.resolveVariantForWidgetId(this, manager, widgetId)
+			if (variant != null) {
+				manager.updateAppWidget(
+					widgetId,
+					WidgetRenderer.buildViews(this, widgetId, variant, manager),
+				)
+			}
 			val result = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
 			setResult(RESULT_OK, result)
 			finish()

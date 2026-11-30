@@ -18,7 +18,7 @@ Codex Checkpoint A accepted. Checkpoint B remains after Phase 5 feature expansio
 
 See `docs/google-play/WIDGET_ARCHITECTURE.md`.
 
-**Chosen:** local Expo module + classic `AppWidgetProvider` / `RemoteViews` reading a JS-built JSON snapshot.  
+**Chosen:** local Expo module + classic `AppWidgetProvider` / `RemoteViews` reading a JS-built JSON snapshot.
 **Rejected:** `react-native-android-widget` (requires headless JS to re-render); full Glance stack (unnecessary dependency surface for three layouts).
 
 ## Widget inventory
@@ -33,10 +33,10 @@ Configuration: optional profile picker (`WidgetConfigureActivity`); default foll
 
 ## Snapshot & privacy
 
-- Horizon: −7 … +62 civil days  
-- Path: `files/widget/snapshot.json`  
-- Cleared in `clearAllLocalAppData` via `wipeWidgetSnapshotForDeletion`  
-- Listed in `DATA_INVENTORY.md`  
+- Horizon: −7 … +62 civil days
+- Path: `files/widget/snapshot.json`
+- Cleared in `clearAllLocalAppData` via `wipeWidgetSnapshotForDeletion`
+- Listed in `DATA_INVENTORY.md`
 - Mutation gate: delayed writes rejected (`tests/widgets/widget-wipe.test.ts`)
 
 ## Localization
@@ -82,16 +82,16 @@ See `docs/google-play/WIDGET_QA.md` and `evidence/phase-5.2/QA_APK_PROVENANCE.md
 
 ### Remaining conditions for full physical acceptance
 
-1. Owner places all three widgets from the ColorOS widget picker.  
-2. Owner exercises resize, multiple instances, profile configure, schedule + language updates, tap navigation, complete local deletion, and re-onboarding.  
+1. Owner places all three widgets from the ColorOS widget picker.
+2. Owner exercises resize, multiple instances, profile configure, schedule + language updates, tap navigation, complete local deletion, and re-onboarding.
 3. Home-screen screenshots filed under `docs/google-play/evidence/phase-5.2/`.
 
 ## Known limitations
 
-- Exact midnight refresh is **not** guaranteed on ColorOS / Doze.  
-- Snapshot must be refreshed by opening the app (or 30-minute `updatePeriodMillis`) after the +62 day horizon.  
-- Month grid cells use short labels; very long custom names may ellipsize.  
-- Widget picker labels in the system UI use English resource strings; in-widget content is fully localized from the snapshot.  
+- Exact midnight refresh is **not** guaranteed on ColorOS / Doze.
+- Snapshot must be refreshed by opening the app (or 30-minute `updatePeriodMillis`) after the +62 day horizon.
+- Month grid cells use short labels; very long custom names may ellipsize.
+- Widget picker labels in the system UI use English resource strings; in-widget content is fully localized from the snapshot.
 - Force-stop may temporarily disable package receivers on ColorOS until the app is opened again.
 
 ## Out of scope (later Phase 5)

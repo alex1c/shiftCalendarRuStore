@@ -1,10 +1,10 @@
 # Phase 5.2.1 — Widget physical QA (OPPO)
 
-**Device:** OPPO CPH2687RU (Android 16)  
-**Serial:** `6af40c5`  
-**Package:** `com.calculatorplatform.shiftcalendar.qa`  
-**Ads:** demo only · Google Play production ads disabled  
-**APK:** `evidence/phase-5.2/QA_APK_PROVENANCE.md` (SHA `D6DF74C6…`, installed 2026-11-29 13:38)  
+**Device:** OPPO CPH2687RU (Android 16)
+**Serial:** `6af40c5`
+**Package:** `com.calculatorplatform.shiftcalendar.qa`
+**Ads:** demo only · Google Play production ads disabled
+**APK:** `evidence/phase-5.2/QA_APK_PROVENANCE.md` (SHA `D6DF74C6…`, installed 2026-11-29 13:38)
 **Primary locale:** Russian (EN verified for polish)
 
 ## Matrix

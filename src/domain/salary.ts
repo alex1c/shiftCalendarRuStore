@@ -678,6 +678,97 @@ function paidMinutesForTimedShift (
 }
 
 /**
+ * Apply night / holiday / weekend buckets for one paid shift.
+ *
+ * Interpretation (Checkpoint B):
+ * - Precedence night > holiday > weekend is mutual exclusion of *enabled*
+ *   eligible categories. A disabled night premium must not suppress a lower
+ *   eligible holiday/weekend premium.
+ * - Fixed per-shift mode: at most one category premium per shift (shift counts).
+ * - Hourly + interval mode: per paid minute — night minutes take night when
+ *   enabled; remaining day minutes may take holiday/weekend.
+ */
+function applyCategoryPremiums (
+	slice: DayPaySlice,
+	day: EffectiveDay,
+	timed: {
+		paidMinutes: number
+		paidDayMinutes: number
+		nightMinutes: number
+	},
+	normalized: SalarySettings,
+): void {
+	const nightKind = isNightPayShift(day)
+
+	if (normalized.nightPayMode === 'interval') {
+		if (normalized.mode === 'shift') {
+			// Whole-shift mutual exclusion for fixed compensation.
+			const cats = classifyCategoryPremium({
+				date: day.date,
+				paidMinutes: timed.paidMinutes,
+				isNightShift: timed.nightMinutes > 0 || nightKind,
+				settings: normalized,
+			})
+			Object.assign(slice, cats)
+			return
+		}
+
+		// Hourly interval: night minutes only when night premium enabled.
+		if (normalized.nightBonusEnabled && timed.nightMinutes > 0) {
+			slice.nightMinutes = timed.nightMinutes
+			slice.nightShifts = 1
+			const rest = classifyCategoryPremium({
+				date: day.date,
+				paidMinutes: timed.paidDayMinutes,
+				isNightShift: false,
+				settings: normalized,
+			})
+			slice.weekendMinutes = rest.weekendMinutes
+			slice.weekendShifts = rest.weekendShifts
+			slice.holidayMinutes = rest.holidayMinutes
+			slice.holidayShifts = rest.holidayShifts
+			slice.paidDayMinutes = rest.paidDayMinutes
+			return
+		}
+
+		// Night disabled / no night minutes — classify all paid minutes.
+		const cats = classifyCategoryPremium({
+			date: day.date,
+			paidMinutes: timed.paidMinutes,
+			isNightShift: false,
+			settings: normalized,
+		})
+		Object.assign(slice, cats)
+		return
+	}
+
+	// whole_shift_kind: enabled night wins; disabled night must not suppress
+	// lower eligible holiday/weekend premiums. Night-kind minutes remain
+	// visible for paid-night hour display even when the night premium is off.
+	if (nightKind && normalized.nightBonusEnabled) {
+		const cats = classifyCategoryPremium({
+			date: day.date,
+			paidMinutes: timed.paidMinutes,
+			isNightShift: true,
+			settings: normalized,
+		})
+		Object.assign(slice, cats)
+		return
+	}
+	const cats = classifyCategoryPremium({
+		date: day.date,
+		paidMinutes: timed.paidMinutes,
+		isNightShift: false,
+		settings: normalized,
+	})
+	Object.assign(slice, cats)
+	if (nightKind) {
+		slice.nightMinutes = timed.paidMinutes
+		slice.nightShifts = 1
+	}
+}
+
+/**
  * Split one effective day into unpaid / regular / extra / overtime slices.
  * Vacation, sick and day-off overrides are unpaid here on purpose.
  */
@@ -737,33 +828,7 @@ export function salarySliceForDay (
 			slice.unpaidBreakMinutes = timed.unpaidBreakMinutes
 			slice.regularMinutes = timed.paidMinutes
 			slice.regularShifts = 1
-			if (normalized.nightPayMode === 'interval') {
-				slice.nightMinutes = timed.nightMinutes
-				slice.nightShifts = timed.nightMinutes > 0 ? 1 : 0
-				const rest = classifyCategoryPremium({
-					date: day.date,
-					paidMinutes: timed.paidDayMinutes,
-					isNightShift: false,
-					settings: normalized,
-				})
-				slice.weekendMinutes = rest.weekendMinutes
-				slice.weekendShifts = rest.weekendShifts
-				slice.holidayMinutes = rest.holidayMinutes
-				slice.holidayShifts = rest.holidayShifts
-				slice.paidDayMinutes = rest.paidDayMinutes
-			} else if (isNightPayShift(day)) {
-				slice.nightMinutes = timed.paidMinutes
-				slice.nightShifts = 1
-				slice.paidDayMinutes = 0
-			} else {
-				const cats = classifyCategoryPremium({
-					date: day.date,
-					paidMinutes: timed.paidMinutes,
-					isNightShift: false,
-					settings: normalized,
-				})
-				Object.assign(slice, cats)
-			}
+			applyCategoryPremiums(slice, day, timed, normalized)
 		}
 		return slice
 	}
@@ -787,52 +852,7 @@ export function salarySliceForDay (
 	slice.unpaidBreakMinutes = timed.unpaidBreakMinutes
 	slice.regularMinutes = timed.paidMinutes
 	slice.regularShifts = 1
-
-	if (normalized.nightPayMode === 'interval') {
-		slice.nightMinutes = timed.nightMinutes
-		slice.nightShifts =
-			normalized.nightBonusEnabled && timed.nightMinutes > 0 ? 1 : 0
-		const rest = classifyCategoryPremium({
-			date: day.date,
-			paidMinutes: timed.paidDayMinutes,
-			isNightShift: false,
-			settings: normalized,
-		})
-		slice.weekendMinutes = rest.weekendMinutes
-		slice.weekendShifts = rest.weekendShifts
-		slice.holidayMinutes = rest.holidayMinutes
-		slice.holidayShifts = rest.holidayShifts
-		slice.paidDayMinutes = rest.paidDayMinutes
-		// When night bonus disabled, fold night minutes back into day/weekend/holiday.
-		if (!normalized.nightBonusEnabled && timed.nightMinutes > 0) {
-			const folded = classifyCategoryPremium({
-				date: day.date,
-				paidMinutes: timed.nightMinutes,
-				isNightShift: false,
-				settings: normalized,
-			})
-			slice.nightMinutes = 0
-			slice.nightShifts = 0
-			slice.weekendMinutes += folded.weekendMinutes
-			slice.weekendShifts += folded.weekendShifts
-			slice.holidayMinutes += folded.holidayMinutes
-			slice.holidayShifts += folded.holidayShifts
-			slice.paidDayMinutes += folded.paidDayMinutes
-		}
-	} else if (isNightPayShift(day)) {
-		// Legacy: night-kind shifts always count as night minutes (bonus may be off).
-		slice.nightMinutes = timed.paidMinutes
-		slice.nightShifts = 1
-		slice.paidDayMinutes = 0
-	} else {
-		const cats = classifyCategoryPremium({
-			date: day.date,
-			paidMinutes: timed.paidMinutes,
-			isNightShift: false,
-			settings: normalized,
-		})
-		Object.assign(slice, cats)
-	}
+	applyCategoryPremiums(slice, day, timed, normalized)
 	return slice
 }
 

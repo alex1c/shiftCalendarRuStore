@@ -43,16 +43,41 @@ object WidgetSnapshotStore {
 		}
 	}
 
+	/**
+	 * Authoritative cleanup: absent snapshot is idempotent success;
+	 * a failed delete of an existing file throws (must not report wipe ok).
+	 */
 	fun clearSnapshot(context: Context) {
 		val file = snapshotFile(context)
 		if (file.exists()) {
-			file.delete()
+			val deleted = file.delete()
+			if (!deleted && file.exists()) {
+				throw java.io.IOException(
+					"Failed to delete widget snapshot: ${file.absolutePath}",
+				)
+			}
+		}
+		// Also drop any temp sibling left by interrupted writes.
+		val dir = file.parentFile
+		if (dir != null && dir.isDirectory) {
+			dir.listFiles()?.forEach { child ->
+				if (child.isFile && child.name.startsWith("snapshot")) {
+					if (child.exists() && !child.delete() && child.exists()) {
+						throw java.io.IOException(
+							"Failed to delete widget temp: ${child.absolutePath}",
+						)
+					}
+				}
+			}
 		}
 		// Keep widget instance prefs cleared so deleted profile ids cannot linger.
-		context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+		val cleared = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 			.edit()
 			.clear()
-			.apply()
+			.commit()
+		if (!cleared) {
+			throw java.io.IOException("Failed to clear widget profile preferences")
+		}
 	}
 
 	fun setWidgetProfile(context: Context, widgetId: Int, profileId: String?) {

@@ -223,7 +223,7 @@
 			],
 			"typicalDurationHours": 8,
 			"aliases": ["continental", "continental 2-2-3", "continental rota"],
-			"notes": "Miller/PHMSA continental 2-2-3 on 8h morning/afternoon/night. Not the same as Panama 12h 2-2-3."
+			"notes": "Miller/PHMSA continental 2-2-3 on 8h morning 06-14 / afternoon 14-22 / night 22-06. Factory overrides night clocks for this template only; legacy night stays 20-08. Not the same as Panama 12h 2-2-3."
 		},
 		{
 			"id": "4-4-dn",

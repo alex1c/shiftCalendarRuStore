@@ -11,7 +11,10 @@ import {
 } from './custom'
 import { CUSTOM_PRESET_ID } from './presets'
 import { rotateCycleToStartIndex } from './schedule-templates/rotate'
-import { resolveShiftTypesForCycle } from './shift-types'
+import {
+	applyContinentalNightHours,
+	resolveShiftTypesForCycle,
+} from './shift-types'
 
 type CreateScheduleInput = {
 	preset: SchedulePreset
@@ -42,9 +45,14 @@ export function createWorkScheduleFromPreset ({
 }: CreateScheduleInput): WorkSchedule {
 	const timestamp = now.toISOString()
 	const cycle = rotateCycleToStartIndex(preset.cycle, cycleStartIndex)
-	const resolvedTypes =
+	let resolvedTypes =
 		shiftTypes?.map((shift) => ({ ...shift })) ??
 		resolveShiftTypesForCycle(cycle)
+	// Continental 8h rota uses 22:00–06:00 night; do not mutate global legacy night.
+	// Explicit caller-supplied shiftTypes (including restored profiles) win as-is.
+	if (!shiftTypes && preset.id === 'continental-223') {
+		resolvedTypes = applyContinentalNightHours(resolvedTypes)
+	}
 	return {
 		id: createId('sch'),
 		name: preset.name,

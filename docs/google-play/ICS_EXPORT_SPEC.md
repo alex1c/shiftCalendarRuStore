@@ -1,9 +1,9 @@
 # ICS export specification
 
-**Phase:** 5.4  
-**Module:** `src/domain/export-ics.ts`  
-**Contract:** `ICS_CONTRACT_VERSION = 1`  
-**MIME:** `text/calendar`  
+**Phase:** 5.4
+**Module:** `src/domain/export-ics.ts`
+**Contract:** `ICS_CONTRACT_VERSION = 1`
+**MIME:** `text/calendar`
 **Sample:** `docs/google-play/evidence/phase-5.4/sample-synthetic.ics`
 
 ## Purpose
@@ -31,9 +31,9 @@ Default: **work shifts only** (day, night, custom, international templates, extr
 
 Optional (off by default — privacy):
 
-- Scheduled days off  
-- Vacation  
-- Sick leave  
+- Scheduled days off
+- Vacation
+- Sick leave
 
 Salary and free-text notes are never exported.
 
@@ -53,9 +53,9 @@ The effective-day engine yields **one** effective shift per civil date. Extra/ov
 
 ## Interoperability notes
 
-- CRLF line endings, TEXT escaping, UTF-8-aware folding (≤75 octets)  
-- `PRODID:-//ForestMusic//ShiftCalendar//EN`  
-- Verify with a standards-aware importer; sample file uses synthetic data only  
+- CRLF line endings, TEXT escaping, UTF-8-aware folding (≤75 octets)
+- `PRODID:-//ForestMusic//ShiftCalendar//EN`
+- Verify with a standards-aware importer; sample file uses synthetic data only
 
 ## Monetization
 

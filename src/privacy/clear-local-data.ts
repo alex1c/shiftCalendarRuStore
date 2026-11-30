@@ -36,6 +36,7 @@ import {
 	getConsentStorageKeysForTests,
 	writePersistedPrivacyConsent,
 } from './consent-persistence'
+import { clearAppOwnedExportCacheFiles } from '@/src/export/export-wipe-coordination'
 import { wipeWidgetSnapshotForDeletion } from '@/src/widgets'
 
 import {
@@ -157,7 +158,33 @@ export async function clearAllLocalAppData (): Promise<ClearLocalDataResult> {
 
 		// 5b. Widget derived snapshot (native file + instance prefs).
 		// Must run inside the wipe epoch so delayed JS writes cannot restore it.
-		await wipeWidgetSnapshotForDeletion()
+		// Authoritative: native throw / failed delete fails the whole wipe.
+		const widgetWipe = await wipeWidgetSnapshotForDeletion()
+		if (!widgetWipe.ok) {
+			endLocalDataWipe()
+			return {
+				ok: false,
+				clearedConsent,
+				clearedAppStorage,
+				cancelledNotifications: false,
+				resetMemory,
+				error: widgetWipe.error ?? 'widget_snapshot_clear_failed',
+			}
+		}
+
+		// 5c. App-owned calendar export cache (PDF / PNG / ICS).
+		const exportWipe = clearAppOwnedExportCacheFiles()
+		if (!exportWipe.ok) {
+			endLocalDataWipe()
+			return {
+				ok: false,
+				clearedConsent,
+				clearedAppStorage,
+				cancelledNotifications: false,
+				resetMemory,
+				error: exportWipe.error ?? 'export_cache_clear_failed',
+			}
+		}
 
 		// 6. Ancillary keys (hints, UI prefs, ads first-launch, consent documents).
 		const extraKeys = listAppOwnedAsyncStorageKeys()

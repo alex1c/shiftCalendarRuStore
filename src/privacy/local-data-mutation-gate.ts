@@ -4,7 +4,7 @@
  * Wipe must:
  * 1. Block new user mutations (`wipeInProgress`)
  * 2. Bump generation so stale completions abandon React updates
- * 3. Drain in-flight user writes AND reminder reschedules before scrub
+ * 3. Drain in-flight user writes, reminder reschedules, AND exports
  * 4. Invalidate the reschedule pipeline so queued work is skipped
  *
  * Internal wipe bookkeeping (dual-deny journal, storage multiRemove) must
@@ -13,15 +13,20 @@
  * A generation check alone after AsyncStorage.setItem is insufficient —
  * the write itself can restore deleted data. Final deletion runs only
  * after in-flight work has drained (or never started).
+ *
+ * Exports (PDF / PNG / ICS) register here so a wipe cannot leave
+ * regenerable personal schedule files behind a successful deletion.
  */
 
 let clearGeneration = 0
 let wipeInProgress = false
 let inFlightWrites = 0
 let inFlightReschedules = 0
+let inFlightExports = 0
 let reschedulePipelineEpoch = 0
 const writeDrainWaiters: (() => void)[] = []
 const rescheduleDrainWaiters: (() => void)[] = []
+const exportDrainWaiters: (() => void)[] = []
 
 function flushWriteDrainWaiters (): void {
 	if (inFlightWrites > 0) {
@@ -38,6 +43,15 @@ function flushRescheduleDrainWaiters (): void {
 	}
 	while (rescheduleDrainWaiters.length > 0) {
 		rescheduleDrainWaiters.shift()?.()
+	}
+}
+
+function flushExportDrainWaiters (): void {
+	if (inFlightExports > 0) {
+		return
+	}
+	while (exportDrainWaiters.length > 0) {
+		exportDrainWaiters.shift()?.()
 	}
 }
 
@@ -115,6 +129,31 @@ export async function runLocalDataReschedule<T> (
 	}
 }
 
+/**
+ * Track PDF / PNG / ICS export under the wipe gate.
+ * Blocked while wipe is active; in-flight exports drain before scrub so
+ * late native capture cannot publish schedule files after deletion.
+ */
+export async function runLocalDataExport<T> (
+	operation: () => Promise<T>,
+): Promise<{ ok: true; value: T } | { ok: false }> {
+	if (wipeInProgress) {
+		return { ok: false }
+	}
+	const generation = clearGeneration
+	inFlightExports += 1
+	try {
+		const value = await operation()
+		if (wipeInProgress || clearGeneration !== generation) {
+			return { ok: false }
+		}
+		return { ok: true, value }
+	} finally {
+		inFlightExports -= 1
+		flushExportDrainWaiters()
+	}
+}
+
 /** Wait until every in-flight gated write has settled. */
 export async function drainLocalDataWrites (): Promise<void> {
 	if (inFlightWrites === 0) {
@@ -135,9 +174,19 @@ export async function drainLocalDataReschedules (): Promise<void> {
 	})
 }
 
+/** Wait until every in-flight gated export has settled. */
+export async function drainLocalDataExports (): Promise<void> {
+	if (inFlightExports === 0) {
+		return
+	}
+	await new Promise<void>((resolve) => {
+		exportDrainWaiters.push(resolve)
+	})
+}
+
 /**
  * Begin a wipe epoch: block new mutations, bump generation, invalidate
- * queued reschedules, drain in-flight writes then reschedules.
+ * queued reschedules, drain in-flight writes / reschedules / exports.
  * Caller performs storage scrub, then must call `endLocalDataWipe()`.
  */
 export async function beginLocalDataWipe (): Promise<number> {
@@ -146,6 +195,7 @@ export async function beginLocalDataWipe (): Promise<number> {
 	reschedulePipelineEpoch += 1
 	await drainLocalDataWrites()
 	await drainLocalDataReschedules()
+	await drainLocalDataExports()
 	return clearGeneration
 }
 
@@ -160,7 +210,9 @@ export function resetLocalDataMutationGateForTests (): void {
 	wipeInProgress = false
 	inFlightWrites = 0
 	inFlightReschedules = 0
+	inFlightExports = 0
 	reschedulePipelineEpoch = 0
 	writeDrainWaiters.length = 0
 	rescheduleDrainWaiters.length = 0
+	exportDrainWaiters.length = 0
 }

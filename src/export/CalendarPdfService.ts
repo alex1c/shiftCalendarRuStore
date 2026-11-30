@@ -17,6 +17,10 @@ import { resolveLocaleFromPreference } from '@/src/i18n/device-locale'
 import { readUiPreferences } from '@/src/i18n/preferences'
 import { translate } from '@/src/i18n/translate'
 import { buildCalendarPdfHtml } from './buildCalendarPdfHtml'
+import {
+	deleteExportFileIfPresent,
+	runGuardedExport,
+} from './export-wipe-coordination'
 
 /** A4 landscape at 72 DPI (points). */
 const PDF_WIDTH = 842
@@ -31,37 +35,45 @@ export type CreatedCalendarPdf = {
 
 /**
  * Generate a month PDF in the cache directory with a stable ASCII filename.
+ * Registered under the wipe gate so mid-print deletion aborts publish.
  */
 export async function createCalendarPdf (
 	input: BuildMonthExportModelInput & { locale?: AppLocale },
 ): Promise<CreatedCalendarPdf> {
-	const prefs = await readUiPreferences()
-	const locale =
-		input.locale ?? resolveLocaleFromPreference(prefs.locale)
-	const model = localizeCalendarExportModel(
-		buildMonthExportModel(input),
-		locale,
+	return runGuardedExport(
+		async () => {
+			const prefs = await readUiPreferences()
+			const locale =
+				input.locale ?? resolveLocaleFromPreference(prefs.locale)
+			const model = localizeCalendarExportModel(
+				buildMonthExportModel(input),
+				locale,
+			)
+			const html = buildCalendarPdfHtml(model)
+			const printed = await Print.printToFileAsync({
+				html,
+				width: PDF_WIDTH,
+				height: PDF_HEIGHT,
+			})
+
+			const target = new File(Paths.cache, model.fileName)
+			if (target.exists) {
+				target.delete()
+			}
+			const source = new File(printed.uri)
+			await source.move(target)
+
+			return {
+				uri: target.uri,
+				fileName: model.fileName,
+				model,
+				html,
+			}
+		},
+		(created) => {
+			deleteExportFileIfPresent(created.uri)
+		},
 	)
-	const html = buildCalendarPdfHtml(model)
-	const printed = await Print.printToFileAsync({
-		html,
-		width: PDF_WIDTH,
-		height: PDF_HEIGHT,
-	})
-
-	const target = new File(Paths.cache, model.fileName)
-	if (target.exists) {
-		target.delete()
-	}
-	const source = new File(printed.uri)
-	await source.move(target)
-
-	return {
-		uri: target.uri,
-		fileName: model.fileName,
-		model,
-		html,
-	}
 }
 
 /** Open the system share sheet for a generated PDF. */
@@ -80,6 +92,7 @@ export async function shareCalendarPdf (
 		dialogTitle: translate(locale, 'pdf.shareSubject'),
 		UTI: 'com.adobe.pdf',
 	})
+	void fileName
 }
 
 /** Create the month PDF and open share. */

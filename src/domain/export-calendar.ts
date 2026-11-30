@@ -16,10 +16,8 @@ import {
 	getEffectiveDay,
 	type EffectiveDay,
 } from './overrides'
-import {
-	commonDaysOffInMonth,
-	type ScheduleProfile,
-} from './profiles'
+import { compareSchedulesInMonth } from './compare-schedules'
+import { type ScheduleProfile } from './profiles'
 import {
 	computePeriodStats,
 	type PeriodStats,
@@ -366,8 +364,11 @@ export function buildMonthExportModel (
 		endDate,
 	)
 
+	// Combined export must reuse the production comparison classifier so
+	// sick leave is never counted as recreational common scheduled off.
 	const commonOff = secondary
-		? commonDaysOffInMonth(primary, secondary, year, month)
+		? compareSchedulesInMonth(primary, secondary, year, month).stats
+			.commonScheduledOffDates
 		: []
 
 	const legend: CalendarExportLegendItem[] = [...legendMap.values()]
