@@ -100,9 +100,9 @@ export async function captureCalendarPng (
 				exportEpoch,
 			}
 		},
-		(created) => {
+		async (created) => {
 			deleteExportFileIfPresent(created.uri)
-			void deleteOwnedExportUri(created.uri)
+			await deleteOwnedExportUri(created.uri)
 		},
 		exportEpoch,
 	)
@@ -146,7 +146,7 @@ export async function captureAndShareCalendarPng (
 			error.message === EXPORT_ABORTED_WIPE
 		) {
 			deleteExportFileIfPresent(created.uri)
-			void deleteOwnedExportUri(created.uri)
+			await deleteOwnedExportUri(created.uri)
 		}
 		throw error
 	}

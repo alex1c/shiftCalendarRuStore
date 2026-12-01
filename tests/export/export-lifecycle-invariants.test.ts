@@ -89,17 +89,19 @@ describe('Phase 5.9 export architecture invariants', () => {
 			'external-cache/ReactNative-snapshot-image-midwipe.png'
 			; (globalThis as { __viewShotUri?: string }).__viewShotUri = externalUri
 
+		let entered!: () => void
+		const nativeEntered = new Promise<void>(resolve => { entered = resolve })
 		let release!: () => void
 		const gate = new Promise<void>((resolve) => {
 			release = resolve
 		})
 		setExportPauseAfterNativeCaptureForTests(async () => {
+			entered()
 			await gate
 		})
 
 		const capturePromise = captureCalendarPng({} as never, model)
-		await Promise.resolve()
-		await Promise.resolve()
+		await nativeEntered
 
 		const wipePromise = clearAllLocalAppData()
 		// Native file exists before ownership if pause is before takeOwnership —
@@ -114,11 +116,14 @@ describe('Phase 5.9 export architecture invariants', () => {
 
 	it('B: wipe cannot succeed while Print PDF from mid-print wipe remains', async () => {
 		const source = (await seedExportSource())
+		let entered!: () => void
+		const nativeEntered = new Promise<void>(resolve => { entered = resolve })
 		let release!: () => void
 		const gate = new Promise<void>((resolve) => {
 			release = resolve
 		})
 		setExportPauseAfterNativePrintForTests(async () => {
+			entered()
 			await gate
 		})
 
@@ -127,8 +132,7 @@ describe('Phase 5.9 export architecture invariants', () => {
 			month: 11,
 			source
 		})
-		await Promise.resolve()
-		await Promise.resolve()
+		await nativeEntered
 
 		const wipePromise = clearAllLocalAppData()
 		release()

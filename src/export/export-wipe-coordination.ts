@@ -67,13 +67,10 @@ const ownedExportUris = new Set<string>()
 let exportPreviewSession = 0
 const previewSessionListeners = new Set<() => void>()
 
-let ownedUriHydrated = false
-let lastHydrationStatus:
-	| 'absent'
-	| 'loaded'
-	| 'unreadable'
-	| 'malformed'
-	| 'pending' = 'pending'
+type RegistryState = 'uninitialized' | 'absent' | 'loaded' | 'unreadable' | 'malformed'
+let lastHydrationStatus: RegistryState = 'uninitialized'
+let registryTail: Promise<void> = Promise.resolve()
+let registryOperationActive = false
 
 export type OwnedUriHydrationResult =
 	| { status: 'absent' }
@@ -224,109 +221,93 @@ function deleteFileEntry (entry: File): void {
 	}
 }
 
-async function persistOwnedUriRegistry (): Promise<void> {
-	const uris = [...ownedExportUris]
-	await AsyncStorage.setItem(
-		EXPORT_OWNED_URIS_STORAGE_KEY,
-		JSON.stringify(uris),
-	)
+/** One queue covers reads, registration, removal and final wipe commits. */
+function withRegistryLock<T> (operation: () => Promise<T>): Promise<T> {
+	const result = registryTail.then(async () => {
+		registryOperationActive = true
+		try { return await operation() }
+		finally { registryOperationActive = false }
+	})
+	registryTail = result.then(() => undefined, () => undefined)
+	return result
 }
 
-/**
- * Load persisted ownership URIs. Distinguishes absent / loaded /
- * unreadable / malformed — never treats corrupt data as an empty registry.
- */
-export async function hydrateOwnedExportUrisFromStorage (): Promise<OwnedUriHydrationResult> {
+/** Caller holds the lock and has just read complete authoritative metadata. */
+async function persistOwnedUriRegistry (): Promise<void> {
+	if (!registryOperationActive || (lastHydrationStatus !== 'absent' && lastHydrationStatus !== 'loaded')) {
+		throw new Error('owned_uri_registry_not_loaded')
+	}
+	await AsyncStorage.setItem(EXPORT_OWNED_URIS_STORAGE_KEY, JSON.stringify([...ownedExportUris]))
+	lastHydrationStatus = 'loaded'
+}
+
+/** Parse the entire document before merging any entries into pending ownership. */
+async function hydrateRegistryLocked (): Promise<OwnedUriHydrationResult> {
 	try {
 		const raw = await AsyncStorage.getItem(EXPORT_OWNED_URIS_STORAGE_KEY)
-		if (raw == null || raw === '') {
+		if (raw == null) {
 			lastHydrationStatus = 'absent'
-			ownedUriHydrated = true
 			return { status: 'absent' }
 		}
 		let parsed: unknown
-		try {
-			parsed = JSON.parse(raw)
-		} catch (error) {
+		try { parsed = JSON.parse(raw) }
+		catch {
 			lastHydrationStatus = 'malformed'
-			ownedUriHydrated = true
-			return {
-				status: 'malformed',
-				error:
-					error instanceof Error
-						? error.message
-						: 'owned_uri_registry_json_invalid',
-			}
+			return { status: 'malformed', error: 'owned_uri_registry_json_invalid' }
 		}
-		if (!Array.isArray(parsed)) {
+		if (!Array.isArray(parsed) || parsed.some(item => typeof item !== 'string' || !item)) {
 			lastHydrationStatus = 'malformed'
-			ownedUriHydrated = true
-			return {
-				status: 'malformed',
-				error: 'owned_uri_registry_not_array',
-			}
+			return { status: 'malformed', error: 'owned_uri_registry_entries_invalid' }
 		}
-		const uris: string[] = []
-		for (const item of parsed) {
-			if (typeof item !== 'string' || item.length === 0) {
-				lastHydrationStatus = 'malformed'
-				ownedUriHydrated = true
-				return {
-					status: 'malformed',
-					error: 'owned_uri_registry_entry_invalid',
-				}
-			}
-			uris.push(item)
-			ownedExportUris.add(item)
-		}
+		const uris = parsed as string[]
+		for (const uri of uris) ownedExportUris.add(uri)
 		lastHydrationStatus = 'loaded'
-		ownedUriHydrated = true
 		return { status: 'loaded', uris }
-	} catch (error) {
+	} catch {
 		lastHydrationStatus = 'unreadable'
-		ownedUriHydrated = true
-		return {
-			status: 'unreadable',
-			error:
-				error instanceof Error
-					? error.message
-					: 'owned_uri_registry_unreadable',
-		}
+		return { status: 'unreadable', error: 'owned_uri_registry_unreadable' }
 	}
+}
+
+async function requireCompleteRegistryLocked (): Promise<void> {
+	const result = await hydrateRegistryLocked()
+	if (result.status === 'unreadable' || result.status === 'malformed') {
+		throw new Error(`owned_uri_registry_${result.status}`)
+	}
+}
+
+export function hydrateOwnedExportUrisFromStorage (): Promise<OwnedUriHydrationResult> {
+	return withRegistryLock(hydrateRegistryLocked)
 }
 
 export function getLastOwnedUriHydrationStatusForTests (): string {
 	return lastHydrationStatus
 }
 
-/**
- * Take cleanup ownership of a native URI.
- * Safe during wipe — never rejects because the originating export epoch
- * is stale. Persists immediately so process death cannot lose the handle.
- */
+/** Reject before capture/print/write when the saved ownership list is uncertain. */
+async function requireOwnershipRegistryReady (): Promise<void> {
+	await withRegistryLock(requireCompleteRegistryLocked)
+}
+
+/** Own first even during wipe. Never replace unreadable metadata with this URI. */
 export async function takeNativeExportOwnership (uri: string): Promise<void> {
-	if (!uri) {
-		return
-	}
-	if (!ownedUriHydrated) {
-		const hydration = await hydrateOwnedExportUrisFromStorage()
-		if (
-			hydration.status === 'unreadable' ||
-			hydration.status === 'malformed'
-		) {
-			// Still register the new URI in memory + attempt persist; wipe
-			// will fail closed on hydration until registry is repaired.
-			ownedExportUris.add(uri)
-			try {
-				await persistOwnedUriRegistry()
-			} catch {
-				// Persist may fail if storage is broken — keep memory entry.
-			}
-			return
-		}
-	}
+	if (!uri) return
+	// Immediate pending ownership is independent of generation and storage health.
 	ownedExportUris.add(uri)
-	await persistOwnedUriRegistry()
+	return withRegistryLock(async () => {
+		try {
+			await requireCompleteRegistryLocked()
+			await persistOwnedUriRegistry()
+		} catch (error) {
+			// An already-running native operation can return after storage fails.
+			// Clean its artifact, or keep the URI for retry/native cache discovery.
+			try {
+				deleteFileEntry(new File(uri))
+				if (!new File(uri).exists) ownedExportUris.delete(uri)
+			} catch { /* Pending ownership is retained. */ }
+			throw error
+		}
+	})
 }
 
 /** @deprecated Prefer takeNativeExportOwnership for native results. */
@@ -334,20 +315,21 @@ export async function registerOwnedExportUri (uri: string): Promise<void> {
 	await takeNativeExportOwnership(uri)
 }
 
-export async function unregisterOwnedExportUriIfAbsent (
-	uri: string,
-): Promise<boolean> {
-	try {
-		const file = new File(uri)
-		if (file.exists) {
-			return false
-		}
-	} catch {
-		return false
-	}
+async function unregisterOwnedUriLocked (uri: string): Promise<boolean> {
+	if (new File(uri).exists) return false
+	await requireCompleteRegistryLocked()
+	// A read cannot authorize removing a file that has since reappeared.
+	if (new File(uri).exists) return false
 	ownedExportUris.delete(uri)
 	await persistOwnedUriRegistry()
 	return true
+}
+
+export function unregisterOwnedExportUriIfAbsent (uri: string): Promise<boolean> {
+	return withRegistryLock(async () => {
+		try { return await unregisterOwnedUriLocked(uri) }
+		catch { return false }
+	})
 }
 
 export function listOwnedExportUrisForTests (): string[] {
@@ -356,8 +338,9 @@ export function listOwnedExportUrisForTests (): string[] {
 
 export function resetOwnedExportUrisForTests (): void {
 	ownedExportUris.clear()
-	ownedUriHydrated = false
-	lastHydrationStatus = 'pending'
+	lastHydrationStatus = 'uninitialized'
+	registryTail = Promise.resolve()
+	registryOperationActive = false
 	// Cache locations are queried from the native application Context on demand.
 }
 
@@ -409,26 +392,17 @@ export async function discoverNativeExportTempUris (): Promise<string[]> {
 	return [...found]
 }
 
-export async function deleteOwnedExportUri (uri: string): Promise<{
-	ok: boolean
-	error?: string
-}> {
-	try {
-		deleteFileEntry(new File(uri))
-	} catch (error) {
-		return {
-			ok: false,
-			error:
-				error instanceof Error
-					? error.message
-					: 'owned_uri_delete_failed',
+export function deleteOwnedExportUri (uri: string): Promise<{ ok: boolean; error?: string }> {
+	ownedExportUris.add(uri)
+	return withRegistryLock(async () => {
+		try {
+			deleteFileEntry(new File(uri))
+			if (!await unregisterOwnedUriLocked(uri)) return { ok: false, error: 'owned_uri_still_present' }
+			return { ok: true }
+		} catch (error) {
+			return { ok: false, error: error instanceof Error ? error.message : 'owned_uri_delete_failed' }
 		}
-	}
-	const gone = await unregisterOwnedExportUriIfAbsent(uri)
-	if (!gone) {
-		return { ok: false, error: 'owned_uri_still_present' }
-	}
-	return { ok: true }
+	})
 }
 
 export function deleteExportFileIfPresent (uri: string): void {
@@ -449,69 +423,70 @@ export async function clearAppOwnedExportCacheFiles (): Promise<{
 	removed: number
 	error?: string
 }> {
-	let removed = 0
-	try {
-		const hydration = await hydrateOwnedExportUrisFromStorage()
+	return withRegistryLock(async () => {
+		let removed = 0
+		try {
+			const hydration = await hydrateRegistryLocked()
 
-		// Merge durable native discovery (covers pre-registration crash).
-		for (const uri of await discoverNativeExportTempUris()) {
-			ownedExportUris.add(uri)
-		}
+			// Merge durable native discovery (covers pre-registration crash).
+			for (const uri of await discoverNativeExportTempUris()) {
+				ownedExportUris.add(uri)
+			}
 
-		if (
-			hydration.status === 'unreadable' ||
-			hydration.status === 'malformed'
-		) {
-			// Fail closed unless discovery + known dirs prove nothing remains
-			// AND we could not trust the registry — still attempt cleanup of
-			// everything we can see, but do not clear metadata, and fail if
-			// any owned/discovered file remains or registry stays corrupt.
-			const cleanup = await scrubAllKnownExportArtifacts()
-			removed = cleanup.removed
-			if (!cleanup.ok) {
+			if (
+				hydration.status === 'unreadable' ||
+				hydration.status === 'malformed'
+			) {
+				// Fail closed unless discovery + known dirs prove nothing remains
+				// AND we could not trust the registry — still attempt cleanup of
+				// everything we can see, but do not clear metadata, and fail if
+				// any owned/discovered file remains or registry stays corrupt.
+				const cleanup = await scrubAllKnownExportArtifacts()
+				removed = cleanup.removed
+				if (!cleanup.ok) {
+					return {
+						ok: false,
+						removed,
+						error: cleanup.error ?? hydration.error,
+					}
+				}
+				// Artifacts gone, but registry unreadable/malformed — preserve
+				// metadata and fail so retry can repair / re-read.
 				return {
 					ok: false,
 					removed,
-					error: cleanup.error ?? hydration.error,
+					error:
+						hydration.status === 'malformed'
+							? 'owned_uri_registry_malformed'
+							: 'owned_uri_registry_unreadable',
 				}
 			}
-			// Artifacts gone, but registry unreadable/malformed — preserve
-			// metadata and fail so retry can repair / re-read.
+
+			const cleanup = await scrubAllKnownExportArtifacts()
+			removed = cleanup.removed
+			if (!cleanup.ok) {
+				return cleanup
+			}
+
+			// Only clear ownership metadata after verified absence.
+			if (ownedExportUris.size !== 0) throw new Error('owned_uri_still_present')
+			await persistOwnedUriRegistry()
+			// Normal exports have drained. Also fail truthfully if a direct late
+			// ownership notification arrived while the empty commit was pending.
+			if (ownedExportUris.size !== 0) throw new Error('owned_uri_still_present')
+
+			return { ok: true, removed }
+		} catch (error) {
 			return {
 				ok: false,
 				removed,
 				error:
-					hydration.status === 'malformed'
-						? 'owned_uri_registry_malformed'
-						: 'owned_uri_registry_unreadable',
+					error instanceof Error
+						? error.message
+						: 'export_cache_list_failed',
 			}
 		}
-
-		const cleanup = await scrubAllKnownExportArtifacts()
-		removed = cleanup.removed
-		if (!cleanup.ok) {
-			return cleanup
-		}
-
-		// Only clear ownership metadata after verified absence.
-		await AsyncStorage.setItem(
-			EXPORT_OWNED_URIS_STORAGE_KEY,
-			JSON.stringify([]),
-		)
-		ownedExportUris.clear()
-		lastHydrationStatus = 'absent'
-
-		return { ok: true, removed }
-	} catch (error) {
-		return {
-			ok: false,
-			removed,
-			error:
-				error instanceof Error
-					? error.message
-					: 'export_cache_list_failed',
-		}
-	}
+	})
 }
 
 async function scrubAllKnownExportArtifacts (): Promise<{
@@ -649,7 +624,7 @@ async function scrubAllKnownExportArtifacts (): Promise<{
 
 export async function runGuardedExport<T> (
 	operation: () => Promise<T>,
-	cleanupOnAbort?: (value: T) => void,
+	cleanupOnAbort?: (value: T) => void | Promise<void>,
 	sourceEpoch?: number,
 ): Promise<T> {
 	if (typeof sourceEpoch !== 'number' || !Number.isFinite(sourceEpoch)) {
@@ -658,12 +633,14 @@ export async function runGuardedExport<T> (
 	const generation = sourceEpoch
 	assertExportSourceCurrent(generation)
 	const result = await runLocalDataExport(async () => {
+		await requireOwnershipRegistryReady()
+		assertExportSourceCurrent(generation)
 		const value = await operation()
 		if (pauseBeforePublish) {
 			await pauseBeforePublish()
 		}
 		if (!isLocalDataGenerationCurrent(generation)) {
-			cleanupOnAbort?.(value)
+			await cleanupOnAbort?.(value)
 			throw new Error(EXPORT_ABORTED_WIPE)
 		}
 		return value

@@ -85,9 +85,9 @@ export async function createCalendarIcs (
 				exportEpoch,
 			}
 		},
-		(created) => {
+		async (created) => {
 			deleteExportFileIfPresent(created.uri)
-			void deleteOwnedExportUri(created.uri)
+			await deleteOwnedExportUri(created.uri)
 		},
 		exportEpoch,
 	)
