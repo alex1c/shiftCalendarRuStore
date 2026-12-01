@@ -26,11 +26,11 @@ WHITE = (255, 255, 255)
 
 OUT_W = 1080
 OUT_H = 1920
-# Caption band target: ~16% of canvas (under 20% guidance).
-CAPTION_H = 300
+# Caption band target: ~12% of canvas (Phase 7.1.1: 11–13%).
+CAPTION_H = 230
 UI_TOP = CAPTION_H
-UI_BOTTOM = OUT_H - 48  # small bottom breathing room
-UI_SIDE = 36
+UI_BOTTOM = OUT_H - 28  # small bottom breathing room
+UI_SIDE = 24
 
 
 def load_captions(path: Path) -> dict:
@@ -78,20 +78,24 @@ def wrap_text(
 
 
 def detect_content_crop(img: Image.Image) -> tuple[int, int, int, int]:
-	"""Crop status bar, demo/prod ad banner and system nav from OPPO masters.
+	"""Crop status bar, demo/prod ad banner and system nav from masters.
 
-	Heuristic for this app's dark theme + bottom banner reservation (~300px):
-	- Drop top status bar.
-	- Drop ad WebView + system navigation. Prefer excluding the banner entirely
-	  (Play listing must not show QA/demo ad creatives) even if that also
-	  removes the in-app tab bar from the cropped UI.
+	Prefer keeping the full in-app calendar + bottom tabs when the master is
+	already 1080x1920 (AVD). On taller OPPO 1080x2400 masters, cut the ad
+	WebView + system nav while preserving as much calendar as possible.
 	"""
 	w, h = img.size
-	# Status bar on OPPO evidence is ~80–110 px.
-	top = 100 if h >= 2000 else 0
-	# On 1080x2400 masters the ad slot starts near y≈1785; cut from there so
-	# [DEMO AD] / РЕКЛАМА creatives never enter store frames.
-	bottom_cut = 620 if h >= 2000 else 0
+	# Status bar: ~72–110 px depending on device.
+	top = 72 if h >= 1900 else 0
+	if h >= 2300:
+		# Tall phone: remove banner + gesture/3-button bar (~ad starts ~1785).
+		bottom_cut = 560
+	elif h >= 1900:
+		# 1080x1920 AVD/Pixel: QA banner WebView starts ~y=1570. Cut from
+		# there so [DEMO AD] never enters store frames (tabs may be lost).
+		bottom_cut = 420
+	else:
+		bottom_cut = 0
 	bottom = h - bottom_cut
 	return (0, top, w, bottom)
 
@@ -122,15 +126,21 @@ def compose_one(
 	# Accent strip under caption.
 	draw.rectangle((0, CAPTION_H - 8, OUT_W, CAPTION_H), fill=LIGHT_BLUE)
 
-	# Auto-size caption font for long locales.
-	font_size = 54
+	# Auto-size caption font for long locales; keep bold and large in the
+	# shorter 11–13% band.
+	font_size = 52
 	font = find_font(font_size)
-	max_text_w = OUT_W - 96
+	max_text_w = OUT_W - 80
 	lines = wrap_text(draw, caption, font, max_text_w)
-	while len(lines) > 3 and font_size > 36:
+	while (len(lines) > 2 or font_size > 48) and font_size > 40:
+		# Prefer one or two lines; shrink only when wrapping overflows the band.
+		trial_font = find_font(font_size - 2)
+		trial_lines = wrap_text(draw, caption, trial_font, max_text_w)
 		font_size -= 2
-		font = find_font(font_size)
-		lines = wrap_text(draw, caption, font, max_text_w)
+		font = trial_font
+		lines = trial_lines
+		if len(lines) <= 2 and font_size <= 48:
+			break
 
 	# Vertically center caption block in band.
 	line_heights = []
