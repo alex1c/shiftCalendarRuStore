@@ -10,7 +10,7 @@ This is **not** a self-approval of Checkpoint B.
 | Baseline (REJECT tip) | `a0b61eea8caefbe58312b25d1afbd389225fc7a8` |
 | Phase 4 baseline | `7bfa58f29eebb3bdae0255fa1296e49da87ad2f2` |
 | Implementation SHA | 39168b271cbbca27a2d92fdd75cb3c28ff5baff6 |
-| Final SHA | cd1e19614e382a220ac7401d179499fde9fac707 |
+| Final SHA | d308d2ff3eb0e625a82bc40dedd6782602470500 |
 | Google Play production ads | Disabled (preserved) |
 | Phase 6 | Still blocked |
 | Salary | Unchanged (B-02 accepted) |
@@ -103,4 +103,4 @@ Completed export dir cleanup, legacy `Moi_grafik_smen_*`, generation draining, a
 |------|-----|
 | Baseline | `a0b61eea8caefbe58312b25d1afbd389225fc7a8` |
 | Implementation | 39168b271cbbca27a2d92fdd75cb3c28ff5baff6 |
-| Final | cd1e19614e382a220ac7401d179499fde9fac707 |
+| Final | d308d2ff3eb0e625a82bc40dedd6782602470500 |
