@@ -9,7 +9,7 @@ This is **not** a self-approval of Checkpoint B.
 | Branch | `feature/google-play-adaptation` |
 | Baseline (REJECT tip) | `a0b61eea8caefbe58312b25d1afbd389225fc7a8` |
 | Phase 4 baseline | `7bfa58f29eebb3bdae0255fa1296e49da87ad2f2` |
-| Implementation SHA | *(feature commit)* |
+| Implementation SHA | 39168b271cbbca27a2d92fdd75cb3c28ff5baff6 |
 | Final SHA | *(branch tip)* |
 | Google Play production ads | Disabled (preserved) |
 | Phase 6 | Still blocked |
@@ -102,5 +102,5 @@ Completed export dir cleanup, legacy `Moi_grafik_smen_*`, generation draining, a
 | Role | SHA |
 |------|-----|
 | Baseline | `a0b61eea8caefbe58312b25d1afbd389225fc7a8` |
-| Implementation | *(filled at commit)* |
+| Implementation | 39168b271cbbca27a2d92fdd75cb3c28ff5baff6 |
 | Final | *(branch tip)* |

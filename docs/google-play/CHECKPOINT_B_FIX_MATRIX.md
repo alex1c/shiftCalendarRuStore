@@ -148,7 +148,7 @@
 | Production files | `runGuardedShareHandoff` prepare/assert/`shareAsync`, `CalendarPdfService.shareCalendarPdf` |
 | Fail-before | Tip `a0b61ee` independent reproduction. |
 | Pass-after | `tests/export/export-lifecycle-boundaries.test.ts` — zero `shareAsync`; exit **0**. |
-| Implementation SHA | *(Phase 5.8)* |
+| Implementation SHA | `39168b2` |
 
 ## B-05D — Failed PNG publication leaves private files (Phase 5.8)
 
@@ -158,7 +158,7 @@
 | Root cause | No URI ownership registry; wipe assumed `Paths.cache` + prefixes only. |
 | Production files | `publishOwnedExportFile`, ownership registry, `releaseCapture`, `clearAppOwnedExportCacheFiles` |
 | Pass-after | Lifecycle ownership tests — external URI cleaned / wipe removes registered; exit **0**. |
-| Implementation SHA | *(Phase 5.8)* |
+| Implementation SHA | `39168b2` |
 
 ## B-05E — Stale preview fresh epoch (Phase 5.8)
 
@@ -168,7 +168,7 @@
 | Root cause | Epoch minted at capture invocation, not source-data bind time. |
 | Production files | `CalendarExportModel.sourceEpoch`, services `resolveExportEpoch`, `ShareExportScreen` preview session |
 | Pass-after | Stale PNG/PDF/ICS reject; no `captureRef`; exit **0**. |
-| Implementation SHA | *(Phase 5.8)* |
+| Implementation SHA | `39168b2` |
 
 ## B-06 — Incorrect comparison export statistics
 
