@@ -1,0 +1,8 @@
+verification_date=2026-12-01
+device=OPPO CPH2687RU serial=6af40c5
+vpn_active=false (WIFI only at capture time)
+device_egress_ip=188.134.88.66
+ipinfo_country=RU
+ipinfo_city=Saint Petersburg
+ipinfo_org=AS41733 JSC "ER-Telecom Holding"
+note=Baseline without owner VPN. DE/US/TR rows require owner to connect existing VPN (Outline/WireGuard/Browsec/TurboVPN installed) then re-run curl https://ipinfo.io/json

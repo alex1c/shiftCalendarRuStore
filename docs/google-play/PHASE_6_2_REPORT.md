@@ -119,6 +119,15 @@ See `GOOGLE_PLAY_RELEASE_GATE_MATRIX.md`. Headline: B-05 formal accept; network 
 | `validate-release-config --store=rustore` | PASS (signing SKIPPED) |
 | Emulator / APK rebuild | Not run (docs + config only) |
 
+## Addendum — monetization geography (same phase)
+
+See `MONETIZATION_GEOGRAPHY_INVESTIGATION.md` and `evidence/phase-6.2-vpn/`.
+
+- Yandex 8.7.0: **no** UMP-like GDPR applicability API; optional TCF `IABTCF_gdprApplies` via certified CMP only.
+- NPA / contextual-without-consent: **not** verified as product or EU safe harbor.
+- Recommendation: **Option C** (geography-gated STANDARD) after owner-approved country signal — not permanent worldwide consent-before-ads.
+- OPPO VPN: RU baseline captured; DE/US/TR require owner VPN exits (`OWNER_VPN_MATRIX.md`).
+
 ## Restrictions honored
 
 No Codex, emulator, paid CMP/GeoIP, production ads activation, production AAB, Play upload, main merge, or Phase 7 auto-start.

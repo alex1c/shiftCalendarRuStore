@@ -13,6 +13,9 @@
 | SDK FAQ (GDPR) | https://ads.yandex.com/helpcenter/en/support/faq/sdk-integration |
 | Data safety helper | https://ads.yandex.com/helpcenter/en/dev/android/app-privacy-android |
 | Migration to SDK 8 (API renames) | https://ads.yandex.com/helpcenter/en/dev/android/release/8-0-0-migration |
+| TCF v2.0 SharedPreferences keys | https://ads.yandex.com/helpcenter/en/dev/android/tcf-2-0 |
+| GDPR (Unity — “located in EEA/CH” restriction wording) | https://ads.yandex.com/helpcenter/en/dev/unity/gdpr |
+| Phase 6.2 monetization geography addendum | `MONETIZATION_GEOGRAPHY_INVESTIGATION.md` |
 
 ## What `setUserConsent` is documented to mean
 
@@ -37,10 +40,17 @@ Documented scope of GDPR page: **EEA and Switzerland** (and FAQ repeats extrater
 
 1. That `setUserConsent(false)` **disables all ad requests** or **guarantees zero impressions**.
 2. That `setUserConsent(false)` is a product-guaranteed **non-personalized ads (NPA) mode** with contractual fill SLAs.
-3. That the SDK exposes a **region detector** (UMP-like) for GDPR applicability.
+3. That the SDK exposes a **region detector** (UMP-like) for GDPR applicability to the **app**.
 4. That declining personalization is equivalent to declining **all advertising**.
+5. That “contextual” ads without consent are lawful under ePrivacy Art. 5(3) when advertising identifiers / similar device access occur.
 
 Sample dialogs in Yandex docs accept/decline consent and still proceed with SDK usage patterns; that is **illustrative**, not a written guarantee of NPA fill.
+
+### TCF / CMP geography signal (optional path)
+
+Yandex **does** read `IABTCF_gdprApplies` (0/1/unset) and related TCF keys from `SharedPreferences` when a **certified CMP** writes them ([TCF v2.0](https://ads.yandex.com/helpcenter/en/dev/android/tcf-2-0)). That is **not** a built-in Yandex geolocation API and is **not** integrated in this app (no paid/certified CMP).
+
+Unity GDPR docs state the SDK can restrict collection for users **located in** EEA/CH without consent — implying vendor-side location handling when consent is false — still without exposing an applicability callback to the publisher app.
 
 ## ForestMusic interpretation (engineering)
 

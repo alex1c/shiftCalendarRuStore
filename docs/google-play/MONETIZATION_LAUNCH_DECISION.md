@@ -61,11 +61,12 @@ RuStore units `-1`…`-6` remain unchanged. Runtime gate: `STORE_CONFIGS.googlep
 ### Recommended launch configuration
 
 1. Keep **Yandex-only** demand; keep **no AdMob serving**.
-2. Keep Play regional engine: no explicit region → `UNKNOWN_REGION_RESTRICTED` (consent-required serving gates). Explicit `EEA`/`UK`/`CH` → `CONSENT_REQUIRED`. Never apply `STANDARD_AD_SUPPORTED` on Play builds.
-3. Keep RuStore `STANDARD_AD_SUPPORTED` (monetization notice; no universal ads kill switch).
-4. Landing privacy RU+EN **published** at `https://forest-music.ru/privacy/shiftcalendar/` (Phase 6.2).
-5. Owner verifies Yandex cabinet block **types** for `-7`…`-12`, then flip `optionalAdsEnabled` to `true` in a later phase after bounded network QA.
-6. Defer paid CMP and GeoIP unless owner approves.
+2. **Do not treat worldwide Play consent-before-ads as the final monetization design** — see `MONETIZATION_GEOGRAPHY_INVESTIGATION.md` (Option **C** preferred: STANDARD outside GDPR; `CONSENT_REQUIRED` only in EEA/UK/CH once a privacy-minimizing country signal is owner-approved).
+3. Until that signal exists, keep fail-closed Play UNKNOWN → consent-required **serving** gates in code, and keep `optionalAdsEnabled=false` (no production ads yet).
+4. Keep RuStore `STANDARD_AD_SUPPORTED` (monetization notice; no universal ads kill switch).
+5. Landing privacy RU+EN **published** at `https://forest-music.ru/privacy/shiftcalendar/` (Phase 6.2).
+6. Owner verifies Yandex cabinet block **types** for `-7`…`-12`, then flip `optionalAdsEnabled` only after geography decision + bounded network QA.
+7. Defer paid CMP / paid GeoIP / UMP unless owner approves; do **not** enable NPA-after-refusal without written vendor+counsel confirmation.
 
 ## app-ads.txt
 

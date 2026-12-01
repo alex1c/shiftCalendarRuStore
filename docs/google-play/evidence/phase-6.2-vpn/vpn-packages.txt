@@ -1,0 +1,6 @@
+package:org.outline.android.client
+package:com.browsec.vpn
+package:free.vpn.unblock.proxy.turbovpn
+package:com.oplus.mediaturbo
+package:com.wireguard.android
+package:com.android.vpndialogs
