@@ -1,0 +1,45 @@
+{
+	"note": "Accessibility alt text for Phase 7.1 design samples (max 140 chars). Expand to all 80 after owner approval.",
+	"items": [
+		{
+			"locale": "en",
+			"file": "screenshots/en/01-calendar.png",
+			"alt": "Monthly shift calendar with color-coded day shifts and days off."
+		},
+		{
+			"locale": "en",
+			"file": "screenshots/en/03-compare.png",
+			"alt": "Schedule comparison showing shared days off between two profiles."
+		},
+		{
+			"locale": "en",
+			"file": "screenshots/en/05-salary.png",
+			"alt": "Estimated earnings screen with scheduled hours and pay breakdown."
+		},
+		{
+			"locale": "ru",
+			"file": "screenshots/ru/01-calendar.png",
+			"alt": "Цветной месячный календарь смен с дневными сменами и выходными."
+		},
+		{
+			"locale": "ru",
+			"file": "screenshots/ru/03-compare.png",
+			"alt": "Сравнение двух графиков с подсветкой общих выходных дней."
+		},
+		{
+			"locale": "ru",
+			"file": "screenshots/ru/05-salary.png",
+			"alt": "Ориентировочный расчёт зарплаты с часами и суммой оплаты."
+		},
+		{
+			"locale": "all",
+			"file": "icon-512.png",
+			"alt": "App icon: blue calendar with day, night, work symbols and a clock."
+		},
+		{
+			"locale": "all",
+			"file": "feature-graphic-1024x500.png",
+			"alt": "Blue feature graphic with calendar, day/night shift tiles and a clock."
+		}
+	]
+}

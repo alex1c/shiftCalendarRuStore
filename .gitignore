@@ -65,3 +65,7 @@ tmp-*/
 
 # Local Expo module build outputs (never commit)
 modules/*/android/build/
+
+# Phase 7.1 ephemeral device dumps
+release-artifacts/google-play/raw/_capture/
+

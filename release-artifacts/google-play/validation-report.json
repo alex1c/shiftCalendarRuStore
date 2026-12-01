@@ -1,0 +1,155 @@
+{
+  "generated_at": "2026-12-01T17:44:56.897251+00:00",
+  "requirements_verified_on": "2026-12-01",
+  "official_sources": [
+    "https://support.google.com/googleplay/android-developer/answer/9866151",
+    "https://developer.android.com/distribute/google-play/resources/icon-design-specifications"
+  ],
+  "icon": {
+    "path": "release-artifacts\\google-play\\icon-512.png",
+    "ok": true,
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "size_kb": 243.6,
+    "issues": []
+  },
+  "feature_graphic": {
+    "path": "release-artifacts\\google-play\\feature-graphic-1024x500.png",
+    "ok": true,
+    "width": 1024,
+    "height": 500,
+    "mode": "RGB",
+    "size_kb": 283.09,
+    "issues": []
+  },
+  "screenshots": {
+    "ru": {
+      "01-calendar": {
+        "path": "release-artifacts\\google-play\\screenshots\\ru\\01-calendar.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 238.7,
+        "issues": []
+      },
+      "03-compare": {
+        "path": "release-artifacts\\google-play\\screenshots\\ru\\03-compare.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 275.5,
+        "issues": []
+      },
+      "05-salary": {
+        "path": "release-artifacts\\google-play\\screenshots\\ru\\05-salary.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 222.13,
+        "issues": []
+      }
+    },
+    "en": {
+      "01-calendar": {
+        "path": "release-artifacts\\google-play\\screenshots\\en\\01-calendar.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 236.46,
+        "issues": []
+      },
+      "03-compare": {
+        "path": "release-artifacts\\google-play\\screenshots\\en\\03-compare.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 220.21,
+        "issues": []
+      },
+      "05-salary": {
+        "path": "release-artifacts\\google-play\\screenshots\\en\\05-salary.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 226.93,
+        "issues": []
+      }
+    }
+  },
+  "locale_completeness": {
+    "ru": {
+      "expected": 3,
+      "present": 3,
+      "missing": [],
+      "status": "complete"
+    },
+    "en": {
+      "expected": 3,
+      "present": 3,
+      "missing": [],
+      "status": "complete"
+    },
+    "de": {
+      "expected": 0,
+      "present": 0,
+      "status": "deferred_pending_owner_approval"
+    },
+    "es": {
+      "expected": 0,
+      "present": 0,
+      "status": "deferred_pending_owner_approval"
+    },
+    "fr": {
+      "expected": 0,
+      "present": 0,
+      "status": "deferred_pending_owner_approval"
+    },
+    "pt-BR": {
+      "expected": 0,
+      "present": 0,
+      "status": "deferred_pending_owner_approval"
+    },
+    "it": {
+      "expected": 0,
+      "present": 0,
+      "status": "deferred_pending_owner_approval"
+    },
+    "pl": {
+      "expected": 0,
+      "present": 0,
+      "status": "deferred_pending_owner_approval"
+    },
+    "tr": {
+      "expected": 0,
+      "present": 0,
+      "status": "deferred_pending_owner_approval"
+    },
+    "id": {
+      "expected": 0,
+      "present": 0,
+      "status": "deferred_pending_owner_approval"
+    }
+  },
+  "visual_verification": {
+    "status": "samples_inspected_owner_pending",
+    "inspected_samples": [
+      "screenshots/en/01-calendar.png",
+      "screenshots/en/03-compare.png",
+      "screenshots/en/05-salary.png",
+      "screenshots/ru/01-calendar.png",
+      "screenshots/ru/03-compare.png",
+      "screenshots/ru/05-salary.png",
+      "icon-512.png",
+      "feature-graphic-1024x500.png"
+    ],
+    "note": "Human visual inspection completed for design samples. Automated validation alone does not mark images as visually verified. Owner design approval required before the full 80-image batch."
+  },
+  "overall_ok": true
+}

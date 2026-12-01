@@ -1,0 +1,128 @@
+{
+	"meta": {
+		"version": "1.1.0",
+		"slots": [
+			"01-calendar",
+			"02-patterns",
+			"03-compare",
+			"04-widgets",
+			"05-salary",
+			"06-reminders",
+			"07-statistics",
+			"08-export"
+		],
+		"locales": ["ru", "en", "de", "es", "fr", "pt-BR", "it", "pl", "tr", "id"]
+	},
+	"captions": {
+		"01-calendar": {
+			"ru": "Все смены под контролем",
+			"en": "Your shifts at a glance",
+			"de": "Alle Schichten im Blick",
+			"es": "Todos tus turnos a la vista",
+			"fr": "Tous vos shifts en un coup d’œil",
+			"pt-BR": "Todos os plantões sob controle",
+			"it": "Tutti i turni sotto controllo",
+			"pl": "Wszystkie zmiany pod kontrolą",
+			"tr": "Tüm vardiyalar kontrolünüzde",
+			"id": "Semua shift dalam kendali"
+		},
+		"02-patterns": {
+			"ru": "Любой график работы",
+			"en": "Flexible shift patterns",
+			"de": "Flexible Schichtmuster",
+			"es": "Turnos flexibles a tu medida",
+			"fr": "Cycles de travail flexibles",
+			"pt-BR": "Escalas de trabalho flexíveis",
+			"it": "Turni flessibili su misura",
+			"pl": "Elastyczne wzorce grafiku",
+			"tr": "Esnek vardiya düzenleri",
+			"id": "Pola shift yang fleksibel"
+		},
+		"03-compare": {
+			"ru": "Планируйте выходные вместе",
+			"en": "Find days off together",
+			"de": "Freie Tage gemeinsam planen",
+			"es": "Planifica los días libres juntos",
+			"fr": "Trouvez vos jours de repos ensemble",
+			"pt-BR": "Planeje folgas juntos",
+			"it": "Trova i giorni liberi insieme",
+			"pl": "Planujcie wspólne wolne",
+			"tr": "Ortak izin günlerini bulun",
+			"id": "Temukan hari libur bersama"
+		},
+		"04-widgets": {
+			"ru": "График на рабочем столе",
+			"en": "Your shifts on your home screen",
+			"de": "Schichten auf dem Startbildschirm",
+			"es": "Tus turnos en la pantalla de inicio",
+			"fr": "Vos shifts sur l’écran d’accueil",
+			"pt-BR": "Seus plantões na tela inicial",
+			"it": "I turni sulla schermata home",
+			"pl": "Grafik na ekranie głównym",
+			"tr": "Vardiyalar ana ekranda",
+			"id": "Shift di layar beranda"
+		},
+		"05-salary": {
+			"ru": "Рассчитывайте зарплату",
+			"en": "Estimate your earnings",
+			"de": "Verdienst überschlagsweise berechnen",
+			"es": "Estima tus ingresos",
+			"fr": "Estimez vos gains",
+			"pt-BR": "Estime seus ganhos",
+			"it": "Stima i tuoi guadagni",
+			"pl": "Oszacuj swoje zarobki",
+			"tr": "Kazancınızı hesaplayın",
+			"id": "Perkirakan penghasilan Anda"
+		},
+		"06-reminders": {
+			"ru": "Напоминания о сменах",
+			"en": "Shift reminders",
+			"de": "Schichterinnerungen",
+			"es": "Recordatorios de turnos",
+			"fr": "Rappels de shifts",
+			"pt-BR": "Lembretes de plantão",
+			"it": "Promemoria dei turni",
+			"pl": "Przypomnienia o zmianach",
+			"tr": "Vardiya hatırlatıcıları",
+			"id": "Pengingat shift"
+		},
+		"07-statistics": {
+			"ru": "Учитывайте рабочие часы",
+			"en": "Track your work hours",
+			"de": "Arbeitsstunden im Blick behalten",
+			"es": "Controla tus horas de trabajo",
+			"fr": "Suivez vos heures de travail",
+			"pt-BR": "Acompanhe suas horas de trabalho",
+			"it": "Monitora le ore di lavoro",
+			"pl": "Śledź godziny pracy",
+			"tr": "Çalışma saatlerini takip edin",
+			"id": "Lacak jam kerja Anda"
+		},
+		"08-export": {
+			"ru": "Делитесь своим графиком",
+			"en": "Share your schedule",
+			"de": "Teilen Sie Ihren Dienstplan",
+			"es": "Comparte tu horario",
+			"fr": "Partagez votre planning",
+			"pt-BR": "Compartilhe sua escala",
+			"it": "Condividi il tuo orario",
+			"pl": "Udostępnij swój grafik",
+			"tr": "Programınızı paylaşın",
+			"id": "Bagikan jadwal Anda"
+		}
+	},
+	"altText": {
+		"01-calendar": {
+			"ru": "Цветной месячный календарь смен с дневными и выходными днями.",
+			"en": "Color-coded monthly shift calendar showing day shifts and days off."
+		},
+		"03-compare": {
+			"ru": "Сравнение двух графиков с подсветкой общих выходных.",
+			"en": "Two schedules compared with shared days off highlighted."
+		},
+		"05-salary": {
+			"ru": "Экран ориентировочного расчёта зарплаты с разбивкой часов.",
+			"en": "Salary estimate screen with planned hours and pay breakdown."
+		}
+	}
+}
