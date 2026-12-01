@@ -1,8 +1,8 @@
 # Checkpoint B Fix Matrix (Phase 5.6 + 5.7)
 
-**Audited target (Phase 5.8 recheck):** `a0b61eea8caefbe58312b25d1afbd389225fc7a8`
+**Audited target (Phase 5.9 recheck):** `d6347f0900c358af3984b86bda8335c14f8a5f93`
 **Accepted Phase 4 baseline:** `7bfa58f29eebb3bdae0255fa1296e49da87ad2f2`
-**Codex Checkpoint B verdict:** REJECT (B-02 accepted; remaining B-05 lifecycle P1s addressed in Phase 5.8)
+**Codex Checkpoint B verdict:** REJECT (B-02 accepted; B-05 architecture invariants enforced in Phase 5.9)
 **This document:** implemented corrective fixes — not a self-approval of Checkpoint B.
 
 | ID | Severity | Status |
@@ -17,8 +17,9 @@
 | B-05A | P1 | Fixed (Phase 5.7) + lifecycle ownership in 5.8 |
 | B-05B | P1 | Fixed (Phase 5.7) + prefs/provenance lifecycle in 5.8 |
 | B-05C | P1 | Fixed (Phase 5.8) — PDF prefs race before shareAsync |
-| B-05D | P1 | Fixed (Phase 5.8) — native PNG temp ownership |
-| B-05E | P1 | Fixed (Phase 5.8) — stale preview provenance |
+| B-05D | P1 | Fixed (Phase 5.8/5.9) — native temp ownership before asserts |
+| B-05E | P1 | Fixed (Phase 5.8/5.9) — required ExportSourceContext |
+| B-05F | P1 | Fixed (Phase 5.9) — registry hydration integrity |
 | B-06 | P2 | Fixed (accepted) |
 | B-07 | P2 | Fixed (accepted) |
 | B-08 | P2 | Fixed (accepted) |
@@ -138,6 +139,16 @@
 | Pass-after | `tests/export/export-stale-share.test.ts` — zero shareAsync / zero stale interstitial; exit **0**. |
 | Remaining limitations | In-flight system share sheet not forcibly closed; prior handoffs not recallable. |
 | Implementation SHA | `328c42f` |
+
+## B-05F — Registry hydration / ownership-before-assert (Phase 5.9)
+
+| Field | Detail |
+|-------|--------|
+| Original finding | Epoch assert before native URI ownership; optional provenance fallbacks; corrupt registry treated as empty. |
+| Root cause | Incomplete lifecycle invariants after Phase 5.8. |
+| Production files | `takeNativeExportOwnership`, `ExportSourceContext`, hydration statuses, native discovery, clear-local-data key ordering |
+| Pass-after | `tests/export/export-lifecycle-invariants.test.ts` cases A–H; exit **0**. |
+| Implementation SHA | `d6347f0` |
 
 ## B-05C — PDF preference-loading race (Phase 5.8)
 
