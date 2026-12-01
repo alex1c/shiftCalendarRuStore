@@ -10,7 +10,7 @@ This is **not** a self-approval of Checkpoint B.
 | Baseline (audited REJECT tip) | `2a744142377575e4e8f85509d7d83a7662b21439` |
 | Phase 4 baseline | `7bfa58f29eebb3bdae0255fa1296e49da87ad2f2` |
 | Implementation SHA | `328c42f3306c2988d85315f8fd427d0b4542e3c2` |
-| Final SHA | `6ef1987bb684bc21d4c4c9a0453099ff6f09d22b` |
+| Final SHA | `5e9cba55d2080a470f97e8e58237b9353c1b41dc` |
 | Google Play production ads | Disabled (preserved) |
 | Phase 6 | Still blocked |
 
@@ -114,4 +114,4 @@ No Phase 6, no APK/AAB, no emulator, no OPPO wait, no VPN/packet capture, no GP 
 |------|-----|
 | Baseline (REJECT tip) | `2a744142377575e4e8f85509d7d83a7662b21439` |
 | Implementation | `328c42f3306c2988d85315f8fd427d0b4542e3c2` |
-| Final | `6ef1987bb684bc21d4c4c9a0453099ff6f09d22b` |
+| Final | `5e9cba55d2080a470f97e8e58237b9353c1b41dc` |
