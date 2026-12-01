@@ -17,9 +17,9 @@ Schedules, custom shifts, day changes (including vacation/sick/extra), profile n
 
 Local shift reminders are created on your device after you grant Android notification permission. Reminder text is generated on-device.
 
-## 4. Backups, PDF and Android Auto Backup
+## 4. Backups, exports, widgets and Android Auto Backup
 
-JSON backups and PDF exports are created locally when you choose those features. If you use Android Share, the destination app/service you choose controls further processing. ForestMusic does not receive those files automatically.
+JSON backups, PDF documents, PNG calendar/comparison images and ICS calendar files are created locally when you choose those features. Home-screen widgets show a derived on-device schedule snapshot (no salary or notes). If you use Android Share or save a file outside the app, the destination app/service you choose controls further processing. ForestMusic does not receive those files automatically. Clearing app data cannot delete copies you already shared.
 
 **Google Play builds:** automatic Android Auto Backup of app data is disabled (`allowBackup=false`) so schedules, salary settings and consent are not silently uploaded to cloud backup. This does **not** guarantee every OEM device-to-device transfer path is disabled.
 
@@ -37,7 +37,7 @@ If you allow advertising, Yandex Mobile Ads may show banners/interstitials and p
 
 **Limitation:** Turning off application analytics does not guarantee the advertising SDK emits zero vendor telemetry. Yandex Mobile Ads embeds AppMetrica analytics components for ad diagnostics that are separate from optional application analytics.
 
-Google Play builds keep the production ads channel disabled until owner approval. Monetization is Yandex-only; there is no Google AdMob ad serving in this app.
+Google Play builds keep the production ads channel disabled until owner approval. Monetization is Yandex-only; there is no Google AdMob ad serving in this app. Because ads are not served through Google AdMob/Ad Manager, a Google-certified CMP is not used; the in-app consent screen is the first-party gate described above.
 
 ## 7. Location
 

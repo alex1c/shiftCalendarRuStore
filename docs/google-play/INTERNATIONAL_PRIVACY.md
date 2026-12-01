@@ -14,7 +14,7 @@ RU, EN, DE, ES, FR, PT-BR, IT, PL, TR, ID — UI scaffolding starts RU+EN.
 
 | Region | Themes | App posture |
 |--------|--------|-------------|
-| EEA / GDPR + ePrivacy | Lawful basis, consent for ads/analytics cookies-like IDs, transparency | Durable first-party purposes + Yandex `setUserConsent`; CMP evaluation for TCF |
+| EEA / GDPR + ePrivacy | Lawful basis, consent for ads/analytics cookies-like IDs, transparency | Durable first-party purposes + Yandex `setUserConsent`; Google-certified CMP **not** required while demand is Yandex-only (Phase 6.1 decision) |
 | UK GDPR / PECR | Similar to EU; UK transfers | Same architecture; UK copy later |
 | Switzerland | FADP / GDPR-adjacent expectations | Do not assume EU dialog suffices without review |
 | US state laws (e.g. CPRA) | Sensitive data, sale/share, opt-out | No GPP string yet; first-party module lacks US “Do Not Sell” UI |

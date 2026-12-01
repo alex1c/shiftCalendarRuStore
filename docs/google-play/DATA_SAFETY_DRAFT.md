@@ -2,7 +2,9 @@
 
 **Package:** `com.calculatorplatform.shiftcalendar`  
 **Status:** Draft for owner review — verify against AppMetrica + Yandex Ads guides for **exact shipped versions** before Console submission.  
-**References:** [AppMetrica Data Safety](https://yandex.com/support/appmetrica-io/en/data-security/google-data-safety), [Yandex Ads App Privacy](https://ads.yandex.com/helpcenter/en/dev/android/app-privacy-android)
+**SDK pins to declare against:** Yandex Mobile Ads **8.7.0**; AppMetrica analytics **8.5.1** (via `@appmetrica/react-native-analytics`).  
+**References:** [AppMetrica Data Safety](https://yandex.com/support/appmetrica-io/en/data-security/google-data-safety), [Yandex Ads App Privacy](https://ads.yandex.com/helpcenter/en/dev/android/app-privacy-android)  
+**Phase 6.1:** Google-certified CMP is **not** required for Yandex-only demand; first-party consent gate remains. See `MONETIZATION_LAUNCH_DECISION.md`.
 
 ## Proposed high-level answers
 
@@ -31,4 +33,8 @@ App contains ads (Yandex). Google Play ads declaration: Yes when shipping ads. G
 
 ## Consent
 
-Independent purposes: Advertising (Yandex), Application analytics (AppMetrica). First-party durable gate; **not** a Google-certified CMP. Google demand / AdMob blocked until certified CMP.
+Independent purposes: Advertising (Yandex), Application analytics (AppMetrica). First-party durable gate; **not** a Google-certified / IAB TCF CMP.
+
+Google’s certified-CMP requirement applies when using **Google publisher products** (AdMob / Ad Manager / AdSense) for personalized ads in EEA/UK/CH — **not** solely because the app is listed on Google Play. This app does **not** serve AdMob demand today. If AdMob personalized demand is added later for those regions, adopt a Google-certified CMP before enabling it.
+
+Play production ads channel remains **disabled** until owner approval after privacy URL publication and bounded network evidence.

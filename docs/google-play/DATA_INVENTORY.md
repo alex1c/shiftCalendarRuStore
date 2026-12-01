@@ -1,8 +1,9 @@
 # Data inventory — Shift Calendar
 
 **Package:** `com.calculatorplatform.shiftcalendar`  
-**Baseline:** Phase 2 foundation (`feature/google-play-adaptation`)  
+**Baseline:** Phase 6.1 readiness (`87ad88e2202998a8cd4672be454528a6ba02fa3f`)  
 **Accounts / backend:** none  
+**Shipped optional SDKs (pin):** Yandex Mobile Ads **8.7.0**; AppMetrica RN **4.2.0** → native analytics **8.5.1** (QA deps graph 2026-12-01)
 
 ## On-device only (not developer-operated off-device collection)
 
@@ -23,17 +24,20 @@
 
 | Artifact | Contents | Leaves device when |
 |----------|----------|--------------------|
-| PDF month export | Schedule grid + RuStore/Play CTA | User shares via system sheet |
+| PDF month export | Schedule grid + stats labels + store/website CTA | User shares via system sheet |
+| PNG calendar / comparison image | Schedule grid (no ads inside export) | User shares via system sheet |
+| ICS calendar file | Shift events for selected range | User shares / imports into a calendar app |
 | JSON backup | Schedules, overrides, salary, notifications | User exports / restores |
 
-ForestMusic does **not** receive these files unless the user explicitly sends them.
+ForestMusic does **not** receive these files unless the user explicitly sends them. Shared copies outside app ownership cannot be recalled by in-app deletion.
 
-## Optional off-device (after consent)
+## Optional off-device (after consent / ads init)
 
 | SDK | Purpose | Typical categories (VERIFY vendor docs for shipped versions) |
 |-----|---------|--------------------------------------------------------------|
-| AppMetrica 4.2.0 | Application analytics | App activity (allowlisted events), device/app IDs, IP (vendor), diagnostics |
-| Yandex Mobile Ads 8.4.0 | Advertising | Advertising ID, device/app IDs, IP, ad interaction diagnostics |
+| AppMetrica (application) | Application analytics | App activity (allowlisted events), device/app IDs, IP (vendor), diagnostics |
+| Yandex Mobile Ads 8.7.0 | Advertising | Advertising ID, device/app IDs, IP, ad interaction diagnostics |
+| Ads-embedded AppMetrica components | Ad diagnostics inside Mobile Ads | Not independently kill-switched by the application-analytics toggle |
 
 **Distinction:** Disabling AppMetrica does **not** claim zero telemetry inside the ads SDK. Ads purpose denial stops in-app load/show and passes `setUserConsent(false)`.
 
