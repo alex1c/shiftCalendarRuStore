@@ -1,5 +1,13 @@
 # Checkpoint B Fix Matrix (Phase 5.6 + 5.7)
 
+## Phase 5.11 implementation update — independent acceptance pending
+
+Baseline: `463a2d4d17f57540f92d51acbc3667dcfcab8a83`. Implementation: `1f270389407947a5f2d0b6d6fe192adbc342382f`.
+
+The remaining preregistration external-cache P1 is corrected by a prebuild-safe local Expo module returning the actual Android Context cache locations directly during deletion. Optional startup/root injection was removed. Native discovery and cache-access errors fail complete deletion truthfully; metadata and retry behavior are preserved.
+
+The behavioral baseline regression exits 1; the corrected regression and all targeted export suites exit 0. Full validation: 77 suites / 573 tests, exit 0. Details and native limitations: `PHASE_5_11_REPORT.md`. Phase 5.10 authoritative source acquisition is unchanged. Checkpoint B remains REJECT pending separate acceptance; this implementation does not approve physical behavior or Phase 6.
+
 ## Phase 5.10 implementation update — independent acceptance pending
 
 Baseline: `4e2907539233c092e53c8d622199a22cba1b69d4`. Implementation: `70e78f8f154397aee5f1b102534b02748e628bdf`.

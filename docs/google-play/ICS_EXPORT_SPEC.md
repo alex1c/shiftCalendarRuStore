@@ -59,6 +59,8 @@ The effective-day engine yields **one** effective shift per civil date. Extra/ov
 
 ## Storage / wipe
 
+The shared deletion path (Phase 5.11) obtains Android app-specific cache locations directly from a local Expo native bridge, so earlier PNG/PDF artifacts outside the primary cache cannot escape an ICS-era wipe. Native discovery/access failure is reported as deletion failure, not an empty result. No test-only root configuration, hardcoded Android paths or additional storage permissions are used. Physical/native-binary verification remains pending.
+
 ICS create requires `source: ExportSourceContext` (no generation fallback).
 Files land under `Paths.cache/shift-calendar-exports`, are ownership-registered,
 and are cleared with registered/discovered native temps on wipe. Registry

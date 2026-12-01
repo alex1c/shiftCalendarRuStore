@@ -1,4 +1,4 @@
-# Export Lifecycle Boundary Matrix (Phase 5.10 implementation)
+# Export Lifecycle Boundary Matrix (Phase 5.11 implementation)
 
 **Branch:** `feature/google-play-adaptation`
 **Formats:** PDF, PNG (single), comparison PNG, ICS
@@ -32,15 +32,17 @@
 
 ## Native discovery (authoritative)
 
-The native ownership/discovery/hydration rows below retain Phase 5.9 implementation claims. Phase 5.10 does not modify or independently approve those paths.
+Phase 5.11 connects production discovery to `ExportCacheLocations.getCacheLocations` during deletion. Context lookup is mandatory on Android; missing integration, invalid results and access failures fail the wipe. Existing generation ownership and registry hydration behavior is preserved. These are implementation checks, not independent or physical acceptance.
 
 | Location | Pattern | Notes |
 |----------|---------|-------|
-| `Paths.cache` | `ReactNative-snapshot-image*` | view-shot internal |
-| Configured external roots | same prefix | Android external cache (injected / device-specific roots) |
+| `Paths.cache` and native `Context.cacheDir` | `ReactNative-snapshot-image*.png` | view-shot internal |
+| Native `Context.externalCacheDir` | same pattern | Direct native query; explicit null means unavailable; no root injection |
 | `*/Print/*.pdf` | expo-print temps | Always scanned under cache roots |
 
 Unrelated cache files are never deleted.
+
+Directory inspection failures propagate to the deletion result. A failed cleanup retains ownership/metadata and can rediscover preregistration artifacts on retry. `tests/export/export-native-cache-discovery.test.ts` mocks only the Android location boundary and verifies real production wiring, including missing-module failure and registry failure/retry. Expo autolinking detects the module; native compilation/device verification remains pending.
 
 ## Hydration statuses
 

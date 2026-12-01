@@ -1,0 +1,25 @@
+Baseline: 463a2d4d17f57540f92d51acbc3667dcfcab8a83
+Command: node node_modules/jest/bin/jest.js tests/export/export-native-cache-discovery.test.ts --runInBand
+
+FAIL BEFORE (initial behavioral case, before production changes):
+production deletion discovers preregistration external PNG and Print PDF without configured roots
+expect(png.exists).toBe(false)
+Expected: false
+Received: true
+Test Suites: 1 failed, 1 total
+Tests: 1 failed, 1 total
+FAIL_BEFORE_EXIT=1
+
+PASS AFTER (same initial case):
+Test Suites: 1 passed, 1 total
+Tests: 1 passed, 1 total
+PASS_AFTER_EXIT=0
+
+Extended native-cache regression suite: 9 tests pass.
+All targeted export tests: 9 suites / 58 tests pass, exit 0.
+Full Jest: 77 suites / 573 tests pass, normal termination, exit 0.
+Expo Android autolinking search: export-cache-locations and
+expo.modules.exportcachelocations.ExportCacheLocationsModule found, exit 0.
+
+Native Android boundary is mocked; production JS bridge/deletion/discovery run.
+No manual discovery-root injection. No physical/native-compilation claim.

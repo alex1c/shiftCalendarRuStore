@@ -49,4 +49,6 @@ Same share-return interstitial controller as PDF/ICS. Banner may show on the Sha
 
 ## Privacy
 
+Phase 5.11: deletion directly queries the local `export-cache-locations` Expo module for Android Context internal/external cache URIs. It discovers `ReactNative-snapshot-image*.png` and native `Print/*.pdf` even after process death before JS registration. It never depends on screen/startup initialization or test-only roots. Native/location/access failures fail deletion and preserve retry information; explicit unavailable external cache is handled separately. No storage permission or shared-storage scan is added. The module is autolinked from `modules/` and requires a new native binary; physical verification is pending.
+
 Generation is local. Shared files cannot be recalled by in-app deletion. See `DATA_INVENTORY.md`.
