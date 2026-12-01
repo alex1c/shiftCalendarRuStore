@@ -2,9 +2,7 @@
  * Native PDF create + share for calendar month exports.
  */
 
-import { File } from 'expo-file-system'
 import * as Print from 'expo-print'
-import * as Sharing from 'expo-sharing'
 
 import {
 	buildMonthExportModel,
@@ -18,11 +16,15 @@ import { readUiPreferences } from '@/src/i18n/preferences'
 import { translate } from '@/src/i18n/translate'
 import { buildCalendarPdfHtml } from './buildCalendarPdfHtml'
 import {
-	captureExportEpoch,
+	assertExportSourceCurrent,
 	deleteExportFileIfPresent,
-	resolveExportTargetFile,
+	deleteOwnedExportUri,
+	publishOwnedExportFile,
+	registerOwnedExportUri,
+	resolveExportEpoch,
 	runGuardedExport,
 	runGuardedShareHandoff,
+	stampExportSourceEpoch,
 } from './export-wipe-coordination'
 
 /** A4 landscape at 72 DPI (points). */
@@ -34,44 +36,53 @@ export type CreatedCalendarPdf = {
 	fileName: string
 	model: CalendarExportModel
 	html: string
-	/** Wipe generation that owns this artifact. */
+	/** Wipe generation that owns this artifact (source-data provenance). */
 	exportEpoch: number
 }
 
 /**
  * Generate a month PDF in the app-owned export directory.
- * Registered under the wipe gate so mid-print deletion aborts publish.
+ * Uses the model/source epoch — never mints a fresh generation for stale data.
  */
 export async function createCalendarPdf (
 	input: BuildMonthExportModelInput & { locale?: AppLocale },
 ): Promise<CreatedCalendarPdf> {
-	const exportEpoch = captureExportEpoch()
+	const exportEpoch = resolveExportEpoch(
+		input.sourceEpoch ?? stampExportSourceEpoch(),
+	)
+
 	return runGuardedExport(
 		async () => {
+			assertExportSourceCurrent(exportEpoch)
 			const prefs = await readUiPreferences()
+			assertExportSourceCurrent(exportEpoch)
 			const locale =
 				input.locale ?? resolveLocaleFromPreference(prefs.locale)
 			const model = localizeCalendarExportModel(
-				buildMonthExportModel(input),
+				buildMonthExportModel({
+					...input,
+					sourceEpoch: exportEpoch,
+				}),
 				locale,
 			)
 			const html = buildCalendarPdfHtml(model)
+			assertExportSourceCurrent(exportEpoch)
 			const printed = await Print.printToFileAsync({
 				html,
 				width: PDF_WIDTH,
 				height: PDF_HEIGHT,
 			})
+			assertExportSourceCurrent(exportEpoch)
 
-			const target = resolveExportTargetFile(model.fileName)
-			if (target.exists) {
-				target.delete()
-			}
-			const source = new File(printed.uri)
-			await source.move(target)
+			await registerOwnedExportUri(printed.uri)
+			const published = await publishOwnedExportFile({
+				sourceUri: printed.uri,
+				fileName: model.fileName,
+			})
 
 			return {
-				uri: target.uri,
-				fileName: model.fileName,
+				uri: published.uri,
+				fileName: published.fileName,
 				model,
 				html,
 				exportEpoch,
@@ -79,7 +90,9 @@ export async function createCalendarPdf (
 		},
 		(created) => {
 			deleteExportFileIfPresent(created.uri)
+			void deleteOwnedExportUri(created.uri)
 		},
+		exportEpoch,
 	)
 }
 
@@ -92,12 +105,15 @@ export async function shareCalendarPdf (
 	await runGuardedShareHandoff(exportEpoch, async () => {
 		const prefs = await readUiPreferences()
 		const locale = resolveLocaleFromPreference(prefs.locale)
-		await Sharing.shareAsync(uri, {
-			mimeType: 'application/pdf',
-			dialogTitle: translate(locale, 'pdf.shareSubject'),
-			UTI: 'com.adobe.pdf',
-		})
 		void fileName
+		return {
+			uri,
+			options: {
+				mimeType: 'application/pdf',
+				dialogTitle: translate(locale, 'pdf.shareSubject'),
+				UTI: 'com.adobe.pdf',
+			},
+		}
 	})
 }
 

@@ -1,8 +1,8 @@
 # Checkpoint B Fix Matrix (Phase 5.6 + 5.7)
 
-**Audited target (Phase 5.7 recheck):** `2a744142377575e4e8f85509d7d83a7662b21439`
+**Audited target (Phase 5.8 recheck):** `a0b61eea8caefbe58312b25d1afbd389225fc7a8`
 **Accepted Phase 4 baseline:** `7bfa58f29eebb3bdae0255fa1296e49da87ad2f2`
-**Codex Checkpoint B verdict:** REJECT (remaining B-05A/B-05B/B-02A/B-02B addressed in Phase 5.7)
+**Codex Checkpoint B verdict:** REJECT (B-02 accepted; remaining B-05 lifecycle P1s addressed in Phase 5.8)
 **This document:** implemented corrective fixes — not a self-approval of Checkpoint B.
 
 | ID | Severity | Status |
@@ -14,8 +14,11 @@
 | B-03 | P1 | Fixed (accepted) |
 | B-04 | P1 | Fixed (accepted) |
 | B-05 | P1 | Fixed (5.6 drain) + remaining B-05A/B-05B in 5.7 |
-| B-05A | P1 | Fixed (Phase 5.7) |
-| B-05B | P1 | Fixed (Phase 5.7) |
+| B-05A | P1 | Fixed (Phase 5.7) + lifecycle ownership in 5.8 |
+| B-05B | P1 | Fixed (Phase 5.7) + prefs/provenance lifecycle in 5.8 |
+| B-05C | P1 | Fixed (Phase 5.8) — PDF prefs race before shareAsync |
+| B-05D | P1 | Fixed (Phase 5.8) — native PNG temp ownership |
+| B-05E | P1 | Fixed (Phase 5.8) — stale preview provenance |
 | B-06 | P2 | Fixed (accepted) |
 | B-07 | P2 | Fixed (accepted) |
 | B-08 | P2 | Fixed (accepted) |
@@ -135,6 +138,37 @@
 | Pass-after | `tests/export/export-stale-share.test.ts` — zero shareAsync / zero stale interstitial; exit **0**. |
 | Remaining limitations | In-flight system share sheet not forcibly closed; prior handoffs not recallable. |
 | Implementation SHA | `328c42f` |
+
+## B-05C — PDF preference-loading race (Phase 5.8)
+
+| Field | Detail |
+|-------|--------|
+| Original finding | Wipe during `readUiPreferences` after availability → `shareAsync` once, then late `EXPORT_ABORTED_WIPE`. |
+| Root cause | Await between last epoch assert and `shareAsync`. |
+| Production files | `runGuardedShareHandoff` prepare/assert/`shareAsync`, `CalendarPdfService.shareCalendarPdf` |
+| Fail-before | Tip `a0b61ee` independent reproduction. |
+| Pass-after | `tests/export/export-lifecycle-boundaries.test.ts` — zero `shareAsync`; exit **0**. |
+| Implementation SHA | *(Phase 5.8)* |
+
+## B-05D — Failed PNG publication leaves private files (Phase 5.8)
+
+| Field | Detail |
+|-------|--------|
+| Original finding | Failed move left view-shot temp (possibly external cache); wipe `ok:true` while file remained. |
+| Root cause | No URI ownership registry; wipe assumed `Paths.cache` + prefixes only. |
+| Production files | `publishOwnedExportFile`, ownership registry, `releaseCapture`, `clearAppOwnedExportCacheFiles` |
+| Pass-after | Lifecycle ownership tests — external URI cleaned / wipe removes registered; exit **0**. |
+| Implementation SHA | *(Phase 5.8)* |
+
+## B-05E — Stale preview fresh epoch (Phase 5.8)
+
+| Field | Detail |
+|-------|--------|
+| Original finding | Retained model after wipe → recapture with new valid epoch. |
+| Root cause | Epoch minted at capture invocation, not source-data bind time. |
+| Production files | `CalendarExportModel.sourceEpoch`, services `resolveExportEpoch`, `ShareExportScreen` preview session |
+| Pass-after | Stale PNG/PDF/ICS reject; no `captureRef`; exit **0**. |
+| Implementation SHA | *(Phase 5.8)* |
 
 ## B-06 — Incorrect comparison export statistics
 

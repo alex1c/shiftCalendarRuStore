@@ -7,7 +7,6 @@ import {
 	EncodingType,
 	writeAsStringAsync,
 } from 'expo-file-system/legacy'
-import * as Sharing from 'expo-sharing'
 
 import {
 	buildIcsCalendar,
@@ -16,11 +15,15 @@ import {
 	type IcsBuildResult,
 } from '@/src/domain'
 import {
-	captureExportEpoch,
+	assertExportSourceCurrent,
 	deleteExportFileIfPresent,
+	deleteOwnedExportUri,
+	registerOwnedExportUri,
+	resolveExportEpoch,
 	resolveExportTargetFile,
 	runGuardedExport,
 	runGuardedShareHandoff,
+	stampExportSourceEpoch,
 } from './export-wipe-coordination'
 
 export type CreatedCalendarIcs = IcsBuildResult & {
@@ -28,16 +31,28 @@ export type CreatedCalendarIcs = IcsBuildResult & {
 	exportEpoch: number
 }
 
+export type CreateCalendarIcsInput = IcsBuildInput & {
+	/**
+	 * Provenance from the live data generation that produced this request.
+	 * Required for wipe integrity — do not omit for retained stale closures.
+	 */
+	sourceEpoch?: number
+}
+
 /**
  * Serialize ICS into the app-owned export directory.
  * Aborts cleanly when a wipe epoch is active or completes mid-write.
  */
 export async function createCalendarIcs (
-	input: IcsBuildInput,
+	input: CreateCalendarIcsInput,
 ): Promise<CreatedCalendarIcs> {
-	const exportEpoch = captureExportEpoch()
+	const exportEpoch = resolveExportEpoch(
+		input.sourceEpoch ?? stampExportSourceEpoch(),
+	)
+
 	return runGuardedExport(
 		async () => {
+			assertExportSourceCurrent(exportEpoch)
 			const built = buildIcsCalendar(input)
 			const slug = toAsciiFileSlug(input.calendarName) || 'schedule'
 			const fileName = built.fileName.includes(slug)
@@ -48,10 +63,13 @@ export async function createCalendarIcs (
 				)
 			const target = resolveExportTargetFile(fileName)
 			target.create({ overwrite: true })
+			await registerOwnedExportUri(target.uri)
+			assertExportSourceCurrent(exportEpoch)
 			// UTF-8 via legacy writer — matches backup path for Android ContentResolver.
 			await writeAsStringAsync(target.uri, built.ics, {
 				encoding: EncodingType.UTF8,
 			})
+			assertExportSourceCurrent(exportEpoch)
 			return {
 				...built,
 				fileName,
@@ -61,7 +79,9 @@ export async function createCalendarIcs (
 		},
 		(created) => {
 			deleteExportFileIfPresent(created.uri)
+			void deleteOwnedExportUri(created.uri)
 		},
+		exportEpoch,
 	)
 }
 
@@ -70,17 +90,18 @@ export async function shareCalendarIcs (
 	dialogTitle: string,
 	exportEpoch: number,
 ): Promise<void> {
-	await runGuardedShareHandoff(exportEpoch, async () => {
-		await Sharing.shareAsync(uri, {
+	await runGuardedShareHandoff(exportEpoch, async () => ({
+		uri,
+		options: {
 			mimeType: 'text/calendar',
 			dialogTitle,
 			UTI: 'public.calendar-event',
-		})
-	})
+		},
+	}))
 }
 
 export async function createAndShareCalendarIcs (
-	input: IcsBuildInput,
+	input: CreateCalendarIcsInput,
 	dialogTitle: string,
 ): Promise<CreatedCalendarIcs> {
 	const created = await createCalendarIcs(input)

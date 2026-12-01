@@ -36,7 +36,10 @@ import {
 	getConsentStorageKeysForTests,
 	writePersistedPrivacyConsent,
 } from './consent-persistence'
-import { clearAppOwnedExportCacheFiles } from '@/src/export/export-wipe-coordination'
+import {
+	clearAppOwnedExportCacheFiles,
+	EXPORT_OWNED_URIS_STORAGE_KEY,
+} from '@/src/export/export-wipe-coordination'
 import { wipeWidgetSnapshotForDeletion } from '@/src/widgets'
 
 import {
@@ -101,6 +104,7 @@ export function listAppOwnedAsyncStorageKeys (): string[] {
 		COMPARE_PREFERENCES_STORAGE_KEY,
 		ADS_FIRST_LAUNCH_STORAGE_KEY,
 		ADS_LAUNCH_COUNTER_STORAGE_KEY,
+		EXPORT_OWNED_URIS_STORAGE_KEY,
 	]
 }
 
@@ -172,8 +176,10 @@ export async function clearAllLocalAppData (): Promise<ClearLocalDataResult> {
 			}
 		}
 
-		// 5c. App-owned calendar export cache (PDF / PNG / ICS).
-		const exportWipe = clearAppOwnedExportCacheFiles()
+		// 5c. App-owned calendar export cache (PDF / PNG / ICS) + registered
+		// native temps (internal/external). Ownership metadata clears only
+		// after files are verified absent.
+		const exportWipe = await clearAppOwnedExportCacheFiles()
 		if (!exportWipe.ok) {
 			endLocalDataWipe()
 			return {

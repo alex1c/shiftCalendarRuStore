@@ -56,7 +56,21 @@ export function normalizeUiPreferences (
 	}
 }
 
+/** Optional awaitable barrier for race tests — production leaves this null. */
+let writeBarrierForTests: (() => Promise<void>) | null = null
+let readBarrierForTests: (() => Promise<void>) | null = null
+
+/** Test-only: pause preference reads (PDF share dialog title race). */
+export function setUiPreferencesReadBarrierForTests (
+	barrier: (() => Promise<void>) | null,
+): void {
+	readBarrierForTests = barrier
+}
+
 export async function readUiPreferences (): Promise<UiPreferences> {
+	if (readBarrierForTests && !isLocalDataWipeInProgress()) {
+		await readBarrierForTests()
+	}
 	try {
 		const body = await AsyncStorage.getItem(UI_PREFERENCES_STORAGE_KEY)
 		if (!body) {
@@ -67,9 +81,6 @@ export async function readUiPreferences (): Promise<UiPreferences> {
 		return { ...DEFAULT_PREFS }
 	}
 }
-
-/** Optional awaitable barrier for race tests — production leaves this null. */
-let writeBarrierForTests: (() => Promise<void>) | null = null
 
 /** Test-only: pause preference writes before AsyncStorage.setItem. */
 export function setUiPreferencesWriteBarrierForTests (

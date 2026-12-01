@@ -4,6 +4,7 @@
  */
 
 import type { DayOverrideMap, ShiftType, WorkSchedule } from '@/src/types'
+import { getLocalDataClearGeneration } from '@/src/privacy/local-data-mutation-gate'
 import { buildMonthGrid, type MonthGridCell } from './calendar-grid'
 import { formatCalendarDate, daysInMonth } from './dates'
 import {
@@ -106,6 +107,12 @@ export type CalendarExportModel = {
 	/** Localized footer CTA label; filled by i18n overlay. */
 	footerLabel?: string | null
 	fileName: string
+	/**
+	 * Wipe-generation that owned the live schedule data when this model
+	 * was built. Capture/share must use this epoch — never mint a fresh
+	 * generation for a retained stale model after deletion.
+	 */
+	sourceEpoch: number
 }
 
 const CYRILLIC_TO_LATIN: Record<string, string> = {
@@ -317,6 +324,11 @@ export type BuildMonthExportModelInput = {
 	weekStartsOn?: 0 | 1
 	/** Localized weekday headings; defaults to Monday-first Russian labels. */
 	weekdayLabels?: readonly string[]
+	/**
+	 * Optional explicit provenance. When omitted, stamps the live
+	 * local-data clear generation at model-build time.
+	 */
+	sourceEpoch?: number
 }
 
 /**
@@ -328,6 +340,9 @@ export function buildMonthExportModel (
 	input: BuildMonthExportModelInput,
 ): CalendarExportModel {
 	const { year, month, primary } = input
+	// Stamp provenance at model creation from live app data generation.
+	const sourceEpoch =
+		input.sourceEpoch ?? getLocalDataClearGeneration()
 	const secondary =
 		input.combined && input.secondary ? input.secondary : null
 	const mode: CalendarExportMode = secondary ? 'combined' : 'single'
@@ -396,6 +411,7 @@ export function buildMonthExportModel (
 			secondaryName: secondary?.name ?? null,
 			isPrimaryProfile: primary.isPrimary,
 		}),
+		sourceEpoch,
 	}
 }
 

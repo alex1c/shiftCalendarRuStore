@@ -3,7 +3,7 @@
  * Uses one shared share-return interstitial controller.
  */
 
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
 	Alert,
 	Pressable,
@@ -35,6 +35,13 @@ import {
 } from '@/src/export/CalendarImageService'
 import { createAndShareCalendarIcs } from '@/src/export/CalendarIcsService'
 import { runShareExportWithInterstitial } from '@/src/export/ShareExportController'
+import {
+	assertExportSourceCurrent,
+	EXPORT_ABORTED_WIPE,
+	getExportPreviewSession,
+	stampExportSourceEpoch,
+	subscribeExportPreviewSession,
+} from '@/src/export/export-wipe-coordination'
 import { useAppBootstrap } from '@/src/features/bootstrap/AppBootstrap'
 import {
 	formatMonthYear,
@@ -83,7 +90,18 @@ export function ShareExportScreen ({ route }: Props) {
 	const [icsPreset, setIcsPreset] =
 		useState<ExportPeriodPresetId>('current_month')
 	const [busy, setBusy] = useState(false)
+	const [previewSession, setPreviewSession] = useState(
+		getExportPreviewSession,
+	)
 	useAdsProtectionFlag(busy)
+
+	useEffect(() => {
+		return subscribeExportPreviewSession(() => {
+			// Wipe begin: invalidate preview session so models rebind only
+			// from post-reset live data (never refresh a stale model epoch).
+			setPreviewSession(getExportPreviewSession())
+		})
+	}, [])
 
 	const primary: ScheduleProfile | null = useMemo(() => {
 		if (route.params?.profileId) {
@@ -104,8 +122,23 @@ export function ShareExportScreen ({ route }: Props) {
 	const weekdayLabels = weekdayLabelsForWeekStart(locale, weekStartsOn)
 	const branding = useMemo(() => resolveExportBranding(locale), [locale])
 
+	const primaryId = primary?.id ?? null
+	/**
+	 * Provenance for this preview session + profile. Reminted only when the
+	 * wipe session or profile identity changes — not on locale re-renders.
+	 */
+	const boundSourceEpoch = useMemo(() => {
+		if (primaryId == null) {
+			return null
+		}
+		void previewSession
+		return stampExportSourceEpoch()
+	}, [primaryId, previewSession])
+
 	const imageModel = useMemo(() => {
-		if (!primary) return null
+		if (!primary || boundSourceEpoch == null) {
+			return null
+		}
 		const raw = buildMonthExportModel({
 			year,
 			month,
@@ -114,6 +147,7 @@ export function ShareExportScreen ({ route }: Props) {
 			combined: secondary != null,
 			weekStartsOn,
 			weekdayLabels,
+			sourceEpoch: boundSourceEpoch,
 		})
 		const localized = localizeCalendarExportModel(raw, locale)
 		return {
@@ -121,8 +155,18 @@ export function ShareExportScreen ({ route }: Props) {
 			appTitle: releaseConfig.appDisplayName,
 			monthLabel: formatMonthYear(year, month, locale),
 			weekdayLabels,
+			sourceEpoch: boundSourceEpoch,
 		}
-	}, [primary, secondary, year, month, weekStartsOn, weekdayLabels, locale])
+	}, [
+		primary,
+		secondary,
+		year,
+		month,
+		weekStartsOn,
+		weekdayLabels,
+		locale,
+		boundSourceEpoch,
+	])
 
 	const handleError = useCallback(
 		(error: unknown) => {
@@ -146,6 +190,16 @@ export function ShareExportScreen ({ route }: Props) {
 		if (!primary || busy) return
 		setBusy(true)
 		try {
+			// Open preview / bound epoch must still match the live wipe session.
+			if (previewSession !== getExportPreviewSession()) {
+				throw new Error(EXPORT_ABORTED_WIPE)
+			}
+			const sourceEpoch =
+				imageModel?.sourceEpoch ??
+				boundSourceEpoch ??
+				stampExportSourceEpoch()
+			assertExportSourceCurrent(sourceEpoch)
+
 			// Epoch is null until create publishes it — never treat 0 as
 			// "unset" because generation 0 is a live wipe epoch.
 			const epochBox = { current: null as number | null }
@@ -161,12 +215,14 @@ export function ShareExportScreen ({ route }: Props) {
 							combined: secondary != null,
 							weekStartsOn,
 							weekdayLabels,
+							sourceEpoch,
 						})
 						epochBox.current = created.exportEpoch
 					} else if (format === 'png') {
 						if (!imageRef.current || !imageModel) {
 							throw new Error('IMAGE_PREVIEW_MISSING')
 						}
+						assertExportSourceCurrent(imageModel.sourceEpoch)
 						const created = await captureAndShareCalendarPng(
 							imageRef.current,
 							imageModel,
@@ -194,6 +250,7 @@ export function ShareExportScreen ({ route }: Props) {
 									formatIcsEventSummary(day, locale),
 								formatDescription: (day) =>
 									formatIcsEventDescription(day, locale),
+								sourceEpoch,
 							},
 							t('export.shareIcsTitle'),
 						)
@@ -227,6 +284,8 @@ export function ShareExportScreen ({ route }: Props) {
 		branding.shareMessage,
 		icsPreset,
 		locale,
+		previewSession,
+		boundSourceEpoch,
 		recordInteraction,
 		handleError,
 	])

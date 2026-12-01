@@ -31,13 +31,26 @@ export {
 } from './ShareExportController'
 export { resolveExportBranding, type ExportBranding } from './branding'
 export {
+	assertExportSourceCurrent,
 	captureExportEpoch,
 	clearAppOwnedExportCacheFiles,
 	EXPORT_CACHE_DIR_NAME,
 	EXPORT_ABORTED_WIPE,
+	EXPORT_OWNED_URIS_STORAGE_KEY,
+	getExportPreviewSession,
+	hydrateOwnedExportUrisFromStorage,
 	isExportEpochCurrent,
+	listOwnedExportUrisForTests,
+	publishOwnedExportFile,
+	registerOwnedExportUri,
+	resetExportPreviewSessionForTests,
 	resetExportWipeHooksForTests,
+	resetOwnedExportUrisForTests,
+	resolveExportEpoch,
 	resolveExportTargetFile,
 	setExportPauseBeforePublishForTests,
 	setExportPauseBeforeShareAvailableForTests,
+	setExportPauseBeforeSharePrefsForTests,
+	stampExportSourceEpoch,
+	subscribeExportPreviewSession,
 } from './export-wipe-coordination'

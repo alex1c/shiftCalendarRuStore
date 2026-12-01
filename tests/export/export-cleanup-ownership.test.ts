@@ -94,7 +94,7 @@ describe('B-05A export cleanup ownership', () => {
 		seedOwned(combined).create()
 		seedOwned(ics).create()
 
-		const wipe = clearAppOwnedExportCacheFiles()
+		const wipe = await clearAppOwnedExportCacheFiles()
 		expect(wipe.ok).toBe(true)
 		expect(seedOwned(combined).exists).toBe(false)
 		expect(seedOwned(ics).exists).toBe(false)
@@ -111,8 +111,8 @@ describe('B-05A export cleanup ownership', () => {
 		expect(legacyPdf.exists).toBe(false)
 	})
 
-	it('treats already-absent export dir as success', () => {
-		const wipe = clearAppOwnedExportCacheFiles()
+	it('treats already-absent export dir as success', async () => {
+		const wipe = await clearAppOwnedExportCacheFiles()
 		expect(wipe.ok).toBe(true)
 		expect(wipe.removed).toBe(0)
 	})

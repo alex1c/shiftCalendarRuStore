@@ -71,6 +71,13 @@ jest.mock('expo-file-system', () => {
 			return ''
 		}
 		async move (destination: { uri: string; name?: string }) {
+			const failMove = (globalThis as { __fsFailNextMove?: boolean })
+				.__fsFailNextMove
+			if (failMove) {
+				;(globalThis as { __fsFailNextMove?: boolean }).__fsFailNextMove =
+					false
+				throw new Error('fs_move_failed')
+			}
 			store.delete(this.uri)
 			const name =
 				destination.name ??
@@ -147,11 +154,35 @@ jest.mock('expo-document-picker', () => ({
 }))
 
 jest.mock('expo-print', () => ({
-	printToFileAsync: jest.fn(async () => ({
-		uri: 'file:///cache/Print.pdf',
-		numberOfPages: 1,
-	})),
+	printToFileAsync: jest.fn(async () => {
+		const uri = 'cache/Print/print-temp.pdf'
+		const store = (jest.requireMock('expo-file-system') as {
+			__fsStore: Map<string, { name: string; kind: string }>
+		}).__fsStore
+		store.set(uri, { name: 'print-temp.pdf', kind: 'file' })
+		return { uri, numberOfPages: 1 }
+	}),
 	Orientation: { landscape: 'landscape', portrait: 'portrait' },
+}))
+
+jest.mock('react-native-view-shot', () => ({
+	captureRef: jest.fn(async () => {
+		const uri =
+			(globalThis as { __viewShotUri?: string }).__viewShotUri ??
+			'cache/ReactNative-snapshot-image-test.png'
+		const store = (jest.requireMock('expo-file-system') as {
+			__fsStore: Map<string, { name: string; kind: string }>
+		}).__fsStore
+		const name = uri.slice(uri.lastIndexOf('/') + 1)
+		store.set(uri, { name, kind: 'file' })
+		return uri
+	}),
+	releaseCapture: jest.fn((uri: string) => {
+		const store = (jest.requireMock('expo-file-system') as {
+			__fsStore: Map<string, { name: string; kind: string }>
+		}).__fsStore
+		store.delete(uri)
+	}),
 }))
 
 jest.mock('yandex-mobile-ads', () => ({

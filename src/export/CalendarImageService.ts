@@ -3,19 +3,19 @@
  */
 
 import { PixelRatio, type View } from 'react-native'
-import { File } from 'expo-file-system'
-import * as Sharing from 'expo-sharing'
-import { captureRef } from 'react-native-view-shot'
+import { captureRef, releaseCapture } from 'react-native-view-shot'
 
 import {
 	buildCalendarPngFileName,
 	type CalendarExportModel,
 } from '@/src/domain'
 import {
-	captureExportEpoch,
+	assertExportSourceCurrent,
 	deleteExportFileIfPresent,
+	deleteOwnedExportUri,
 	EXPORT_ABORTED_WIPE,
-	resolveExportTargetFile,
+	publishOwnedExportFile,
+	resolveExportEpoch,
 	runGuardedExport,
 	runGuardedShareHandoff,
 } from './export-wipe-coordination'
@@ -31,16 +31,18 @@ export const EXPORT_IMAGE_TARGET_WIDTH_PX = 1080
 
 /**
  * Capture `viewRef` to an app-owned export PNG.
- * Caller must keep the view mounted and laid out before calling.
- * Aborts if a wipe epoch starts or completes during capture.
+ * Provenance comes from `model.sourceEpoch` — retained stale previews cannot
+ * acquire a fresh wipe generation after deletion.
  */
 export async function captureCalendarPng (
 	viewRef: View,
 	model: CalendarExportModel,
 ): Promise<CreatedCalendarPng> {
-	const exportEpoch = captureExportEpoch()
+	const exportEpoch = resolveExportEpoch(model.sourceEpoch)
+
 	return runGuardedExport(
 		async () => {
+			assertExportSourceCurrent(exportEpoch)
 			const fileName = buildCalendarPngFileName({
 				year: model.year,
 				month: model.month,
@@ -58,17 +60,24 @@ export async function captureCalendarPng (
 				width,
 				// Height left adaptive from the view layout.
 			})
-			const target = resolveExportTargetFile(fileName)
-			if (target.exists) {
-				target.delete()
+			assertExportSourceCurrent(exportEpoch)
+
+			const published = await publishOwnedExportFile({
+				sourceUri: uri,
+				fileName,
+				releaseNative: releaseCapture,
+			})
+			return {
+				uri: published.uri,
+				fileName: published.fileName,
+				exportEpoch,
 			}
-			const source = new File(uri)
-			await source.move(target)
-			return { uri: target.uri, fileName, exportEpoch }
 		},
 		(created) => {
 			deleteExportFileIfPresent(created.uri)
+			void deleteOwnedExportUri(created.uri)
 		},
+		exportEpoch,
 	)
 }
 
@@ -78,15 +87,16 @@ export async function shareCalendarPng (
 	exportEpoch: number,
 	message?: string,
 ): Promise<void> {
-	await runGuardedShareHandoff(exportEpoch, async () => {
-		await Sharing.shareAsync(uri, {
+	await runGuardedShareHandoff(exportEpoch, async () => ({
+		uri,
+		options: {
 			mimeType: 'image/png',
 			dialogTitle,
 			UTI: 'public.png',
-			...(message ? { } : {}),
-		})
-		void message
-	})
+			...(message ? {} : {}),
+		},
+	}))
+	void message
 }
 
 export async function captureAndShareCalendarPng (
@@ -109,6 +119,7 @@ export async function captureAndShareCalendarPng (
 			error.message === EXPORT_ABORTED_WIPE
 		) {
 			deleteExportFileIfPresent(created.uri)
+			void deleteOwnedExportUri(created.uri)
 		}
 		throw error
 	}
