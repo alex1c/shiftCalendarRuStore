@@ -279,3 +279,7 @@ optionalSdkSync.applyOptionalSdkPermissionsSync({
 	analyticsAllowed: true,
 })
 
+// Native Android boundary only; the real local bridge/discovery coordinator runs.
+;(globalThis as unknown as { expo: { modules: Record<string, unknown> } }).expo.modules.ExportCacheLocations = {
+	getCacheLocations: async () => ({ internalCacheUri: 'cache', externalCacheUri: 'external-cache' }),
+}

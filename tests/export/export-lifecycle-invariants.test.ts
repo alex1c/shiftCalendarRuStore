@@ -6,6 +6,7 @@ import { seedExportSource } from '@/tests/export/source-fixture'
 
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { File } from 'expo-file-system'
+import { Platform } from 'react-native'
 import * as Sharing from 'expo-sharing'
 import { captureRef } from 'react-native-view-shot'
 
@@ -30,7 +31,6 @@ import {
 	resetOwnedExportUrisForTests,
 	setExportPauseAfterNativeCaptureForTests,
 	setExportPauseAfterNativePrintForTests,
-	setNativeExportDiscoveryRootsForTests,
 	takeNativeExportOwnership,
 } from '@/src/export'
 import { clearAllLocalAppData } from '@/src/privacy/clear-local-data'
@@ -60,12 +60,12 @@ function profile (name = 'Я', isPrimary = true) {
 
 describe('Phase 5.9 export architecture invariants', () => {
 	beforeEach(() => {
+		jest.replaceProperty(Platform, 'OS', 'android')
 		resetLocalDataMutationGateForTests()
 		resetExportWipeHooksForTests()
 		resetOwnedExportUrisForTests()
 		resetExportPreviewSessionForTests()
 		fsMock.__resetFsStore()
-		setNativeExportDiscoveryRootsForTests(['external-cache'])
 		jest.clearAllMocks()
 			; (Sharing.isAvailableAsync as jest.Mock).mockResolvedValue(true)
 			; (Sharing.shareAsync as jest.Mock).mockResolvedValue(undefined)
@@ -74,6 +74,7 @@ describe('Phase 5.9 export architecture invariants', () => {
 	})
 
 	afterEach(() => {
+		jest.restoreAllMocks()
 		resetExportWipeHooksForTests()
 	})
 
@@ -238,7 +239,6 @@ describe('Phase 5.9 export architecture invariants', () => {
 	})
 
 	it('G: discovers native artifacts created before JS registration', async () => {
-		setNativeExportDiscoveryRootsForTests(['external-cache'])
 		const orphan =
 			'external-cache/ReactNative-snapshot-image-preregister.png'
 		fsMock.__fsStore.set(orphan, {
@@ -253,7 +253,6 @@ describe('Phase 5.9 export architecture invariants', () => {
 		// No registry entry — discovery must find them.
 		await AsyncStorage.removeItem(EXPORT_OWNED_URIS_STORAGE_KEY)
 		resetOwnedExportUrisForTests()
-		setNativeExportDiscoveryRootsForTests(['external-cache'])
 
 		const wipe = await clearAppOwnedExportCacheFiles()
 		expect(wipe.ok).toBe(true)

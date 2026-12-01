@@ -62,7 +62,6 @@ export {
 	setExportPauseBeforePublishForTests,
 	setExportPauseBeforeShareAvailableForTests,
 	setExportPauseBeforeSharePrefsForTests,
-	setNativeExportDiscoveryRootsForTests,
 	subscribeExportPreviewSession,
 	takeNativeExportOwnership,
 } from './export-wipe-coordination'

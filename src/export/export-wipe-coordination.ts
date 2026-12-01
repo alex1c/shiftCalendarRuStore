@@ -12,6 +12,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { Directory, File, Paths } from 'expo-file-system'
 import * as Sharing from 'expo-sharing'
+import { getAndroidExportCacheRoots } from '@/modules/export-cache-locations'
 
 import {
 	getLocalDataClearGeneration,
@@ -61,12 +62,6 @@ let pauseAfterNativePrint: PauseHook = null
 
 /** In-memory owned absolute URIs (native temps + published targets). */
 const ownedExportUris = new Set<string>()
-
-/**
- * Extra discovery roots beyond Paths.cache (e.g. Android external cache).
- * Production seeds known sibling roots; tests inject external-cache.
- */
-let nativeDiscoveryRoots: string[] = []
 
 /** Bumped on wipe begin so open previews cannot recapture stale data. */
 let exportPreviewSession = 0
@@ -211,26 +206,12 @@ export function resolveExportTargetFile (fileName: string): File {
 	return new File(dir, fileName)
 }
 
-/**
- * Configure additional native temp discovery roots (external cache, etc.).
- * Does not replace Paths.cache / Paths.cache/Print scanning.
- */
-export function setNativeExportDiscoveryRoots (roots: string[]): void {
-	nativeDiscoveryRoots = [...roots]
-}
-
-export function setNativeExportDiscoveryRootsForTests (
-	roots: string[],
-): void {
-	setNativeExportDiscoveryRoots(roots)
-}
-
 function isLegacyRootExportName (name: string): boolean {
 	return LEGACY_ROOT_EXPORT_PATTERNS.some((pattern) => pattern.test(name))
 }
 
 function isViewShotTempName (name: string): boolean {
-	return name.startsWith(VIEW_SHOT_TEMP_PREFIX)
+	return name.startsWith(VIEW_SHOT_TEMP_PREFIX) && /\.png$/i.test(name)
 }
 
 function isPrintTempName (name: string): boolean {
@@ -377,7 +358,7 @@ export function resetOwnedExportUrisForTests (): void {
 	ownedExportUris.clear()
 	ownedUriHydrated = false
 	lastHydrationStatus = 'pending'
-	// Discovery roots are configured separately for the suite — do not clear.
+	// Cache locations are queried from the native application Context on demand.
 }
 
 /**
@@ -385,12 +366,12 @@ export function resetOwnedExportUrisForTests (): void {
  * registration (process kill between native write and ownership take).
  * Only matches known view-shot / Print patterns — never wipes arbitrary cache.
  */
-export function discoverNativeExportTempUris (): string[] {
+export async function discoverNativeExportTempUris (): Promise<string[]> {
 	const found = new Set<string>()
 
 	const roots: (string | Directory)[] = [
 		Paths.cache,
-		...nativeDiscoveryRoots,
+		...await getAndroidExportCacheRoots(),
 	]
 
 	for (const root of roots) {
@@ -420,8 +401,8 @@ export function discoverNativeExportTempUris (): string[] {
 					}
 				}
 			}
-		} catch {
-			// Discovery best-effort per root; wipe still has registry.
+		} catch (error) {
+			throw error instanceof Error ? error : new Error('EXPORT_NATIVE_CACHE_DISCOVERY_FAILED')
 		}
 	}
 
@@ -473,7 +454,7 @@ export async function clearAppOwnedExportCacheFiles (): Promise<{
 		const hydration = await hydrateOwnedExportUrisFromStorage()
 
 		// Merge durable native discovery (covers pre-registration crash).
-		for (const uri of discoverNativeExportTempUris()) {
+		for (const uri of await discoverNativeExportTempUris()) {
 			ownedExportUris.add(uri)
 		}
 
@@ -635,7 +616,7 @@ async function scrubAllKnownExportArtifacts (): Promise<{
 	}
 
 	// Final discovery pass — anything still matching native patterns fails wipe.
-	for (const uri of discoverNativeExportTempUris()) {
+	for (const uri of await discoverNativeExportTempUris()) {
 		try {
 			const file = new File(uri)
 			if (file.exists) {
