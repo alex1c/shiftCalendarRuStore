@@ -63,8 +63,9 @@ Align declarations with the **actual AAB you upload**. Do not declare a hypothet
 - [ ] Release notes short (RU/EN)
 - [ ] Review warnings; submit
 
-## G. Parallel F4 (not blocking first ads-off publish)
+## G. F4 monetization (parallel or first monetized upload)
 
-- [ ] Yandex cabinet creative types for units `-7…-12`
-- [ ] Owner approves `optionalAdsEnabled=true`
-- [ ] Rebuild + Ads Console = Yes + Data Safety refresh
+- [x] Yandex cabinet creative types for units `-7…-12` — **PASS** (owner 2026-12-01)
+- [ ] Owner approves `optionalAdsEnabled=true` (`F4_PRODUCTION_ADS_ACTIVATION.md`)
+- [ ] Rebuild signed monetized AAB
+- [ ] Ads Console = Yes + Data Safety monetized answers

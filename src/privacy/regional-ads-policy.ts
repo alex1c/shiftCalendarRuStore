@@ -8,7 +8,8 @@
  * - UNKNOWN: monetization notice + serve after ack; setUserConsent(false)
  *   by default (unknown ≠ consent-free personalization).
  * - CONSENT_REQUIRED (EEA/UK/CH): explicit personalization choice; optional
- *   QA-only NPA-after-refuse via EXPO_PUBLIC_ADS_NPA_AFTER_REFUSE=1 (F2).
+ *   CONSENT_REQUIRED refuse → still may serve with setUserConsent(false)
+ *   after F2 device verification (Option F / F4 product default).
  *
  * Region signals are explicit overrides or store-channel heuristics only.
  * Never uses GPS, Android location permissions, paid GeoIP, language,
@@ -75,7 +76,8 @@ export type RegionalAdsPolicyDecision = {
 	defaultYandexUserConsent: boolean
 	/**
 	 * F2 QA: when true, adsPurpose === 'denied' still allows serving with
-	 * setUserConsent(false). Production default false until F2 verified.
+	 * setUserConsent(false). F4 product default true after F2 QA (demo fill
+	 * proven; commercial fill and legal compliance remain owner/counsel).
 	 */
 	serveAdsWhenPersonalizationDenied: boolean
 	/** Official / policy source URLs supporting this selection. */
@@ -248,7 +250,8 @@ export function preferredModeForRegion (
 
 /**
  * Modes that are safe to activate in this codebase today.
- * NON_PERSONALIZED / REGIONAL_OPT_OUT remain scaffolding until F2 verifies fill.
+ * NON_PERSONALIZED mode label remains scaffolding; F4 uses CONSENT_REQUIRED
+ * + serveAdsWhenPersonalizationDenied instead of a separate mode enum.
  */
 export function isRegionalModeVerifiedForRuntime (
 	mode: RegionalAdsMode,
@@ -384,7 +387,6 @@ export function resolveRegionalAdsPolicy (
 	}
 
 	const preferred = preferredModeForRegion(region)
-	const npaQa = readNpaAfterRefuseQaEnabled()
 
 	// Explicit RU on Google Play: STANDARD gates (notice + personalized default).
 	// Store-channel RU heuristic alone must not unlock STANDARD on Play.
@@ -449,17 +451,19 @@ export function resolveRegionalAdsPolicy (
 	}
 
 	// CONSENT_REQUIRED (EEA/UK/CH / BR preferred).
+	// F4: after F2 OPPO demo verification, keep availability on refuse with
+	// setUserConsent(false). Official Yandex samples also continue after Decline.
+	// This is not a fill SLA and not legal advice.
 	return decisionForConsentRequired({
 		mode: preferred,
 		region,
 		storeId: input.storeId,
 		implementationStatus: 'verified',
-		serveAdsWhenPersonalizationDenied: npaQa,
+		serveAdsWhenPersonalizationDenied: true,
 		notes:
 			`${signalNotes} CONSENT_REQUIRED personalization UI. ` +
-			(npaQa
-				? 'F2 QA: EXPO_PUBLIC_ADS_NPA_AFTER_REFUSE=1 → serve after refuse with setUserConsent(false).'
-				: 'Production: refuse stops serving until F2 NPA path verified.'),
+			`F4: serve after refuse with setUserConsent(false) (F2 demo-verified; ` +
+			`commercial fill / ePrivacy counsel optional).`,
 	})
 }
 
@@ -475,7 +479,7 @@ export function canServeAdsUnderRegionalPolicy (
 	if (adsPurpose === 'granted') {
 		return true
 	}
-	// F2 QA NPA-after-refuse (CONSENT_REQUIRED only when flag set).
+	// Option F / F4: CONSENT_REQUIRED may keep serving after personalization refuse.
 	if (
 		adsPurpose === 'denied' &&
 		decision.serveAdsWhenPersonalizationDenied

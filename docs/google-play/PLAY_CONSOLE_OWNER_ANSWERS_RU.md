@@ -5,7 +5,7 @@
 **Дата подготовки:** 2026-12-01  
 **SDK для сверки:** Yandex Mobile Ads **8.7.0**; AppMetrica analytics **8.5.1**  
 **Спрос рекламы:** только Yandex (AdMob serving отсутствует)  
-**Канал GP ads:** `optionalAdsEnabled=false` до отдельного разрешения владельца
+**Канал GP ads:** `optionalAdsEnabled=false` до отдельного разрешения владельца (F4 prep готов; кабинет `-7…-12` — **PASS**)
 
 Официальные опоры:
 - [AppMetrica Data Safety](https://yandex.com/support/appmetrica-io/en/data-security/google-data-safety)
@@ -105,18 +105,38 @@
 
 ---
 
-## 7. Что владелец должен подтвердить перед submit
+## 7. Monetized Google Play release (после F4 flip)
+
+Использовать **только** для AAB, где `optionalAdsEnabled=true` и реклама реально может запрашиваться.
+
+| Поле | Значение для monetized AAB |
+|------|----------------------------|
+| Contains ads | **Да** |
+| Advertising ID | **Да** (Yandex Ads / identifier lib; не AdMob fill) |
+| Data Safety — advertising / marketing | **Да** — Yandex Mobile Ads после цели advertising (или после notice STANDARD/UNKNOWN; при CONSENT refuse — запросы с `setUserConsent(false)`) |
+| Data Safety — analytics | **Да** при granted analytics → AppMetrica |
+| Device / other IDs | **Да** → SDK — **сверить** vendor Data Safety 8.7.0 / 8.5.1 |
+| Approximate location | **Owner VERIFY** (нет GPS permission; возможен IP у вендора) |
+| Personal info / schedules / salary off-device via telemetry | **Нет** (allowlist) |
+| Deletion | Email + in-app local clear; не обещать wipe Яндекса |
+
+**Не** подавать monetized-декларации на ads-off AAB и наоборот.
+
+## 8. Что владелец должен подтвердить перед submit
 
 1. Живые URL политики (EN/RU) и ссылка в Play listing.  
 2. Data Safety категории Device IDs / AAID / approximate location — по **актуальным** страницам Yandex для 8.7.0 и AppMetrica 8.5.1.  
 3. Ads declaration = Yes в момент публикации сборки с включённым GP ads.  
 4. Advertising ID declaration.  
 5. Возрастные бакеты / Families policy (не Families).  
-6. Отдельная проверка типов блоков в кабинете Yandex `-7…-12` (этот документ **не** подменяет кабинет).
+6. ~~Кабинет `-7…-12`~~ — **PASS** (владелец, 2026-12-01: banner/interstitial + Max CPM).  
+7. Явный F4 flip `optionalAdsEnabled` + подписанный monetized AAB.
 
-## 8. Не считать verified без доказательств
+## 9. Не считать verified без доказательств
 
 - Полный перечень подкатегорий, которые собирают вложенные компоненты Mobile Ads / AppMetrica  
 - Approximate location (IP)  
+- Commercial fill / legal compliance solely from F2 demo ads  
+
 - Результаты кабинета Yandex (типы креативов)  
 - Packet capture (статус **NOT PASS** до фактического захвата)

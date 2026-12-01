@@ -2,8 +2,8 @@
  * Store-aware Yandex Mobile Ads configuration for «Мой график смен».
  *
  * RuStore keeps the approved production units (sticky banners share -3).
- * Google Play production IDs are configured but the store channel stays
- * disabled until owner approval — resolution remains null while off.
+ * Google Play production IDs `-7…-12` are configured; cabinet formats owner
+ * PASS (F4). Channel flag still disables runtime resolution until flip.
  *
  * Layering adapted from bloodPressureDiaryRuStore `src/config/ads.ts`
  * (SHA 8d74ef20); IDs and placement names are Shift Calendar specific.

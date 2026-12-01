@@ -84,7 +84,8 @@ then map RU/TR/most → STANDARD personalization-after-notice; EEA/UK/CH → CON
 
 ### Phase F4 — Production activation
 
-Cabinet unit types `-7…-12` · network procedure · Data Safety · then `optionalAdsEnabled=true`.
+Cabinet unit types `-7…-12` (**PASS** owner 2026-12-01) · Data Safety for monetized AAB · owner flip `optionalAdsEnabled=true` · signed AAB.  
+Packet capture optional. Commercial NPA fill not a hard eng stop. See `PHASE_OPTION_F_F4_REPORT.md`.
 
 ## Analytics
 

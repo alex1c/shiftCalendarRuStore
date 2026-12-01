@@ -29,7 +29,9 @@
 
 ## Ads declaration
 
-App contains ads (Yandex). Google Play ads declaration: Yes when shipping ads. Google Play production ads channel currently **disabled** until owner activation (cabinet verify + network procedure).
+App contains ads (Yandex). Google Play ads declaration: **Yes** when shipping a monetized AAB.  
+Cabinet units `-7…-12`: **owner PASS** (2026-12-01) — formats confirmed; Max Revenue CPM.  
+Play production channel flag remains **`optionalAdsEnabled=false`** until explicit F4 owner flip (`F4_PRODUCTION_ADS_ACTIVATION.md`).
 
 ## Consent
 
@@ -37,4 +39,4 @@ Independent purposes: Advertising (Yandex), Application analytics (AppMetrica). 
 
 Google’s certified-CMP requirement applies when using **Google publisher products** (AdMob / Ad Manager / AdSense) for personalized ads in EEA/UK/CH — **not** solely because the app is listed on Google Play. This app does **not** serve AdMob demand today. If AdMob personalized demand is added later for those regions, adopt a Google-certified CMP before enabling it.
 
-Play production ads channel remains **disabled** until owner approval after bounded network evidence and cabinet unit-type confirmation. Privacy URL publication is **done** (Phase 6.2).
+Privacy URL publication is **done** (Phase 6.2). Packet capture remains **NOT PASS** and is **not** a hard activation blocker if Console answers stay vendor-honest.

@@ -69,8 +69,12 @@ describe('regional ads policy engine', () => {
 		expect(decision.region).toBe('EEA_UK_CH')
 		expect(decision.mode).toBe('CONSENT_REQUIRED')
 		expect(decision.adsServingRequiresExplicitGrant).toBe(true)
-		expect(decision.serveAdsWhenPersonalizationDenied).toBe(false)
-		expect(canServeAdsUnderRegionalPolicy(decision, 'denied')).toBe(false)
+		// F4: refuse personalization ≠ stop serving (setUserConsent false).
+		expect(decision.serveAdsWhenPersonalizationDenied).toBe(true)
+		expect(canServeAdsUnderRegionalPolicy(decision, 'denied')).toBe(true)
+		expect(resolveYandexUserConsentForPolicy(decision, 'denied')).toBe(
+			false,
+		)
 	})
 
 	it('reads EXPO_PUBLIC_PRIVACY_REGION from process.env when no env arg is passed', () => {
@@ -124,8 +128,9 @@ describe('regional ads policy engine', () => {
 		expect(resolveYandexUserConsentForPolicy(decision, null)).toBe(false)
 	})
 
-	it('F2 QA flag allows CONSENT_REQUIRED serve after personalization refuse', () => {
-		process.env.EXPO_PUBLIC_ADS_NPA_AFTER_REFUSE = '1'
+	it('F4 CONSENT_REQUIRED serves after personalization refuse with consent false', () => {
+		// Production default after F2 — no QA flag required.
+		delete process.env.EXPO_PUBLIC_ADS_NPA_AFTER_REFUSE
 		const decision = resolveRegionalAdsPolicy({
 			storeId: 'googleplay',
 			explicitRegion: 'EEA',
@@ -135,5 +140,6 @@ describe('regional ads policy engine', () => {
 		expect(resolveYandexUserConsentForPolicy(decision, 'denied')).toBe(
 			false,
 		)
+		expect(canServeAdsUnderRegionalPolicy(decision, null)).toBe(false)
 	})
 })
