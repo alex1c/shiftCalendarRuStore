@@ -5,7 +5,7 @@
 **Дата подготовки:** 2026-12-01  
 **SDK для сверки:** Yandex Mobile Ads **8.7.0**; AppMetrica analytics **8.5.1**  
 **Спрос рекламы:** только Yandex (AdMob serving отсутствует)  
-**Канал GP ads:** `optionalAdsEnabled=false` до отдельного разрешения владельца (F4 prep готов; кабинет `-7…-12` — **PASS**)
+**Канал GP ads:** `optionalAdsEnabled=true` (F4 final monetized; UNKNOWN/EEA refuse без init SDK; кабинет `-7…-12` — **PASS**)
 
 Официальные опоры:
 - [AppMetrica Data Safety](https://yandex.com/support/appmetrica-io/en/data-security/google-data-safety)
@@ -19,11 +19,10 @@
 
 | Поле | Значение |
 |------|----------|
-| **Предлагаемый выбор** | **Да**, приложение содержит рекламу (когда GP-канал будет включён и сборка с рекламой уйдёт в Play) |
-| **Пока канал выключен** | В коде единицы `-7…-12` уже заданы, но runtime-резолв `null` при `optionalAdsEnabled=false`. Для **текущей** неактивной GP-сборки с отключённым каналом можно временно держать «Нет» **только** если в загруженном AAB реклама реально не может запрашиваться. Перед включением канала и публикацией с ads — переключить на **Да**. |
-| **Обоснование** | Sticky-баннеры + interstitial после share-return и cold-launch 10–15; Yandex Mobile Ads 8.7.0 |
-| **Доказательства** | `src/config/ads.ts`, `src/ads/`, `MONETIZATION_LAUNCH_DECISION.md` |
-| **Подтверждение владельца** | **Да** — момент переключения Console при активации GP ads |
+| **Предлагаемый выбор** | **Да** — для monetized AAB с `optionalAdsEnabled=true` |
+| **Обоснование** | Sticky-баннеры + interstitial после share-return и cold-launch 10–15; Yandex Mobile Ads 8.7.0; init только после ads grant (UNKNOWN/EEA) |
+| **Доказательства** | `src/config/store.ts`, `src/config/ads.ts`, `PHASE_OPTION_F_F4_FINAL_REPORT.md` |
+| **Подтверждение владельца** | **Да** — при загрузке monetized AAB |
 
 ---
 
@@ -113,7 +112,7 @@
 |------|----------------------------|
 | Contains ads | **Да** |
 | Advertising ID | **Да** (Yandex Ads / identifier lib; не AdMob fill) |
-| Data Safety — advertising / marketing | **Да** — Yandex Mobile Ads после цели advertising (или после notice STANDARD/UNKNOWN; при CONSENT refuse — запросы с `setUserConsent(false)`) |
+| Data Safety — advertising / marketing | **Да** — Yandex Mobile Ads после ads grant (`setUserConsent(true)`); STANDARD notice ack на RuStore/explicit RU; UNKNOWN/EEA refuse → SDK не инициализируется |
 | Data Safety — analytics | **Да** при granted analytics → AppMetrica |
 | Device / other IDs | **Да** → SDK — **сверить** vendor Data Safety 8.7.0 / 8.5.1 |
 | Approximate location | **Owner VERIFY** (нет GPS permission; возможен IP у вендора) |
@@ -130,7 +129,7 @@
 4. Advertising ID declaration.  
 5. Возрастные бакеты / Families policy (не Families).  
 6. ~~Кабинет `-7…-12`~~ — **PASS** (владелец, 2026-12-01: banner/interstitial + Max CPM).  
-7. Явный F4 flip `optionalAdsEnabled` + подписанный monetized AAB.
+7. Подписанный monetized AAB (канал уже `true` в коде).
 
 ## 9. Не считать verified без доказательств
 

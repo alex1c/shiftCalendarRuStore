@@ -3,8 +3,8 @@
  * Store-specific unit maps live in `src/config/ads.ts`.
  *
  * Runtime ads require BOTH:
- * - store.optionalAdsEnabled (Google Play stays false until owner approval)
- * - consent ads purpose granted (or development gate bypass)
+ * - store.optionalAdsEnabled (Play monetized channel on after F4 final)
+ * - consent ads purpose granted (UNKNOWN/EEA refuse keep SDK init off)
  *
  * Configured GP production IDs must never bypass the channel flag.
  * Authoritative app identity (embedded extra.appVariant) hard-denies QA
@@ -75,7 +75,7 @@ export function isQaDemoAdsOverrideEnabled (
 }
 
 /**
- * Store-level ads channel flag (Play stays off until owner approves).
+ * Store-level ads channel flag (Play monetized after F4; consent still gates).
  */
 export function areStoreAdsChannelEnabled (): boolean {
 	if (getActiveStoreConfig().optionalAdsEnabled) {

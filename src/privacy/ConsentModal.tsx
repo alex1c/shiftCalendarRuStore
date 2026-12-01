@@ -1,9 +1,9 @@
 /**
  * First-run / pending consent dialog — no ads on this surface.
  *
- * Option F:
- * - STANDARD / UNKNOWN: monetization notice + optional analytics (no ads kill switch).
- * - CONSENT_REQUIRED (EEA/UK/CH): independent ads personalization + analytics choices.
+ * F4 final:
+ * - STANDARD (RuStore / explicit RU): monetization notice + optional analytics.
+ * - UNKNOWN / CONSENT_REQUIRED: explicit ads grant before SDK; analytics independent.
  */
 
 import { useEffect, useState } from 'react'

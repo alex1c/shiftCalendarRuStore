@@ -29,14 +29,15 @@
 
 ## Ads declaration
 
-App contains ads (Yandex). Google Play ads declaration: **Yes** when shipping a monetized AAB.  
-Cabinet units `-7…-12`: **owner PASS** (2026-12-01) — formats confirmed; Max Revenue CPM.  
-Play production channel flag remains **`optionalAdsEnabled=false`** until explicit F4 owner flip (`F4_PRODUCTION_ADS_ACTIVATION.md`).
+App contains ads (Yandex). Google Play ads declaration: **Yes** for the monetized AAB.  
+Cabinet units `-7…-12`: **owner PASS** (2026-12-01).  
+Play channel: **`optionalAdsEnabled=true`** (F4 final). SDK init still blocked for UNKNOWN/EEA when ads purpose is denied/pending.
 
 ## Consent
 
-Independent purposes: Advertising (Yandex), Application analytics (AppMetrica). First-party durable gate; **not** a Google-certified / IAB TCF CMP.
+Independent purposes: Advertising (Yandex), Application analytics (AppMetrica). First-party durable gate; **not** a Google-certified / IAB TCF CMP.  
+UNKNOWN and EEA require explicit ads grant before `MobileAds.initialize`. Refuse does **not** open a `setUserConsent(false)` serve path (demo/false ≠ consent-free processing proof).
 
-Google’s certified-CMP requirement applies when using **Google publisher products** (AdMob / Ad Manager / AdSense) for personalized ads in EEA/UK/CH — **not** solely because the app is listed on Google Play. This app does **not** serve AdMob demand today. If AdMob personalized demand is added later for those regions, adopt a Google-certified CMP before enabling it.
+Google’s certified-CMP requirement applies when using **Google publisher products** for personalized ads in EEA/UK/CH — **not** solely because the app is listed on Google Play. No AdMob demand today.
 
-Privacy URL publication is **done** (Phase 6.2). Packet capture remains **NOT PASS** and is **not** a hard activation blocker if Console answers stay vendor-honest.
+Privacy URL publication is **done** (Phase 6.2). Packet capture remains **NOT PASS** (optional).

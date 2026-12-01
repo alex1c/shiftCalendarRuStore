@@ -68,9 +68,9 @@ Unity GDPR docs state the SDK can restrict collection for users **located in** E
 | `STANDARD_AD_SUPPORTED` | **Verified — activated (RuStore heuristic)** | GDPR page scopes consent obligation to EEA/CH persons; RuStore edition is Russia-oriented distribution |
 | `CONSENT_REQUIRED` | **Verified — activated** | Matches Yandex “pass consent every launch” + Google EU consent / Play User Data expectations for personalization |
 | `UNKNOWN_REGION_RESTRICTED` | **Verified — activated as conservative** | No reliable jurisdiction signal → consent-required serving |
-| `NON_PERSONALIZED_AD_SUPPORTED` | **Scaffold label** | F4 implements refuse+serve via `CONSENT_REQUIRED` + `serveAdsWhenPersonalizationDenied` + `setUserConsent(false)` — **not** a documented Yandex fill SLA |
+| `NON_PERSONALIZED_AD_SUPPORTED` | **Scaffold only** | F4 final does **not** serve after refuse; SDK init stays restricted |
 | `REGIONAL_OPT_OUT_REQUIRED` | **Scaffold only** | US state opt-out patterns need counsel + verified SDK behavior |
 
-**Option F (owner policy):** treat personalization refusal / UNKNOWN conservative personalization as **`setUserConsent(false)` while keeping ad availability**, aligned with official sample flows that still initialize the SDK after Decline. F1+F2 landed; F4 sets CONSENT refuse→serve as product default. Play **channel** stays off until owner flip — demo fill ≠ commercial fill ≠ legal compliance.
+**F4 final (owner-directed):** `setUserConsent(false)` and demo fill are **not** proof of consent-free processing. UNKNOWN and EEA **refuse** keep `MobileAds.initialize` restricted. Serve only after explicit ads **grant** with `setUserConsent(true)` (plus RuStore/explicit-RU STANDARD notice path). Play channel **on**; runtime consent still gates.
 
 See `YANDEX_ADS_IMPLEMENTATION_STRATEGY.md`.

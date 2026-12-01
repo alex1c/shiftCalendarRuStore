@@ -1,24 +1,22 @@
 /**
  * ForestMusic reusable regional advertising policy engine.
  *
- * Owner Option F (approved for F1 implementation):
- * - Advertising availability on by default wherever legally permitted.
- * - Separate availability from personalized advertising (setUserConsent).
- * - No universal voluntary ads kill switch on STANDARD / UNKNOWN.
- * - UNKNOWN: monetization notice + serve after ack; setUserConsent(false)
- *   by default (unknown ≠ consent-free personalization).
- * - CONSENT_REQUIRED (EEA/UK/CH): explicit personalization choice; optional
- *   CONSENT_REQUIRED refuse → still may serve with setUserConsent(false)
- *   after F2 device verification (Option F / F4 product default).
+ * F4 final production posture (monetized Play, owner-directed):
+ * - Enable store ads channel only where SDK processing requirements are met.
+ * - setUserConsent(false) and demo fill are NOT proof of consent-free processing.
+ * - UNKNOWN / EEA refuse: keep MobileAds.initialize restricted (no fabricated consent).
+ * - UNKNOWN / EEA grant: serve with setUserConsent(true) after explicit ads grant.
+ * - RuStore STANDARD: monetization notice ack + setUserConsent(true) (preserved).
+ * - Analytics purpose remains independent.
  *
  * Region signals are explicit overrides or store-channel heuristics only.
  * Never uses GPS, Android location permissions, paid GeoIP, language,
- * timezone, or SIM country as legal jurisdiction proof.
+ * timezone, or SIM country as legal jurisdiction proof. No F3 wiring.
  */
 
 import type { StoreId } from '@/src/config/store'
 
-/** Target modes from Phase 3.2 owner brief + Option F. */
+/** Target modes from Phase 3.2 owner brief + Option F lineage. */
 export type RegionalAdsMode =
 	| 'STANDARD_AD_SUPPORTED'
 	| 'NON_PERSONALIZED_AD_SUPPORTED'
@@ -55,9 +53,9 @@ export type RegionalAdsPolicyDecision = {
 	adsServingRequiresExplicitGrant: boolean
 	/**
 	 * When true, setUserConsent(true) only if ads purpose === 'granted'
-	 * under a consent-required personalization UI (EEA path).
-	 * When false, setUserConsent follows defaultYandexUserConsent after
-	 * availability ack (STANDARD / UNKNOWN Option F).
+	 * under an explicit ads/personalization UI.
+	 * When false (STANDARD), setUserConsent follows defaultYandexUserConsent
+	 * after monetization notice acknowledgment.
 	 */
 	personalizationRequiresExplicitGrant: boolean
 	/** Show a global “disable all ads” switch in privacy UI. */
@@ -71,13 +69,13 @@ export type RegionalAdsPolicyDecision = {
 	firstRunShowsMonetizationNotice: boolean
 	/**
 	 * Default Yandex setUserConsent when availability is acknowledged and
-	 * personalizationRequiresExplicitGrant is false.
+	 * personalizationRequiresExplicitGrant is false (STANDARD only).
 	 */
 	defaultYandexUserConsent: boolean
 	/**
-	 * F2 QA: when true, adsPurpose === 'denied' still allows serving with
-	 * setUserConsent(false). F4 product default true after F2 QA (demo fill
-	 * proven; commercial fill and legal compliance remain owner/counsel).
+	 * When true, adsPurpose === 'denied' still allows serving with
+	 * setUserConsent(false). Production final: false — demo/false are not
+	 * treated as resolved consent-free SDK processing.
 	 */
 	serveAdsWhenPersonalizationDenied: boolean
 	/** Official / policy source URLs supporting this selection. */
@@ -118,28 +116,27 @@ const OPTION_F_SOURCES = [
 	GOOGLE_PLAY_ADS,
 ] as const
 
-/** Normalize owner/test region tokens. */
+/**
+ * Parse owner/test region tokens into PrivacyRegionCode.
+ */
 export function parsePrivacyRegionCode (
 	raw: string | null | undefined,
 ): PrivacyRegionCode | null {
-	if (!raw) {
+	if (raw == null) {
 		return null
 	}
-	const normalized = raw.trim().toUpperCase().replace(/[-\s]/g, '_')
-	if (
-		normalized === 'RU' ||
-		normalized === 'RUSSIA' ||
-		normalized === 'RUS'
-	) {
+	const normalized = raw.trim().toUpperCase()
+	if (normalized === '' || normalized === 'AUTO') {
+		return null
+	}
+	if (normalized === 'RU' || normalized === 'RUSSIA') {
 		return 'RU'
 	}
 	if (
 		normalized === 'EEA' ||
 		normalized === 'EU' ||
 		normalized === 'UK' ||
-		normalized === 'GB' ||
 		normalized === 'CH' ||
-		normalized === 'SWITZERLAND' ||
 		normalized === 'EEA_UK_CH'
 	) {
 		return 'EEA_UK_CH'
@@ -160,14 +157,11 @@ export function parsePrivacyRegionCode (
 }
 
 /**
- * Read compile-time / env region override.
- * Empty → null (use store heuristic).
- *
+ * Read EXPO_PUBLIC_PRIVACY_REGION / embedded expo.extra.privacyRegion.
  * Resolution order:
- * 1. Optional `env` argument (Jest isolation).
- * 2. Direct `process.env.EXPO_PUBLIC_PRIVACY_REGION` (Metro may inline).
- * 3. Embedded `expo.extra.privacyRegion` from app.config.ts (reliable in
- *    release APKs — app.config is regenerated with the build-time env).
+ * 1. Optional `env` argument (Jest isolation)
+ * 2. `process.env.EXPO_PUBLIC_PRIVACY_REGION`
+ * 3. Embedded `expo.extra.privacyRegion` from app.config.ts
  */
 export function readExplicitPrivacyRegionFromEnv (
 	env?: NodeJS.ProcessEnv,
@@ -182,26 +176,22 @@ export function readExplicitPrivacyRegionFromEnv (
 		return fromProcess
 	}
 	try {
-		// Lazy require avoids coupling policy pure functions to Expo at import
-		// time in Node/Jest (Constants may be unavailable there).
 		// eslint-disable-next-line @typescript-eslint/no-require-imports
 		const Constants = require('expo-constants').default as {
 			expoConfig?: { extra?: { privacyRegion?: string } }
 		}
-		return parsePrivacyRegionCode(Constants.expoConfig?.extra?.privacyRegion)
+		return parsePrivacyRegionCode(
+			Constants.expoConfig?.extra?.privacyRegion,
+		)
 	} catch {
 		return null
 	}
 }
 
 /**
- * F2 QA flag — enables serve-after-personalization-refuse for CONSENT_REQUIRED.
- * Never treat as production legal approval; fill ≠ compliance.
- *
- * Resolution order (mirrors privacy region):
- * 1. Optional `env` argument (Jest isolation)
- * 2. `process.env.EXPO_PUBLIC_ADS_NPA_AFTER_REFUSE`
- * 3. Embedded `expo.extra.adsNpaAfterRefuse` from app.config.ts
+ * F2 QA flag — historically enabled serve-after-refuse.
+ * Production final ignores this for serving (see serveAdsWhenPersonalizationDenied).
+ * Kept for QA APK embedding / regression harnesses only.
  */
 export function readNpaAfterRefuseQaEnabled (
 	env?: NodeJS.ProcessEnv,
@@ -235,12 +225,11 @@ export function preferredModeForRegion (
 		case 'EEA_UK_CH':
 			return 'CONSENT_REQUIRED'
 		case 'US':
-			// US state privacy often centers on opt-out of sale/share / targeted ads.
 			return 'REGIONAL_OPT_OUT_REQUIRED'
 		case 'BR':
-			// LGPD: personalization consent until counsel confirms alternatives.
 			return 'CONSENT_REQUIRED'
 		case 'OTHER':
+			return 'UNKNOWN_REGION_RESTRICTED'
 		case 'UNKNOWN':
 			return 'UNKNOWN_REGION_RESTRICTED'
 		default:
@@ -250,8 +239,7 @@ export function preferredModeForRegion (
 
 /**
  * Modes that are safe to activate in this codebase today.
- * NON_PERSONALIZED mode label remains scaffolding; F4 uses CONSENT_REQUIRED
- * + serveAdsWhenPersonalizationDenied instead of a separate mode enum.
+ * NON_PERSONALIZED remains scaffolding; refuse does not enable SDK init.
  */
 export function isRegionalModeVerifiedForRuntime (
 	mode: RegionalAdsMode,
@@ -296,10 +284,12 @@ function decisionForStandard (input: {
 }
 
 /**
- * Option F UNKNOWN (and scaffold fallback): ads after monetization notice;
- * setUserConsent defaults false — do not assume consent-free processing.
+ * UNKNOWN (Play default): GDPR applicability unresolved without F3/GeoIP.
+ * Mandatory consent for SDK personal-data processing is therefore unresolved
+ * until the user explicitly grants ads → setUserConsent(true) + init.
+ * Refuse / pending → no MobileAds.initialize (not “NPA while serving”).
  */
-function decisionForUnknownOptionF (input: {
+function decisionForUnknownConsentBeforeSdk (input: {
 	mode: RegionalAdsMode
 	region: PrivacyRegionCode
 	storeId: StoreId
@@ -312,12 +302,12 @@ function decisionForUnknownOptionF (input: {
 		region: input.region,
 		storeId: input.storeId,
 		implementationStatus: input.implementationStatus,
-		adsServingRequiresExplicitGrant: false,
-		personalizationRequiresExplicitGrant: false,
-		showAdsAvailabilityToggle: false,
+		adsServingRequiresExplicitGrant: true,
+		personalizationRequiresExplicitGrant: true,
+		showAdsAvailabilityToggle: true,
 		showPersonalizationControl: false,
 		showAnalyticsToggle: true,
-		firstRunShowsAdsOptIn: false,
+		firstRunShowsAdsOptIn: true,
 		firstRunShowsMonetizationNotice: true,
 		defaultYandexUserConsent: false,
 		serveAdsWhenPersonalizationDenied: false,
@@ -332,7 +322,6 @@ function decisionForConsentRequired (input: {
 	storeId: StoreId
 	implementationStatus: RegionalPolicyImplementationStatus
 	notes: string
-	serveAdsWhenPersonalizationDenied: boolean
 }): RegionalAdsPolicyDecision {
 	return {
 		mode: input.mode,
@@ -342,16 +331,13 @@ function decisionForConsentRequired (input: {
 		implementationStatus: input.implementationStatus,
 		adsServingRequiresExplicitGrant: true,
 		personalizationRequiresExplicitGrant: true,
-		// Settings toggle is the personalization grant/deny / withdrawal path
-		// required for CONSENT_REQUIRED — not a STANDARD “voluntary ads off”.
 		showAdsAvailabilityToggle: true,
 		showPersonalizationControl: false,
 		showAnalyticsToggle: true,
 		firstRunShowsAdsOptIn: true,
 		firstRunShowsMonetizationNotice: true,
 		defaultYandexUserConsent: false,
-		serveAdsWhenPersonalizationDenied:
-			input.serveAdsWhenPersonalizationDenied,
+		serveAdsWhenPersonalizationDenied: false,
 		sourceUrls: OPTION_F_SOURCES,
 		notes: input.notes,
 	}
@@ -375,21 +361,17 @@ export function resolveRegionalAdsPolicy (
 		signalNotes =
 			'Region taken from explicit EXPO_PUBLIC_PRIVACY_REGION / override (not device sensors).'
 	} else if (input.storeId === 'rustore') {
-		// RuStore edition is Russia-oriented distribution. This is a product
-		// channel heuristic, not GPS jurisdiction proof.
 		region = 'RU'
 		signalNotes =
 			'Region defaulted to RU from RuStore channel heuristic (not legal jurisdiction proof).'
 	} else {
 		region = 'UNKNOWN'
 		signalNotes =
-			'Google Play / unspecified channel without explicit region → UNKNOWN (Option F).'
+			'Google Play / unspecified channel without explicit region → UNKNOWN.'
 	}
 
 	const preferred = preferredModeForRegion(region)
 
-	// Explicit RU on Google Play: STANDARD gates (notice + personalized default).
-	// Store-channel RU heuristic alone must not unlock STANDARD on Play.
 	if (preferred === 'STANDARD_AD_SUPPORTED') {
 		if (input.storeId === 'rustore') {
 			return decisionForStandard({
@@ -408,78 +390,71 @@ export function resolveRegionalAdsPolicy (
 				implementationStatus: 'verified',
 				notes:
 					`${signalNotes} Explicit RU override on store=${input.storeId}; ` +
-					`STANDARD gates (Option F) — not a GeoIP claim.`,
+					`STANDARD gates — not a GeoIP claim.`,
 			})
 		}
-		return decisionForUnknownOptionF({
+		return decisionForUnknownConsentBeforeSdk({
 			mode: 'UNKNOWN_REGION_RESTRICTED',
 			region,
 			storeId: input.storeId,
 			implementationStatus: 'conservative_fallback',
 			notes:
-				`${signalNotes} STANDARD_AD_SUPPORTED refused without explicit RU on ` +
-				`store=${input.storeId}; Option F UNKNOWN gates.`,
+				`${signalNotes} STANDARD refused without explicit RU on ` +
+				`store=${input.storeId}; F4 UNKNOWN consent-before-SDK gates.`,
 		})
 	}
 
 	if (!isRegionalModeVerifiedForRuntime(preferred)) {
-		// Uncertain / scaffolded modes: retain lawful availability (Option F),
-		// do not auto-disable monetization.
-		return decisionForUnknownOptionF({
+		return decisionForUnknownConsentBeforeSdk({
 			mode: preferred,
 			region,
 			storeId: input.storeId,
 			implementationStatus: 'scaffolded_not_activated',
 			notes:
 				`${signalNotes} Preferred mode ${preferred} not fully activated; ` +
-				`Option F UNKNOWN gates (notice + setUserConsent false default).`,
+				`F4 UNKNOWN consent-before-SDK (no setUserConsent(false) serve path).`,
 		})
 	}
 
 	if (preferred === 'UNKNOWN_REGION_RESTRICTED') {
-		return decisionForUnknownOptionF({
+		return decisionForUnknownConsentBeforeSdk({
 			mode: 'UNKNOWN_REGION_RESTRICTED',
 			region,
 			storeId: input.storeId,
 			implementationStatus: 'verified',
 			notes:
-				`${signalNotes} Option F: availability after monetization notice; ` +
-				`setUserConsent(false) after ack until personalization is separately ` +
-				`granted or region is known non-GDPR. Unknown ≠ consent unnecessary. ` +
-				`false ≠ proven consent-free vendor processing.`,
+				`${signalNotes} F4: GDPR applicability unknown without F3; ` +
+				`SDK init only after explicit ads grant + setUserConsent(true). ` +
+				`Refuse/pending keep initialize restricted. ` +
+				`setUserConsent(false)/demo fill ≠ consent-free processing proof.`,
 		})
 	}
 
 	// CONSENT_REQUIRED (EEA/UK/CH / BR preferred).
-	// F4: after F2 OPPO demo verification, keep availability on refuse with
-	// setUserConsent(false). Official Yandex samples also continue after Decline.
-	// This is not a fill SLA and not legal advice.
 	return decisionForConsentRequired({
 		mode: preferred,
 		region,
 		storeId: input.storeId,
 		implementationStatus: 'verified',
-		serveAdsWhenPersonalizationDenied: true,
 		notes:
-			`${signalNotes} CONSENT_REQUIRED personalization UI. ` +
-			`F4: serve after refuse with setUserConsent(false) (F2 demo-verified; ` +
-			`commercial fill / ePrivacy counsel optional).`,
+			`${signalNotes} CONSENT_REQUIRED: grant → setUserConsent(true) + init; ` +
+			`refuse → SDK initialize restricted (demo/false not used as lawful basis).`,
 	})
 }
 
-/** Whether optional ads may serve for this policy + durable ads purpose. */
+/** Whether optional ads may serve / SDK may initialize for this policy + purpose. */
 export function canServeAdsUnderRegionalPolicy (
 	decision: RegionalAdsPolicyDecision,
 	adsPurpose: 'granted' | 'denied' | null,
 ): boolean {
 	if (!decision.adsServingRequiresExplicitGrant) {
-		// STANDARD / UNKNOWN Option F: notice acknowledgment → adsPurpose granted.
+		// STANDARD: monetization notice acknowledgment → adsPurpose granted.
 		return adsPurpose === 'granted'
 	}
 	if (adsPurpose === 'granted') {
 		return true
 	}
-	// Option F / F4: CONSENT_REQUIRED may keep serving after personalization refuse.
+	// Production final: denied never opens the NPA-while-serving path.
 	if (
 		adsPurpose === 'denied' &&
 		decision.serveAdsWhenPersonalizationDenied
@@ -497,7 +472,7 @@ export function resolveYandexUserConsentForPolicy (
 	if (decision.personalizationRequiresExplicitGrant) {
 		return adsPurpose === 'granted'
 	}
-	// STANDARD: default true after notice. UNKNOWN Option F: default false.
+	// STANDARD: default true after notice ack.
 	if (adsPurpose === 'granted') {
 		return decision.defaultYandexUserConsent
 	}

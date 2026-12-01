@@ -62,9 +62,9 @@ Owner approves Option F for ForestMusic / Shift Calendar. **No** `optionalAdsEna
    - `personalizationRequiresExplicitGrant = true`
    - `defaultYandexUserConsent = false`
 2. Wire ConsentModal / privacy settings so UNKNOWN shows **notice**, not dual opt-in for availability; optional personalization control may live in Privacy settings.
-3. Keep Google Play `optionalAdsEnabled = false`.
-4. Expand Jest for availability vs personalization independence.
-5. QA: UNKNOWN notice → demo ads load with `setUserConsent(false)` logcat proof.
+3. F4 final flips Google Play `optionalAdsEnabled = true` with consent-before-SDK for UNKNOWN/EEA refuse.
+4. Expand Jest for grant/refuse gates.
+5. QA (historical F2): demo NPA path recorded; **not** used as production lawful basis.
 
 ### Phase F2 — NPA refuse path (EEA) verification
 

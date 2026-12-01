@@ -103,7 +103,7 @@ describe('internal QA build gates', () => {
 		)
 	})
 
-	it('keeps Google Play production resolution null without QA override', () => {
+	it('resolves Google Play production banner when monetized channel is on', () => {
 		setAppVariantForTests('production')
 		setActiveStoreIdForTests('googleplay')
 		withEnv(
@@ -113,7 +113,9 @@ describe('internal QA build gates', () => {
 			},
 			() => {
 				expect(isQaDemoAdsOverrideEnabled(false)).toBe(false)
-				expect(resolveBannerUnitId('calendar', false)).toBeNull()
+				expect(resolveBannerUnitId('calendar', false)).toBe(
+					'R-M-20020358-7',
+				)
 			},
 		)
 	})

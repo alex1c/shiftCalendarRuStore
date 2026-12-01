@@ -2,11 +2,11 @@
 
 **Package:** `com.calculatorplatform.shiftCalendar` → `com.calculatorplatform.shiftcalendar`  
 **Proposed binary:** `1.1.0` (versionCode **4**, owner confirm)  
-**Ads channel in code:** `optionalAdsEnabled=false` until separate F4  
+**Ads channel in code:** `optionalAdsEnabled=true` (F4 final monetized)  
 **Privacy URL:** `https://forest-music.ru/privacy/shiftcalendar/`  
 **Owner answers draft:** `PLAY_CONSOLE_OWNER_ANSWERS_RU.md`
 
-Align declarations with the **actual AAB you upload**. Do not declare a hypothetical ads-on build while shipping ads-off.
+Align declarations with the **monetized** AAB. Runtime still consent-gates UNKNOWN/EEA refuse.
 
 ## A. Create application
 
@@ -38,16 +38,16 @@ Align declarations with the **actual AAB you upload**. Do not declare a hypothet
 
 ## D. Ads declaration (must match binary)
 
-**If uploading ads-off Play build (recommended first submit):**
+**Monetized first Play release:**
 
-- [ ] Console “Contains ads” = **No** *only if* the uploaded AAB cannot request ads (`optionalAdsEnabled=false` enforced). Re-read `PLAY_CONSOLE_OWNER_ANSWERS_RU.md` §1.
-- [ ] When F4 enables the channel, flip Console to **Yes** on the ads-on release.
+- [ ] Console “Contains ads” = **Yes**
+- [ ] Re-read `PLAY_CONSOLE_OWNER_ANSWERS_RU.md` §1 and §7
 
 **Advertising ID:**
 
-- [ ] Declare Advertising ID usage per vendor (Yandex / Play Services identifier present) even if ads channel off — confirm against current Play form + vendor docs for 8.7.0 / AppMetrica 8.5.1.
+- [ ] Declare Advertising ID usage per vendor (Yandex / Play Services identifier) — confirm against Play form + vendor docs for 8.7.0 / AppMetrica 8.5.1.
 
-## E. Data Safety (ads-off first AAB)
+## E. Data Safety (monetized AAB)
 
 - [ ] Collects/shares data: follow draft — optional SDK paths; local schedules stay on-device
 - [ ] Encryption in transit: Yes (HTTPS SDK) per vendor
@@ -63,9 +63,9 @@ Align declarations with the **actual AAB you upload**. Do not declare a hypothet
 - [ ] Release notes short (RU/EN)
 - [ ] Review warnings; submit
 
-## G. F4 monetization (parallel or first monetized upload)
+## G. F4 monetization
 
-- [x] Yandex cabinet creative types for units `-7…-12` — **PASS** (owner 2026-12-01)
-- [ ] Owner approves `optionalAdsEnabled=true` (`F4_PRODUCTION_ADS_ACTIVATION.md`)
+- [x] Yandex cabinet creative types `-7…-12` — **PASS**
+- [x] `optionalAdsEnabled=true` in code (F4 final)
 - [ ] Rebuild signed monetized AAB
 - [ ] Ads Console = Yes + Data Safety monetized answers

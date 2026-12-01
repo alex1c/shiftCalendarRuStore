@@ -85,11 +85,11 @@ export function resolveConsentRequirement (input: {
 		}
 	}
 
-	// Google Play: STANDARD already returned above. UNKNOWN Option F uses a
-	// monetization notice; remaining modes use the consent-required UI path.
+	// Google Play: STANDARD already returned above.
+	// UNKNOWN and CONSENT_REQUIRED both require explicit ads grant before SDK.
 	const reason =
 		regional.effectiveMode === 'UNKNOWN_REGION_RESTRICTED'
-			? 'production_googleplay_unknown_option_f_monetization_notice'
+			? 'production_googleplay_unknown_consent_before_sdk'
 			: 'production_googleplay_consent_required'
 
 	return {

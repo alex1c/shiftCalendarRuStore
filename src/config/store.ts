@@ -123,8 +123,8 @@ export const STORE_CONFIGS: Record<StoreId, StoreConfig> = {
 		otherAppsUrl: null,
 		privacyPolicyUrl: PUBLISHED_PRIVACY_POLICY_URL,
 		privacyPolicyUrlStatus: 'published',
-		// Stay false until owner approves GP ads activation (cabinet + network QA).
-		optionalAdsEnabled: false,
+		// F4 final: channel on; runtime still consent-gates UNKNOWN/EEA refuse.
+		optionalAdsEnabled: true,
 		optionalAnalyticsEnabled: true,
 		futureConsent: {
 			requiresConsentBeforeOptionalSdks: true,

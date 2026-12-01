@@ -196,14 +196,16 @@ describe('ads config façade', () => {
 		expect(YANDEX_DEMO_UNITS.banner).toContain('demo')
 	})
 
-	it('keeps Google Play production units null via channel gate', () => {
+	it('resolves Google Play production units when channel and consent allow', () => {
 		setActiveStoreIdForTests('googleplay')
 		applyOptionalSdkPermissionsSync({
 			adsAllowed: true,
 			analyticsAllowed: true,
 		})
-		expect(resolveBannerUnitId('calendar', false)).toBeNull()
-		expect(resolveInterstitialUnitId(false, 'schedule_share_return')).toBeNull()
+		expect(resolveBannerUnitId('calendar', false)).toBe('R-M-20020358-7')
+		expect(resolveInterstitialUnitId(false, 'schedule_share_return')).toBe(
+			'R-M-20020358-11',
+		)
 		setActiveStoreIdForTests(null)
 	})
 })

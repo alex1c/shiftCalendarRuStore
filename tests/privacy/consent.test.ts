@@ -265,11 +265,11 @@ describe('consent policy', () => {
 		expect(play.restoresPersistedConsentOnColdStart).toBe(true)
 		expect(play.isFirstPartyGateOnly).toBe(true)
 		expect(play.regional.effectiveMode).toBe('UNKNOWN_REGION_RESTRICTED')
-		// Option F: UNKNOWN uses monetization notice, not consent-before-ads.
-		expect(play.regional.adsServingRequiresExplicitGrant).toBe(false)
-		expect(play.regional.defaultYandexUserConsent).toBe(false)
+		// F4 final: UNKNOWN requires explicit ads grant before SDK init.
+		expect(play.regional.adsServingRequiresExplicitGrant).toBe(true)
+		expect(play.regional.serveAdsWhenPersonalizationDenied).toBe(false)
 		expect(play.reason).toBe(
-			'production_googleplay_unknown_option_f_monetization_notice',
+			'production_googleplay_unknown_consent_before_sdk',
 		)
 
 		const ru = resolveConsentRequirement({
@@ -282,7 +282,7 @@ describe('consent policy', () => {
 		expect(ru.regional.adsServingRequiresExplicitGrant).toBe(false)
 	})
 
-	it('Play UNKNOWN Option F only requires monetization notice ack', () => {
+	it('Play UNKNOWN requires ads + analytics answers; refuse blocks ads', () => {
 		const req = resolveConsentRequirement({
 			storeId: 'googleplay',
 			isProductionRuntime: true,
@@ -292,10 +292,17 @@ describe('consent policy', () => {
 		).toBe(true)
 		expect(
 			isConsentPending({ analytics: null, ads: 'granted' }, req),
+		).toBe(true)
+		expect(
+			isConsentPending(
+				{ analytics: 'denied', ads: 'granted' },
+				req,
+			),
 		).toBe(false)
 		expect(canEnableAds('granted', req)).toBe(true)
 		expect(canEnableAds('denied', req)).toBe(false)
 		expect(canEnableAnalytics('granted', req)).toBe(true)
+		expect(canEnableAnalytics('denied', req)).toBe(false)
 	})
 
 	it('treats unanswered purposes as pending on EEA consent-required Play', () => {
@@ -307,6 +314,7 @@ describe('consent policy', () => {
 			explicitRegion: 'EEA',
 		})
 		expect(req.regional.adsServingRequiresExplicitGrant).toBe(true)
+		expect(req.regional.serveAdsWhenPersonalizationDenied).toBe(false)
 		expect(
 			isConsentPending({ analytics: null, ads: null }, req),
 		).toBe(true)
@@ -317,6 +325,7 @@ describe('consent policy', () => {
 			),
 		).toBe(false)
 		expect(canEnableAds('denied', req)).toBe(false)
+		expect(canEnableAds('granted', req)).toBe(true)
 		expect(canEnableAnalytics('granted', req)).toBe(true)
 		if (previous === undefined) {
 			delete process.env.EXPO_PUBLIC_PRIVACY_REGION
@@ -377,13 +386,13 @@ describe('optional SDK sync + ads gate', () => {
 		expect(resolveBannerUnitId('calendar', false)).toBeNull()
 	})
 
-	it('keeps Google Play production banners null even if consent grants ads', () => {
+	it('resolves Google Play production banners when consent grants ads', () => {
 		setActiveStoreIdForTests('googleplay')
 		applyOptionalSdkPermissionsSync({
 			adsAllowed: true,
 			analyticsAllowed: true,
 		})
-		expect(resolveBannerUnitId('calendar', false)).toBeNull()
+		expect(resolveBannerUnitId('calendar', false)).toBe('R-M-20020358-7')
 	})
 
 	it('QA demo ads override is impossible in non-dev production-like builds', () => {

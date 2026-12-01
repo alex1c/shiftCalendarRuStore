@@ -58,7 +58,7 @@ Yandex 8.7.0: no UMP-like GDPR-applies API. TCF keys only via certified CMP.
 | Distribution | Mode | Ads UI |
 |--------------|------|--------|
 | RuStore | `STANDARD_AD_SUPPORTED` | Monetization notice; analytics toggle; **no** disable-all-ads |
-| Google Play (ads channel off) | `UNKNOWN` until geo known | Prepare Option F; `optionalAdsEnabled=false` until F4 |
+| Google Play (F4 monetized) | `UNKNOWN` until geo known | Consent-before-SDK; `optionalAdsEnabled=true`; refuse → no init |
 | Explicit EEA/UK/CH | `CONSENT_REQUIRED` | Personalization + analytics; withdrawal |
 
 Notice copy:

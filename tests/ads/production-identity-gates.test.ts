@@ -97,7 +97,7 @@ describe('P1-1 production identity vs conflicting QA flags', () => {
 		)
 	})
 
-	it('Codex scenario: production identity + EXPO_PUBLIC qa/demo → null on Play', () => {
+	it('Codex scenario: production identity ignores QA demo flags on Play', () => {
 		setAppVariantForTests('production')
 		setActiveStoreIdForTests('googleplay')
 		withEnv(
@@ -112,11 +112,14 @@ describe('P1-1 production identity vs conflicting QA flags', () => {
 				expect(isInternalQaBuild()).toBe(false)
 				expect(isAdsTestMode(false)).toBe(false)
 				expect(isQaDemoAdsOverrideEnabled(false)).toBe(false)
-				expect(areStoreAdsChannelEnabled()).toBe(false)
-				expect(resolveBannerUnitId('calendar', false)).toBeNull()
+				// Monetized channel is on; still must never resolve demo units.
+				expect(areStoreAdsChannelEnabled()).toBe(true)
+				expect(resolveBannerUnitId('calendar', false)).toBe(
+					'R-M-20020358-7',
+				)
 				expect(
 					resolveInterstitialUnitId(false, 'schedule_share_return'),
-				).toBeNull()
+				).toBe('R-M-20020358-11')
 				expect(resolveBannerUnitId('calendar', false)).not.toBe(
 					YANDEX_DEMO_UNITS.banner,
 				)

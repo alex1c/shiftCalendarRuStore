@@ -43,7 +43,7 @@ node scripts/validate-release-config.cjs --store=googleplay
 ```
 
 Expect signing to be **detected** (not SKIPPED) when the properties file and keystore exist.  
-Google Play `optionalAdsEnabled` must remain **false** until F4.
+Google Play `optionalAdsEnabled` is **true** after F4 final; runtime consent still gates UNKNOWN/EEA refuse.
 
 ## 3. Play App Signing
 

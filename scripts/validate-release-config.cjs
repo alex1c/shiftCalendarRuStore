@@ -81,7 +81,7 @@ function resolveStore (storeId) {
 		appUrl: PLAY_URL,
 		pdfAppUrl: PLAY_URL,
 		privacyPolicyUrl: PUBLISHED_PLAY_PRIVACY,
-		optionalAdsEnabled: false,
+		optionalAdsEnabled: true,
 		// Analytics channel may exist but still requires consent at runtime.
 		optionalAnalyticsEnabled: true,
 	}
@@ -193,13 +193,13 @@ if (storeId === 'rustore') {
 	if (!isPlayLike(resolved.pdfAppUrl) || isRustoreLike(resolved.pdfAppUrl)) {
 		fail('Google Play resolved PDF/CTA must be Play-only')
 	}
-	if (resolved.optionalAdsEnabled !== false) {
-		fail('Google Play optional ads must stay disabled until CMP/legal approval')
+	if (resolved.optionalAdsEnabled !== true) {
+		fail('Google Play optional ads must be enabled for monetized F4 release')
 	}
 	if (resolved.optionalAnalyticsEnabled !== true) {
 		fail('Google Play analytics channel should be consent-gated (enabled flag true)')
 	}
-	ok('Google Play PDF/store CTA + ads channel disabled (analytics consent-gated)')
+	ok('Google Play PDF/store CTA + ads channel enabled (runtime consent-gated)')
 }
 
 // Cross-store leakage: resolved CTA for this store must not include the other host.
@@ -267,7 +267,7 @@ if (
 ) {
 	fail('Google Play production map must not use demo IDs')
 }
-ok('Google Play production map has approved cabinet unit IDs (channel still gated)')
+ok('Google Play production map has approved cabinet unit IDs (channel enabled)')
 
 const rustoreBlock =
 	adsSrc.match(
@@ -284,8 +284,11 @@ if (
 }
 ok('RuStore production map free of demo IDs')
 
-if (!storeSrc.includes('optionalAdsEnabled: false')) {
-	fail('Google Play optionalAdsEnabled: false missing')
+if (!storeSrc.includes("storeId: 'googleplay'")) {
+	fail('Google Play store config missing')
+}
+if (!/googleplay:[\s\S]*optionalAdsEnabled:\s*true/.test(storeSrc)) {
+	fail('Google Play optionalAdsEnabled: true missing (F4 monetized)')
 }
 if (!exists('plugins/withYandexAdsManualInit.js')) {
 	fail('withYandexAdsManualInit plugin missing')
@@ -303,7 +306,7 @@ const pkg = JSON.parse(read('package.json'))
 if (!pkg.dependencies || pkg.dependencies['yandex-mobile-ads'] !== '8.7.0') {
 	fail('yandex-mobile-ads must be pinned to 8.7.0')
 }
-ok('Google Play ads channel disabled + native init/location/backup/maven plugins present')
+ok('Google Play ads channel enabled + native init/location/backup/maven plugins present')
 
 // Production release validation must never allow the internal QA package id or
 // QA compile-time ads overrides to be treated as shippable configuration.
