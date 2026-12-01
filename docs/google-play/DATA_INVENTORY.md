@@ -16,7 +16,7 @@
 | Consent decisions | AsyncStorage privacy keys | Durable purposes |
 | UI hints / learning flags | AsyncStorage | Local UX |
 | Compare last-selected profile IDs | AsyncStorage `@shiftcalendar/compare-preferences-v1` | Stable profile IDs only — no duplicated schedules. Wipe-gated; cleared on complete local deletion. |
-| Temporary PDF / PNG / ICS export files | App cache (`expo-file-system` Paths.cache) | Generated on demand for system share; not uploaded. Salary/notes excluded by default. Stale generation aborted during wipe. External copies after share are outside app control. |
+| Temporary PDF / PNG / ICS export files | App-owned cache dir `Paths.cache/shift-calendar-exports` (+ legacy root-cache scrub of `Moi_grafik_smen_*` / `shift_schedule_*` / capture temps) | Generated on demand for system share; not uploaded. Salary/notes excluded by default. Wipe clears owned artifacts authoritatively; share handoff carries wipe-generation epoch. External copies after share are outside app control. |
 | Android widget schedule snapshot | App-private file `files/widget/snapshot.json` + SharedPreferences `shift_calendar_widget_prefs` | Derived cache from calendar engine (labels, colors, civil days). No salary, consent, analytics, or notes. Cleared on complete local deletion. |
 
 ## User-initiated export (not developer collection)

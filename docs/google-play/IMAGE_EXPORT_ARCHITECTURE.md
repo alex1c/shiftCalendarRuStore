@@ -19,8 +19,11 @@
 1. Build `CalendarExportModel` from effective days (same engine as PDF).
 2. Localize labels (preserve custom names/abbreviations).
 3. Mount `CalendarExportImageView` (preview on Share screen).
-4. `captureRef` → cache PNG → system share (`image/png`).
-5. Wipe epoch aborts capture/share (`EXPORT_ABORTED_WIPE`).
+4. `captureRef` → app-owned `shift-calendar-exports` PNG → system share (`image/png`).
+5. Wipe epoch aborts capture/share (`EXPORT_ABORTED_WIPE`); share handoff
+   re-checks epoch after `isAvailableAsync` and before `shareAsync`.
+6. Share-return interstitial timers freeze the creation epoch and cancel on
+   wipe begin.
 
 ## Contents
 

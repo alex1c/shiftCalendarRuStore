@@ -1,9 +1,8 @@
 /**
- * Write ICS to cache and open the system share sheet.
+ * Write ICS to the app-owned export directory and open the system share sheet.
  * Generation stays on-device; no uploads.
  */
 
-import { File, Paths } from 'expo-file-system'
 import {
 	EncodingType,
 	writeAsStringAsync,
@@ -17,21 +16,26 @@ import {
 	type IcsBuildResult,
 } from '@/src/domain'
 import {
+	captureExportEpoch,
 	deleteExportFileIfPresent,
+	resolveExportTargetFile,
 	runGuardedExport,
+	runGuardedShareHandoff,
 } from './export-wipe-coordination'
 
 export type CreatedCalendarIcs = IcsBuildResult & {
 	uri: string
+	exportEpoch: number
 }
 
 /**
- * Serialize ICS into the cache directory.
+ * Serialize ICS into the app-owned export directory.
  * Aborts cleanly when a wipe epoch is active or completes mid-write.
  */
 export async function createCalendarIcs (
 	input: IcsBuildInput,
 ): Promise<CreatedCalendarIcs> {
+	const exportEpoch = captureExportEpoch()
 	return runGuardedExport(
 		async () => {
 			const built = buildIcsCalendar(input)
@@ -42,7 +46,7 @@ export async function createCalendarIcs (
 					'shift_schedule_',
 					`shift_schedule_${slug}_`,
 				)
-			const target = new File(Paths.cache, fileName)
+			const target = resolveExportTargetFile(fileName)
 			target.create({ overwrite: true })
 			// UTF-8 via legacy writer — matches backup path for Android ContentResolver.
 			await writeAsStringAsync(target.uri, built.ics, {
@@ -52,6 +56,7 @@ export async function createCalendarIcs (
 				...built,
 				fileName,
 				uri: target.uri,
+				exportEpoch,
 			}
 		},
 		(created) => {
@@ -63,15 +68,14 @@ export async function createCalendarIcs (
 export async function shareCalendarIcs (
 	uri: string,
 	dialogTitle: string,
+	exportEpoch: number,
 ): Promise<void> {
-	const available = await Sharing.isAvailableAsync()
-	if (!available) {
-		throw new Error('SHARE_UNAVAILABLE')
-	}
-	await Sharing.shareAsync(uri, {
-		mimeType: 'text/calendar',
-		dialogTitle,
-		UTI: 'public.calendar-event',
+	await runGuardedShareHandoff(exportEpoch, async () => {
+		await Sharing.shareAsync(uri, {
+			mimeType: 'text/calendar',
+			dialogTitle,
+			UTI: 'public.calendar-event',
+		})
 	})
 }
 
@@ -80,6 +84,6 @@ export async function createAndShareCalendarIcs (
 	dialogTitle: string,
 ): Promise<CreatedCalendarIcs> {
 	const created = await createCalendarIcs(input)
-	await shareCalendarIcs(created.uri, dialogTitle)
+	await shareCalendarIcs(created.uri, dialogTitle, created.exportEpoch)
 	return created
 }

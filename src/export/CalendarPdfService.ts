@@ -2,7 +2,7 @@
  * Native PDF create + share for calendar month exports.
  */
 
-import { File, Paths } from 'expo-file-system'
+import { File } from 'expo-file-system'
 import * as Print from 'expo-print'
 import * as Sharing from 'expo-sharing'
 
@@ -18,8 +18,11 @@ import { readUiPreferences } from '@/src/i18n/preferences'
 import { translate } from '@/src/i18n/translate'
 import { buildCalendarPdfHtml } from './buildCalendarPdfHtml'
 import {
+	captureExportEpoch,
 	deleteExportFileIfPresent,
+	resolveExportTargetFile,
 	runGuardedExport,
+	runGuardedShareHandoff,
 } from './export-wipe-coordination'
 
 /** A4 landscape at 72 DPI (points). */
@@ -31,15 +34,18 @@ export type CreatedCalendarPdf = {
 	fileName: string
 	model: CalendarExportModel
 	html: string
+	/** Wipe generation that owns this artifact. */
+	exportEpoch: number
 }
 
 /**
- * Generate a month PDF in the cache directory with a stable ASCII filename.
+ * Generate a month PDF in the app-owned export directory.
  * Registered under the wipe gate so mid-print deletion aborts publish.
  */
 export async function createCalendarPdf (
 	input: BuildMonthExportModelInput & { locale?: AppLocale },
 ): Promise<CreatedCalendarPdf> {
+	const exportEpoch = captureExportEpoch()
 	return runGuardedExport(
 		async () => {
 			const prefs = await readUiPreferences()
@@ -56,7 +62,7 @@ export async function createCalendarPdf (
 				height: PDF_HEIGHT,
 			})
 
-			const target = new File(Paths.cache, model.fileName)
+			const target = resolveExportTargetFile(model.fileName)
 			if (target.exists) {
 				target.delete()
 			}
@@ -68,6 +74,7 @@ export async function createCalendarPdf (
 				fileName: model.fileName,
 				model,
 				html,
+				exportEpoch,
 			}
 		},
 		(created) => {
@@ -80,19 +87,18 @@ export async function createCalendarPdf (
 export async function shareCalendarPdf (
 	uri: string,
 	fileName: string,
+	exportEpoch: number,
 ): Promise<void> {
-	const available = await Sharing.isAvailableAsync()
-	if (!available) {
-		throw new Error('SHARE_UNAVAILABLE')
-	}
-	const prefs = await readUiPreferences()
-	const locale = resolveLocaleFromPreference(prefs.locale)
-	await Sharing.shareAsync(uri, {
-		mimeType: 'application/pdf',
-		dialogTitle: translate(locale, 'pdf.shareSubject'),
-		UTI: 'com.adobe.pdf',
+	await runGuardedShareHandoff(exportEpoch, async () => {
+		const prefs = await readUiPreferences()
+		const locale = resolveLocaleFromPreference(prefs.locale)
+		await Sharing.shareAsync(uri, {
+			mimeType: 'application/pdf',
+			dialogTitle: translate(locale, 'pdf.shareSubject'),
+			UTI: 'com.adobe.pdf',
+		})
+		void fileName
 	})
-	void fileName
 }
 
 /** Create the month PDF and open share. */
@@ -100,6 +106,6 @@ export async function createAndShareCalendarPdf (
 	input: BuildMonthExportModelInput,
 ): Promise<CreatedCalendarPdf> {
 	const created = await createCalendarPdf(input)
-	await shareCalendarPdf(created.uri, created.fileName)
+	await shareCalendarPdf(created.uri, created.fileName, created.exportEpoch)
 	return created
 }

@@ -114,13 +114,24 @@ At most **one** additive category premium per paid minute / shift:
 A **disabled** or ineligible higher-priority premium must **not** suppress a
 lower eligible premium (Checkpoint B Case B).
 
-- **Fixed per-shift mode:** mutual exclusion is at whole-shift level. If night
-  is enabled and any night minutes (interval) or night-kind (legacy) apply,
-  only the night premium is paid — never also weekend/holiday on the same shift.
+- **Fixed per-shift + interval mode:** night-premium *eligibility* comes
+  **only** from actual paid night-interval overlap. Shift kind is ignored.
+  A night-kind day shift with zero overlap does not take night; a day-kind
+  overnight shift with overlap may. Mutual exclusion remains whole-shift.
+- **Fixed per-shift + whole_shift_kind (legacy):** night-kind still drives
+  eligibility when the night premium is enabled.
 - **Hourly + interval mode:** per paid minute — enabled night premium covers
   night minutes; remaining day minutes may take holiday/weekend.
 - **Hourly + whole_shift_kind:** enabled night on night-kind wins; when night
   is disabled, holiday/weekend may apply to the paid minutes.
+
+### Paid night hours vs premium category
+
+`nightMinutes` / SalaryScreen “paid night hours” always report **actual paid
+night-interval overlap** in interval mode — not the whole paid duration and
+not “hours of the winning premium category”. A fixed-rate shift may receive a
+whole-shift night premium while displaying only the overlapping night hours.
+Disabled night premium must not hide actual paid night hours.
 
 Overtime and extra-shift multipliers apply only to their own buckets —
 never stacked onto night/weekend/holiday premiums.

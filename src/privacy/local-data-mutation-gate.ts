@@ -184,6 +184,23 @@ export async function drainLocalDataExports (): Promise<void> {
 	})
 }
 
+type WipeBeginListener = () => void
+
+const wipeBeginListeners = new Set<WipeBeginListener>()
+
+/**
+ * Register a listener invoked when a wipe epoch begins (before drains).
+ * Used to cancel delayed share-return advertising timers.
+ */
+export function registerWipeBeginListener (
+	listener: WipeBeginListener,
+): () => void {
+	wipeBeginListeners.add(listener)
+	return () => {
+		wipeBeginListeners.delete(listener)
+	}
+}
+
 /**
  * Begin a wipe epoch: block new mutations, bump generation, invalidate
  * queued reschedules, drain in-flight writes / reschedules / exports.
@@ -193,6 +210,9 @@ export async function beginLocalDataWipe (): Promise<number> {
 	wipeInProgress = true
 	clearGeneration += 1
 	reschedulePipelineEpoch += 1
+	for (const listener of wipeBeginListeners) {
+		listener()
+	}
 	await drainLocalDataWrites()
 	await drainLocalDataReschedules()
 	await drainLocalDataExports()
@@ -215,4 +235,5 @@ export function resetLocalDataMutationGateForTests (): void {
 	writeDrainWaiters.length = 0
 	rescheduleDrainWaiters.length = 0
 	exportDrainWaiters.length = 0
+	// Keep wipeBeginListeners — modules register once at import time.
 }

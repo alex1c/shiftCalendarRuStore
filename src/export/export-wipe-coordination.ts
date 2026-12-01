@@ -1,31 +1,44 @@
 /**
  * Export ↔ wipe coordination helpers.
  *
- * Production export functions register through `runLocalDataExport`.
- * Test hooks pause mid-operation so wipe-across-export can be proven.
- * Cache cleanup removes only app-owned calendar export artifacts.
+ * Production exports write into an app-owned cache subdirectory so wipe can
+ * delete them authoritatively. Legacy root-cache filenames are still scrubbed.
+ * Exports register through `runLocalDataExport` and carry a wipe-generation
+ * epoch through share handoff.
  */
 
 import { Directory, File, Paths } from 'expo-file-system'
+import * as Sharing from 'expo-sharing'
 
 import {
 	getLocalDataClearGeneration,
 	isLocalDataGenerationCurrent,
+	isLocalDataWipeInProgress,
 	runLocalDataExport,
 } from '@/src/privacy/local-data-mutation-gate'
 
 export const EXPORT_ABORTED_WIPE = 'EXPORT_ABORTED_WIPE'
 
-/** Known filename prefixes for calendar exports in the cache directory. */
-const EXPORT_FILE_PREFIXES = [
-	'shift_schedule_',
-	'calendar_',
-	'grafik_',
-] as const
+/** App-owned subdirectory under the OS cache root. */
+export const EXPORT_CACHE_DIR_NAME = 'shift-calendar-exports'
+
+/**
+ * Legacy / production filename patterns that may live at the cache root
+ * from earlier builds (before the dedicated export directory).
+ */
+const LEGACY_ROOT_EXPORT_PATTERNS: RegExp[] = [
+	/^moi_grafik_smen_/i,
+	/^shift_schedule_/i,
+	/^calendar_/i,
+	/^grafik_/i,
+	/^print\.pdf$/i,
+	/^reactnative.*\.(png|jpg|jpeg)$/i,
+]
 
 type PauseHook = (() => Promise<void>) | null
 
 let pauseBeforePublish: PauseHook = null
+let pauseBeforeShareAvailable: PauseHook = null
 
 /**
  * Test-only: pause export after work is done but before the result is
@@ -37,68 +50,133 @@ export function setExportPauseBeforePublishForTests (
 	pauseBeforePublish = hook
 }
 
-export function resetExportWipeHooksForTests (): void {
-	pauseBeforePublish = null
+/**
+ * Test-only: pause inside share* after the wipe-epoch pre-check, before
+ * `isAvailableAsync` resolves — reproduces stale share handoff.
+ */
+export function setExportPauseBeforeShareAvailableForTests (
+	hook: PauseHook,
+): void {
+	pauseBeforeShareAvailable = hook
 }
 
-function looksLikeExportFileName (name: string): boolean {
-	const lower = name.toLowerCase()
-	if (
-		lower.endsWith('.pdf') ||
-		lower.endsWith('.png') ||
-		lower.endsWith('.ics')
-	) {
-		return EXPORT_FILE_PREFIXES.some((prefix) => lower.startsWith(prefix))
-			|| lower.startsWith('shift_')
-			|| lower.includes('schedule')
+export function resetExportWipeHooksForTests (): void {
+	pauseBeforePublish = null
+	pauseBeforeShareAvailable = null
+}
+
+/** Capture the wipe generation that owns a given export artifact. */
+export function captureExportEpoch (): number {
+	return getLocalDataClearGeneration()
+}
+
+/** True when the export epoch is still live (no wipe since capture). */
+export function isExportEpochCurrent (epoch: number): boolean {
+	return isLocalDataGenerationCurrent(epoch)
+}
+
+export function assertExportEpochCurrent (epoch: number): void {
+	if (isLocalDataWipeInProgress() || !isExportEpochCurrent(epoch)) {
+		throw new Error(EXPORT_ABORTED_WIPE)
 	}
-	return false
+}
+
+/** Resolve / create the authoritative export directory. */
+export function getExportCacheDirectory (): Directory {
+	return new Directory(Paths.cache, EXPORT_CACHE_DIR_NAME)
 }
 
 /**
- * Best-effort removal of app-owned calendar export files from cache.
- * Does not touch unrelated cache entries. Missing cache is success.
+ * Resolve a file inside the app-owned export directory.
+ * Creates the directory when missing.
+ */
+export function resolveExportTargetFile (fileName: string): File {
+	const dir = getExportCacheDirectory()
+	if (!dir.exists) {
+		dir.create()
+	}
+	return new File(dir, fileName)
+}
+
+function isLegacyRootExportName (name: string): boolean {
+	return LEGACY_ROOT_EXPORT_PATTERNS.some((pattern) => pattern.test(name))
+}
+
+function deleteFileEntry (entry: File): void {
+	if (entry.exists) {
+		entry.delete()
+	}
+}
+
+/**
+ * Remove app-owned calendar export artifacts.
+ * 1) Clears the dedicated export directory (authoritative).
+ * 2) Scrubs legacy production filenames from the cache root.
+ * Missing directories / already-absent files are success.
  */
 export function clearAppOwnedExportCacheFiles (): {
 	ok: boolean
 	removed: number
 	error?: string
 } {
+	let removed = 0
 	try {
-		const cache = new Directory(Paths.cache)
-		if (!cache.exists) {
-			return { ok: true, removed: 0 }
-		}
-		let removed = 0
-		for (const entry of cache.list()) {
-			if (!(entry instanceof File)) {
-				continue
-			}
-			const name = entry.name
-			if (!looksLikeExportFileName(name)) {
-				continue
-			}
-			try {
-				if (entry.exists) {
-					entry.delete()
-					removed += 1
+		const exportDir = getExportCacheDirectory()
+		if (exportDir.exists) {
+			for (const entry of exportDir.list()) {
+				if (!(entry instanceof File)) {
+					continue
 				}
-			} catch (error) {
-				return {
-					ok: false,
-					removed,
-					error:
-						error instanceof Error
-							? error.message
-							: 'export_cache_delete_failed',
+				try {
+					if (entry.exists) {
+						entry.delete()
+						removed += 1
+					}
+				} catch (error) {
+					return {
+						ok: false,
+						removed,
+						error:
+							error instanceof Error
+								? error.message
+								: 'export_cache_delete_failed',
+					}
 				}
 			}
 		}
+
+		const cacheRoot = new Directory(Paths.cache)
+		if (cacheRoot.exists) {
+			for (const entry of cacheRoot.list()) {
+				if (!(entry instanceof File)) {
+					continue
+				}
+				if (!isLegacyRootExportName(entry.name)) {
+					continue
+				}
+				try {
+					if (entry.exists) {
+						entry.delete()
+						removed += 1
+					}
+				} catch (error) {
+					return {
+						ok: false,
+						removed,
+						error:
+							error instanceof Error
+								? error.message
+								: 'export_legacy_delete_failed',
+					}
+				}
+			}
+		}
+
 		return { ok: true, removed }
 	} catch (error) {
 		return {
 			ok: false,
-			removed: 0,
+			removed,
 			error:
 				error instanceof Error
 					? error.message
@@ -133,13 +211,36 @@ export async function runGuardedExport<T> (
 	return result.value
 }
 
+/**
+ * Gate a share handoff through availability + the external share call.
+ * Epoch is re-checked after every async boundary and immediately before
+ * `shareAsync` so a wipe that lands during `isAvailableAsync` cannot
+ * hand off a deleted export.
+ */
+export async function runGuardedShareHandoff (
+	exportEpoch: number,
+	share: () => Promise<void>,
+): Promise<void> {
+	assertExportEpochCurrent(exportEpoch)
+	if (pauseBeforeShareAvailable) {
+		await pauseBeforeShareAvailable()
+	}
+	assertExportEpochCurrent(exportEpoch)
+
+	const available = await Sharing.isAvailableAsync()
+	assertExportEpochCurrent(exportEpoch)
+	if (!available) {
+		throw new Error('SHARE_UNAVAILABLE')
+	}
+
+	await share()
+	assertExportEpochCurrent(exportEpoch)
+}
+
 /** Delete a single export file if it still exists (abort / failure cleanup). */
 export function deleteExportFileIfPresent (uri: string): void {
 	try {
-		const file = new File(uri)
-		if (file.exists) {
-			file.delete()
-		}
+		deleteFileEntry(new File(uri))
 	} catch {
 		// Best-effort cleanup of a single aborted artifact.
 	}

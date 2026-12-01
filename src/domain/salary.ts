@@ -701,21 +701,29 @@ function applyCategoryPremiums (
 	const nightKind = isNightPayShift(day)
 
 	if (normalized.nightPayMode === 'interval') {
+		// Always report actual paid night overlap — independent of premium win.
+		slice.nightMinutes = timed.nightMinutes
+
 		if (normalized.mode === 'shift') {
-			// Whole-shift mutual exclusion for fixed compensation.
+			// Fixed pay: eligibility from overlap only (never fall back to kind).
 			const cats = classifyCategoryPremium({
 				date: day.date,
 				paidMinutes: timed.paidMinutes,
-				isNightShift: timed.nightMinutes > 0 || nightKind,
+				isNightShift: timed.nightMinutes > 0,
 				settings: normalized,
 			})
-			Object.assign(slice, cats)
+			slice.nightShifts = cats.nightShifts
+			slice.weekendMinutes = cats.weekendMinutes
+			slice.weekendShifts = cats.weekendShifts
+			slice.holidayMinutes = cats.holidayMinutes
+			slice.holidayShifts = cats.holidayShifts
+			slice.paidDayMinutes = cats.paidDayMinutes
+			// Keep slice.nightMinutes as actual overlap (do not copy cats).
 			return
 		}
 
-		// Hourly interval: night minutes only when night premium enabled.
+		// Hourly interval: night premium on overlap minutes when enabled.
 		if (normalized.nightBonusEnabled && timed.nightMinutes > 0) {
-			slice.nightMinutes = timed.nightMinutes
 			slice.nightShifts = 1
 			const rest = classifyCategoryPremium({
 				date: day.date,
@@ -731,14 +739,19 @@ function applyCategoryPremiums (
 			return
 		}
 
-		// Night disabled / no night minutes — classify all paid minutes.
+		// Night premium disabled / zero overlap — lower premiums may apply.
 		const cats = classifyCategoryPremium({
 			date: day.date,
 			paidMinutes: timed.paidMinutes,
 			isNightShift: false,
 			settings: normalized,
 		})
-		Object.assign(slice, cats)
+		slice.nightShifts = cats.nightShifts
+		slice.weekendMinutes = cats.weekendMinutes
+		slice.weekendShifts = cats.weekendShifts
+		slice.holidayMinutes = cats.holidayMinutes
+		slice.holidayShifts = cats.holidayShifts
+		slice.paidDayMinutes = cats.paidDayMinutes
 		return
 	}
 

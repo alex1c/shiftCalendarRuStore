@@ -1,21 +1,25 @@
-# Checkpoint B Fix Matrix (Phase 5.6)
+# Checkpoint B Fix Matrix (Phase 5.6 + 5.7)
 
-**Audited target:** `5747566`
-**Accepted Phase 4 baseline:** `7bfa58f`
-**Codex Checkpoint B verdict (pre-fix):** REJECT
+**Audited target (Phase 5.7 recheck):** `2a744142377575e4e8f85509d7d83a7662b21439`
+**Accepted Phase 4 baseline:** `7bfa58f29eebb3bdae0255fa1296e49da87ad2f2`
+**Codex Checkpoint B verdict:** REJECT (remaining B-05A/B-05B/B-02A/B-02B addressed in Phase 5.7)
 **This document:** implemented corrective fixes — not a self-approval of Checkpoint B.
 
 | ID | Severity | Status |
 |----|----------|--------|
-| B-01 | P1 | Fixed |
-| B-02 | P1 | Fixed |
-| B-03 | P1 | Fixed |
-| B-04 | P1 | Fixed |
-| B-05 | P1 | Fixed |
-| B-06 | P2 | Fixed |
-| B-07 | P2 | Fixed |
-| B-08 | P2 | Fixed |
-| B-09 | P2 | Fixed |
+| B-01 | P1 | Fixed (accepted) |
+| B-02 | P1 | Fixed (5.6) + remaining B-02A/B-02B in 5.7 |
+| B-02A | P1 | Fixed (Phase 5.7) |
+| B-02B | P2 | Fixed (Phase 5.7) |
+| B-03 | P1 | Fixed (accepted) |
+| B-04 | P1 | Fixed (accepted) |
+| B-05 | P1 | Fixed (5.6 drain) + remaining B-05A/B-05B in 5.7 |
+| B-05A | P1 | Fixed (Phase 5.7) |
+| B-05B | P1 | Fixed (Phase 5.7) |
+| B-06 | P2 | Fixed (accepted) |
+| B-07 | P2 | Fixed (accepted) |
+| B-08 | P2 | Fixed (accepted) |
+| B-09 | P2 | Fixed (accepted) |
 
 ---
 
@@ -45,6 +49,30 @@
 | Remaining limitations | No statutory stacking rules beyond documented policy. |
 | Physical verification | Salary UI breakdown vs computed amounts on device (deferred OPPO QA). |
 | Implementation SHA | 83a9381 |
+
+## B-02A — Interval fixed-pay night eligibility (Phase 5.7)
+
+| Field | Detail |
+|-------|--------|
+| Original finding | Night-kind 08:00–16:00, zero night overlap, weekend eligible → paid 120000 (night) instead of 200000 (weekend). |
+| Root cause | `timed.nightMinutes > 0 \|\| nightKind` in interval fixed mode. |
+| Production files | `src/domain/salary.ts` |
+| Fail-before | Independent reproduction total **120000**. |
+| Pass-after | `tests/domain/salary-checkpoint-b-remaining.test.ts` → **200000**; exit **0**. |
+| Remaining limitations | Legacy kind mode retained. |
+| Implementation SHA | *(Phase 5.7 commit)* |
+
+## B-02B — Paid night hours reporting (Phase 5.7)
+
+| Field | Detail |
+|-------|--------|
+| Original finding | 20:00–08:00 / 22:00–06:00 fixed → UI night hours 720 instead of 480. |
+| Root cause | Winning night category copied whole paid duration into `nightMinutes`. |
+| Production files | `src/domain/salary.ts` (SalaryScreen already binds `totals.nightMinutes`) |
+| Fail-before | Displayed **720**; expected **480**. |
+| Pass-after | Remaining + decision-table tests; exit **0**. |
+| Remaining limitations | Legacy whole_shift_kind still reports full paid duration for night-kind. |
+| Implementation SHA | *(Phase 5.7 commit)* |
 
 ## B-03 — Continental template duration mismatch
 
@@ -83,6 +111,30 @@
 | Remaining limitations | Files already handed to external share targets are outside app control. Share sheet itself is not held open indefinitely by wipe. |
 | Physical verification | PNG/PDF/ICS share + wipe on device. |
 | Implementation SHA | 83a9381 |
+
+## B-05A — Completed exports survive wipe (Phase 5.7)
+
+| Field | Detail |
+|-------|--------|
+| Original finding | Wipe `ok:true` while `Moi_grafik_smen_2026-11.pdf` / `.png` remained. |
+| Root cause | Incomplete filename prefix matching; no authoritative owned export directory. |
+| Production files | `export-wipe-coordination.ts`, PDF/PNG/ICS services, `clear-local-data.ts`, stateful FS mock |
+| Fail-before | Production filenames survived orchestrator success. |
+| Pass-after | `tests/export/export-cleanup-ownership.test.ts` — generators + production create services + orchestrator; exit **0**. |
+| Remaining limitations | External shared copies not recallable. |
+| Implementation SHA | *(Phase 5.7 commit)* |
+
+## B-05B — Stale share / ad callbacks (Phase 5.7)
+
+| Field | Detail |
+|-------|--------|
+| Original finding | A: wipe during `isAvailableAsync` still called `shareAsync`. B: wipe before 400 ms still requested interstitial. |
+| Root cause | No post-availability epoch check; timers not cancelled / not frozen to creation epoch. |
+| Production files | `runGuardedShareHandoff`, `ShareExportController`, `ShareExportScreen`, share services, wipe-begin listeners |
+| Fail-before | Recheck A/B + `evidence/phase-5.7-fail-before-after.txt`. |
+| Pass-after | `tests/export/export-stale-share.test.ts` — zero shareAsync / zero stale interstitial; exit **0**. |
+| Remaining limitations | In-flight system share sheet not forcibly closed; prior handoffs not recallable. |
+| Implementation SHA | *(Phase 5.7 commit)* |
 
 ## B-06 — Incorrect comparison export statistics
 

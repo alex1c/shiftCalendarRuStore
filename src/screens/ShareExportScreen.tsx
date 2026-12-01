@@ -146,11 +146,14 @@ export function ShareExportScreen ({ route }: Props) {
 		if (!primary || busy) return
 		setBusy(true)
 		try {
+			// Epoch is null until create publishes it — never treat 0 as
+			// "unset" because generation 0 is a live wipe epoch.
+			const epochBox = { current: null as number | null }
 			const result = await runShareExportWithInterstitial(
 				{ setShareSheet, requestInterstitial },
 				async () => {
 					if (format === 'pdf') {
-						await createAndShareCalendarPdf({
+						const created = await createAndShareCalendarPdf({
 							year,
 							month,
 							primary,
@@ -159,16 +162,18 @@ export function ShareExportScreen ({ route }: Props) {
 							weekStartsOn,
 							weekdayLabels,
 						})
+						epochBox.current = created.exportEpoch
 					} else if (format === 'png') {
 						if (!imageRef.current || !imageModel) {
 							throw new Error('IMAGE_PREVIEW_MISSING')
 						}
-						await captureAndShareCalendarPng(
+						const created = await captureAndShareCalendarPng(
 							imageRef.current,
 							imageModel,
 							t('export.shareImageTitle'),
 							branding.shareMessage,
 						)
+						epochBox.current = created.exportEpoch
 					} else {
 						const resolved = resolveExportPeriodPreset(
 							icsPreset,
@@ -178,7 +183,7 @@ export function ShareExportScreen ({ route }: Props) {
 						if (!resolved.ok) {
 							throw new Error(`ICS_RANGE_${resolved.code}`)
 						}
-						await createAndShareCalendarIcs(
+						const created = await createAndShareCalendarIcs(
 							{
 								schedule: primary.schedule,
 								overrides: primary.overrides,
@@ -192,11 +197,13 @@ export function ShareExportScreen ({ route }: Props) {
 							},
 							t('export.shareIcsTitle'),
 						)
+						epochBox.current = created.exportEpoch
 					}
 					// Share completed (success or cancel indistinguishable on Android).
 					trackEvent(ANALYTICS_EVENTS.pdfShared)
 					recordInteraction()
 				},
+				() => epochBox.current,
 			)
 			if (result.error) {
 				handleError(result.error)

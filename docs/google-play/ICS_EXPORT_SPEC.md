@@ -57,6 +57,13 @@ The effective-day engine yields **one** effective shift per civil date. Extra/ov
 - `PRODID:-//ForestMusic//ShiftCalendar//EN`
 - Verify with a standards-aware importer; sample file uses synthetic data only
 
+## Storage / wipe
+
+ICS files are written under `Paths.cache/shift-calendar-exports` with production
+`buildIcsFileName`. Complete local deletion clears that directory and scrubs
+legacy root-cache names. Share handoff carries the wipe-generation epoch and
+aborts after `isAvailableAsync` if the epoch is stale.
+
 ## Monetization
 
 Share return uses the existing `schedule_share_return` interstitial via `runShareExportWithInterstitial` — shared with PDF/PNG. No ads inside the file.

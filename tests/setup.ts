@@ -21,46 +21,113 @@ jest.mock('expo-notifications', () => ({
 }))
 
 jest.mock('expo-file-system', () => {
+	/** Stateful in-memory FS for export wipe ownership tests. */
+	const store = new Map<string, { name: string; kind: 'file' | 'dir' }>()
+
+	function joinUri (...parts: unknown[]): string {
+		return parts
+			.map((part) => {
+				if (
+					part &&
+					typeof part === 'object' &&
+					'uri' in (part as { uri?: string })
+				) {
+					return String((part as { uri: string }).uri)
+				}
+				return String(part)
+			})
+			.join('/')
+			.replace(/\/+/g, '/')
+	}
+
+	function parentUri (uri: string): string {
+		const idx = uri.lastIndexOf('/')
+		return idx <= 0 ? '' : uri.slice(0, idx)
+	}
+
 	class MockFile {
 		uri: string
 		name: string
-		exists = false
 		constructor (...parts: unknown[]) {
-			this.uri = parts.map(String).join('/')
-			const last = parts[parts.length - 1]
-			this.name = typeof last === 'string' ? last : String(last)
+			this.uri = joinUri(...parts)
+			this.name = this.uri.slice(this.uri.lastIndexOf('/') + 1)
 		}
-		create () {
-			this.exists = true
+		get exists (): boolean {
+			const entry = store.get(this.uri)
+			return entry?.kind === 'file'
+		}
+		create (_opts?: { overwrite?: boolean }) {
+			store.set(this.uri, { name: this.name, kind: 'file' })
 			return undefined
 		}
 		write () {
+			store.set(this.uri, { name: this.name, kind: 'file' })
 			return undefined
 		}
 		delete () {
-			this.exists = false
+			store.delete(this.uri)
 		}
 		async text () {
 			return ''
 		}
-		async move (_destination: { uri: string }) {
-			return undefined
+		async move (destination: { uri: string; name?: string }) {
+			store.delete(this.uri)
+			const name =
+				destination.name ??
+				destination.uri.slice(destination.uri.lastIndexOf('/') + 1)
+			store.set(destination.uri, { name, kind: 'file' })
 		}
 	}
 	class MockDirectory {
 		uri: string
-		exists = true
+		name: string
 		constructor (...parts: unknown[]) {
-			this.uri = parts.map(String).join('/')
+			this.uri = joinUri(...parts)
+			this.name = this.uri.slice(this.uri.lastIndexOf('/') + 1)
+		}
+		get exists (): boolean {
+			if (store.get(this.uri)?.kind === 'dir') {
+				return true
+			}
+			// Implicit existence when children are present.
+			for (const key of store.keys()) {
+				if (key.startsWith(`${this.uri}/`)) {
+					return true
+				}
+			}
+			return false
+		}
+		create () {
+			store.set(this.uri, { name: this.name, kind: 'dir' })
 		}
 		list () {
-			return [] as MockFile[]
+			const out: Array<MockFile | MockDirectory> = []
+			const seen = new Set<string>()
+			for (const [uri, meta] of store.entries()) {
+				if (parentUri(uri) !== this.uri) {
+					continue
+				}
+				if (seen.has(uri)) {
+					continue
+				}
+				seen.add(uri)
+				if (meta.kind === 'file') {
+					out.push(new MockFile(uri))
+				} else {
+					out.push(new MockDirectory(uri))
+				}
+			}
+			return out
 		}
 	}
 	return {
 		File: MockFile,
 		Directory: MockDirectory,
 		Paths: { cache: 'cache', document: 'document' },
+		__fsStore: store,
+		__resetFsStore: () => {
+			store.clear()
+		},
 	}
 })
 

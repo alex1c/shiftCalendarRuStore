@@ -23,14 +23,21 @@ export {
 	type CreatedCalendarPng,
 } from './CalendarImageService'
 export {
+	cancelPendingShareReturnTimers,
+	resetShareExportControllerForTests,
 	runShareExportWithInterstitial,
 	type ShareExportFormat,
 	type ShareExportHooks,
 } from './ShareExportController'
 export { resolveExportBranding, type ExportBranding } from './branding'
 export {
+	captureExportEpoch,
 	clearAppOwnedExportCacheFiles,
-	resetExportWipeHooksForTests,
-	setExportPauseBeforePublishForTests,
+	EXPORT_CACHE_DIR_NAME,
 	EXPORT_ABORTED_WIPE,
+	isExportEpochCurrent,
+	resetExportWipeHooksForTests,
+	resolveExportTargetFile,
+	setExportPauseBeforePublishForTests,
+	setExportPauseBeforeShareAvailableForTests,
 } from './export-wipe-coordination'
