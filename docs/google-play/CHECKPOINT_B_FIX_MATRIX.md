@@ -148,7 +148,7 @@
 | Root cause | Incomplete lifecycle invariants after Phase 5.8. |
 | Production files | `takeNativeExportOwnership`, `ExportSourceContext`, hydration statuses, native discovery, clear-local-data key ordering |
 | Pass-after | `tests/export/export-lifecycle-invariants.test.ts` cases A–H; exit **0**. |
-| Implementation SHA | `d6347f0` |
+| Implementation SHA | `ceb2764` |
 
 ## B-05C — PDF preference-loading race (Phase 5.8)
 
