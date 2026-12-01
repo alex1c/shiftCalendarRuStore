@@ -1,9 +1,9 @@
 /**
  * First-run / pending consent dialog — no ads on this surface.
  *
- * Phase 3.2:
- * - STANDARD_AD_SUPPORTED: monetization notice + optional analytics (no ads opt-in).
- * - CONSENT_REQUIRED / UNKNOWN: independent ads personalization + analytics choices.
+ * Option F:
+ * - STANDARD / UNKNOWN: monetization notice + optional analytics (no ads kill switch).
+ * - CONSENT_REQUIRED (EEA/UK/CH): independent ads personalization + analytics choices.
  */
 
 import { useEffect, useState } from 'react'

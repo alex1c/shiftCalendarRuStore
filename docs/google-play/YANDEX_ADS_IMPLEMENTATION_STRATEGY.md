@@ -1,9 +1,10 @@
 # Yandex Mobile Ads — commercially effective compliant strategy
 
-**Status:** Strategy proposal under owner policy `FORESTMUSIC_ADS_MONETIZATION_POLICY.md`  
+**Status:** **Option F approved** for F1 implementation + F2 QA (2026-12-01). Production activation still gated on F2 review.  
 **Date:** 2026-12-01  
 **SDK:** Yandex Mobile Ads **8.7.0**  
-**Production Google Play ads:** **remain disabled** until this strategy is explicitly approved for implementation **and** activation gates pass.  
+**Production Google Play ads:** **remain disabled** until F2 results and privacy requirements are reviewed.  
+**F3:** free country signal — **investigation only** (no UMP / no paid GeoIP / no GPS).  
 **Not legal advice.**
 
 ## Goal
@@ -104,9 +105,11 @@ Remain **independent**. Do not bundle analytics opt-in into monetization notice.
 
 ## Approval checkbox
 
-- [ ] Owner approves **Option F** as Shift Calendar implementation strategy  
-- [ ] Owner approves same principles for future ForestMusic ad apps  
-- [ ] Owner decides F3 geography (none / free country / UMP) before F4  
-- [ ] Owner authorizes F1 code change in a follow-up phase  
+- [x] Owner approves **Option F** as Shift Calendar implementation strategy  
+- [x] Owner approves same principles for future ForestMusic ad apps  
+- [x] F3 preference: **free country signal, investigation only** (no UMP)  
+- [x] Owner authorizes **F1** code + **F2** preparation  
 
-Until checkboxes are ticked, runtime keeps current gates; production Play ads stay **off**.
+F1 landed in `regional-ads-policy.ts` (UNKNOWN notice + `setUserConsent(false)` default).  
+F2 procedure: `OPTION_F_F2_OPPO_QA.md`. F3 notes: `OPTION_F_F3_COUNTRY_SIGNAL.md`.  
+Production Play ads stay **off** until F2 + privacy review.

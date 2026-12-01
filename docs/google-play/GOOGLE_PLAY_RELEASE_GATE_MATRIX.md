@@ -16,7 +16,7 @@ Legend: **Dev blocker** = stop coding toward release; **Prod blocker** = block s
 | GP units `-7`…`-12` configured in code | Yes | Source + validators | — | Cabinet block **types** | Verify in Yandex cabinet |
 | `optionalAdsEnabled=false` on Play | Yes | `store.ts` + validators | Flip only after gates | — | Approve enable |
 | First-party consent / withdrawal / wipe | Yes | Phase 4–5.13 | — | Counsel optional | — |
-| Regional modes STANDARD / CONSENT / UNKNOWN | Yes | Unit tests + docs; UNKNOWN eligible after grant | NPA/US scaffolds inactive | Counsel on US/LGPD | — |
+| Regional modes STANDARD / CONSENT / UNKNOWN Option F | Yes | F1 Jest; UNKNOWN notice + consent false default | F2 NPA-after-refuse QA pending | Counsel on EEA/NPA | Run `OPTION_F_F2_OPPO_QA.md` |
 | app-ads.txt on forest-music.ru | Yes (shared) | HTTP 200 on 2026-12-01 | Append only if required | Yandex if new rows needed | Do not wipe file |
 | Privacy policy Landing RU/EN | Yes | Live HTTPS 200 | — | — | Use in Play listing |
 | Play privacy URL status | **published** | Landing deploy `771e898` / run `46666189876` | — | — | Paste URL in Console |

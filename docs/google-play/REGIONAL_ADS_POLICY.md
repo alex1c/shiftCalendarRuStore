@@ -36,7 +36,7 @@
 | `NON_PERSONALIZED_AD_SUPPORTED` | Serve with `setUserConsent(false)` | Scaffold | Activate after QA fill proof |
 | `CONSENT_REQUIRED` | Explicit personalization (+ analytics) choices | **Active (EEA override)** | Availability may continue via NPA after refuse once verified |
 | `REGIONAL_OPT_OUT_REQUIRED` | Ads on; opt-out personalization | Scaffold → conservative | US when counsel ready |
-| `UNKNOWN_REGION_RESTRICTED` | Uncertain jurisdiction | **Still consent-required serving** until F1 lands | Notice + ads on; `setUserConsent(false)` default |
+| `UNKNOWN_REGION_RESTRICTED` | Uncertain jurisdiction | **Option F active** — notice + ads on; `setUserConsent(false)` default | Same; F3 country signal optional later |
 
 ## Region detection (allowed vs forbidden)
 

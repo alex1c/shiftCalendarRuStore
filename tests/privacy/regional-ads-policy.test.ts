@@ -1,5 +1,5 @@
 /**
- * Regional advertising policy engine — ForestMusic reusable module.
+ * Regional advertising policy engine — ForestMusic Option F.
  */
 
 import {
@@ -13,12 +13,18 @@ import {
 
 describe('regional ads policy engine', () => {
 	const previousRegion = process.env.EXPO_PUBLIC_PRIVACY_REGION
+	const previousNpa = process.env.EXPO_PUBLIC_ADS_NPA_AFTER_REFUSE
 
 	afterEach(() => {
 		if (previousRegion === undefined) {
 			delete process.env.EXPO_PUBLIC_PRIVACY_REGION
 		} else {
 			process.env.EXPO_PUBLIC_PRIVACY_REGION = previousRegion
+		}
+		if (previousNpa === undefined) {
+			delete process.env.EXPO_PUBLIC_ADS_NPA_AFTER_REFUSE
+		} else {
+			process.env.EXPO_PUBLIC_ADS_NPA_AFTER_REFUSE = previousNpa
 		}
 	})
 
@@ -40,15 +46,22 @@ describe('regional ads policy engine', () => {
 		expect(decision.defaultYandexUserConsent).toBe(true)
 	})
 
-	it('defaults Google Play without explicit region to UNKNOWN conservative', () => {
+	it('defaults Google Play without explicit region to Option F UNKNOWN', () => {
 		delete process.env.EXPO_PUBLIC_PRIVACY_REGION
 		const decision = resolveRegionalAdsPolicy({ storeId: 'googleplay' })
 		expect(decision.mode).toBe('UNKNOWN_REGION_RESTRICTED')
-		expect(decision.adsServingRequiresExplicitGrant).toBe(true)
-		expect(decision.showAdsAvailabilityToggle).toBe(true)
+		expect(decision.adsServingRequiresExplicitGrant).toBe(false)
+		expect(decision.showAdsAvailabilityToggle).toBe(false)
+		expect(decision.defaultYandexUserConsent).toBe(false)
+		expect(decision.firstRunShowsMonetizationNotice).toBe(true)
+		expect(canServeAdsUnderRegionalPolicy(decision, 'granted')).toBe(true)
+		expect(resolveYandexUserConsentForPolicy(decision, 'granted')).toBe(
+			false,
+		)
 	})
 
 	it('honors explicit EEA override on any store', () => {
+		delete process.env.EXPO_PUBLIC_ADS_NPA_AFTER_REFUSE
 		const decision = resolveRegionalAdsPolicy({
 			storeId: 'rustore',
 			explicitRegion: 'EEA',
@@ -56,6 +69,8 @@ describe('regional ads policy engine', () => {
 		expect(decision.region).toBe('EEA_UK_CH')
 		expect(decision.mode).toBe('CONSENT_REQUIRED')
 		expect(decision.adsServingRequiresExplicitGrant).toBe(true)
+		expect(decision.serveAdsWhenPersonalizationDenied).toBe(false)
+		expect(canServeAdsUnderRegionalPolicy(decision, 'denied')).toBe(false)
 	})
 
 	it('reads EXPO_PUBLIC_PRIVACY_REGION from process.env when no env arg is passed', () => {
@@ -65,19 +80,20 @@ describe('regional ads policy engine', () => {
 		expect(decision.mode).toBe('CONSENT_REQUIRED')
 	})
 
-	it('refuses STANDARD on Google Play even with explicit RU override', () => {
+	it('allows explicit RU on Google Play as STANDARD (Option F)', () => {
 		const decision = resolveRegionalAdsPolicy({
 			storeId: 'googleplay',
 			explicitRegion: 'RU',
 		})
 		expect(decision.region).toBe('RU')
-		expect(decision.mode).toBe('CONSENT_REQUIRED')
-		expect(decision.adsServingRequiresExplicitGrant).toBe(true)
-		expect(decision.showAdsAvailabilityToggle).toBe(true)
-		expect(decision.implementationStatus).toBe('conservative_fallback')
+		expect(decision.effectiveMode).toBe('STANDARD_AD_SUPPORTED')
+		expect(decision.adsServingRequiresExplicitGrant).toBe(false)
+		expect(decision.showAdsAvailabilityToggle).toBe(false)
+		expect(decision.defaultYandexUserConsent).toBe(true)
+		expect(decision.implementationStatus).toBe('verified')
 	})
 
-	it('does not activate unverified US opt-out mode for serving gates', () => {
+	it('maps unverified US scaffold to Option F availability gates', () => {
 		expect(preferredModeForRegion('US')).toBe('REGIONAL_OPT_OUT_REQUIRED')
 		expect(isRegionalModeVerifiedForRuntime('REGIONAL_OPT_OUT_REQUIRED')).toBe(
 			false,
@@ -92,8 +108,9 @@ describe('regional ads policy engine', () => {
 		})
 		expect(decision.mode).toBe('REGIONAL_OPT_OUT_REQUIRED')
 		expect(decision.implementationStatus).toBe('scaffolded_not_activated')
-		// Effective serving still requires explicit grant (conservative).
-		expect(decision.adsServingRequiresExplicitGrant).toBe(true)
+		expect(decision.effectiveMode).toBe('UNKNOWN_REGION_RESTRICTED')
+		expect(decision.adsServingRequiresExplicitGrant).toBe(false)
+		expect(decision.defaultYandexUserConsent).toBe(false)
 	})
 
 	it('STANDARD serves only after monetization notice acknowledgment', () => {
@@ -105,5 +122,18 @@ describe('regional ads policy engine', () => {
 			true,
 		)
 		expect(resolveYandexUserConsentForPolicy(decision, null)).toBe(false)
+	})
+
+	it('F2 QA flag allows CONSENT_REQUIRED serve after personalization refuse', () => {
+		process.env.EXPO_PUBLIC_ADS_NPA_AFTER_REFUSE = '1'
+		const decision = resolveRegionalAdsPolicy({
+			storeId: 'googleplay',
+			explicitRegion: 'EEA',
+		})
+		expect(decision.serveAdsWhenPersonalizationDenied).toBe(true)
+		expect(canServeAdsUnderRegionalPolicy(decision, 'denied')).toBe(true)
+		expect(resolveYandexUserConsentForPolicy(decision, 'denied')).toBe(
+			false,
+		)
 	})
 })

@@ -85,12 +85,21 @@ export function resolveConsentRequirement (input: {
 		}
 	}
 
+	// Google Play: UNKNOWN Option F uses monetization notice; EEA uses consent UI.
+	const reason =
+		regional.effectiveMode === 'UNKNOWN_REGION_RESTRICTED'
+			? 'production_googleplay_unknown_option_f_monetization_notice'
+			: regional.effectiveMode === 'STANDARD_AD_SUPPORTED'
+				? 'production_googleplay_standard_explicit_region'
+				: 'production_googleplay_consent_required'
+
 	return {
 		requiresExplicitConsent: true,
-		reason: 'production_googleplay_consent_required_or_unknown',
+		reason,
 		isFirstPartyGateOnly: true,
 		blocksGoogleDemandUntilCmp: true,
-		adsPersonalizationSeparable: false,
+		adsPersonalizationSeparable:
+			regional.personalizationRequiresExplicitGrant,
 		restoresPersistedConsentOnColdStart: true,
 		regional,
 	}

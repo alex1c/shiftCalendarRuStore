@@ -265,7 +265,12 @@ describe('consent policy', () => {
 		expect(play.restoresPersistedConsentOnColdStart).toBe(true)
 		expect(play.isFirstPartyGateOnly).toBe(true)
 		expect(play.regional.effectiveMode).toBe('UNKNOWN_REGION_RESTRICTED')
-		expect(play.regional.adsServingRequiresExplicitGrant).toBe(true)
+		// Option F: UNKNOWN uses monetization notice, not consent-before-ads.
+		expect(play.regional.adsServingRequiresExplicitGrant).toBe(false)
+		expect(play.regional.defaultYandexUserConsent).toBe(false)
+		expect(play.reason).toBe(
+			'production_googleplay_unknown_option_f_monetization_notice',
+		)
 
 		const ru = resolveConsentRequirement({
 			storeId: 'rustore',
@@ -277,11 +282,31 @@ describe('consent policy', () => {
 		expect(ru.regional.adsServingRequiresExplicitGrant).toBe(false)
 	})
 
-	it('treats unanswered purposes as pending on consent-required Play', () => {
+	it('Play UNKNOWN Option F only requires monetization notice ack', () => {
 		const req = resolveConsentRequirement({
 			storeId: 'googleplay',
 			isProductionRuntime: true,
 		})
+		expect(
+			isConsentPending({ analytics: null, ads: null }, req),
+		).toBe(true)
+		expect(
+			isConsentPending({ analytics: null, ads: 'granted' }, req),
+		).toBe(false)
+		expect(canEnableAds('granted', req)).toBe(true)
+		expect(canEnableAds('denied', req)).toBe(false)
+		expect(canEnableAnalytics('granted', req)).toBe(true)
+	})
+
+	it('treats unanswered purposes as pending on EEA consent-required Play', () => {
+		const previous = process.env.EXPO_PUBLIC_PRIVACY_REGION
+		process.env.EXPO_PUBLIC_PRIVACY_REGION = 'EEA'
+		const req = resolveConsentRequirement({
+			storeId: 'googleplay',
+			isProductionRuntime: true,
+			explicitRegion: 'EEA',
+		})
+		expect(req.regional.adsServingRequiresExplicitGrant).toBe(true)
 		expect(
 			isConsentPending({ analytics: null, ads: null }, req),
 		).toBe(true)
@@ -293,6 +318,11 @@ describe('consent policy', () => {
 		).toBe(false)
 		expect(canEnableAds('denied', req)).toBe(false)
 		expect(canEnableAnalytics('granted', req)).toBe(true)
+		if (previous === undefined) {
+			delete process.env.EXPO_PUBLIC_PRIVACY_REGION
+		} else {
+			process.env.EXPO_PUBLIC_PRIVACY_REGION = previous
+		}
 	})
 
 	it('RuStore STANDARD only requires monetization notice ack for ads serving', () => {
