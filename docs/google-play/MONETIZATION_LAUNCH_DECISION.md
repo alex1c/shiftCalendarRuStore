@@ -61,12 +61,12 @@ RuStore units `-1`…`-6` remain unchanged. Runtime gate: `STORE_CONFIGS.googlep
 ### Recommended launch configuration
 
 1. Keep **Yandex-only** demand; keep **no AdMob serving**.
-2. **Do not treat worldwide Play consent-before-ads as the final monetization design** — see `MONETIZATION_GEOGRAPHY_INVESTIGATION.md` (Option **C** preferred: STANDARD outside GDPR; `CONSENT_REQUIRED` only in EEA/UK/CH once a privacy-minimizing country signal is owner-approved).
-3. Until that signal exists, keep fail-closed Play UNKNOWN → consent-required **serving** gates in code, and keep `optionalAdsEnabled=false` (no production ads yet).
+2. Follow owner policy + **Option F** (`FORESTMUSIC_ADS_MONETIZATION_POLICY.md`, `YANDEX_ADS_IMPLEMENTATION_STRATEGY.md`): ads **availability** on by default where permitted; separate personalization (`setUserConsent`); UNKNOWN keeps ads after notice with conservative personalization (`false`), not worldwide opt-in.
+3. Runtime still awaits **F0 strategy approval** before F1 code lands; keep `optionalAdsEnabled=false` until F4.
 4. Keep RuStore `STANDARD_AD_SUPPORTED` (monetization notice; no universal ads kill switch).
 5. Landing privacy RU+EN **published** at `https://forest-music.ru/privacy/shiftcalendar/` (Phase 6.2).
-6. Owner verifies Yandex cabinet block **types** for `-7`…`-12`, then flip `optionalAdsEnabled` only after geography decision + bounded network QA.
-7. Defer paid CMP / paid GeoIP / UMP unless owner approves; do **not** enable NPA-after-refusal without written vendor+counsel confirmation.
+6. Owner verifies Yandex cabinet `-7`…`-12`, then enable Play ads only after F1–F4.
+7. NPA-after-GDPR-refuse = F2 device verification; paid CMP/GeoIP/UMP only with approval.
 
 ## app-ads.txt
 

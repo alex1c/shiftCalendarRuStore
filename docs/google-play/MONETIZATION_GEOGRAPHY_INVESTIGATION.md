@@ -59,14 +59,21 @@ Worldwide **consent-required before any ads** (Play `UNKNOWN` → consent gate) 
 | **D** | C + try NPA serve after GDPR refuse | Unverified vs Yandex + ePrivacy | Medium–high | Partial GDPR recovery | None | **Do not ship** until verified |
 | **E** | Buy certified CMP / UMP for TCF + geo | Strong if AdMob later | High | Neutral→better mediation | Possible CMP fees | Premature for Yandex-only |
 
-## Recommendation (engineering launch)
+## Recommendation (superseded by owner policy → Option F)
 
-1. **Do not finalize worldwide consent-required ad serving** as the long-term monetization design — it conflicts with “ads on by default where legally permitted.”
-2. **Prefer Option C** after owner approves **one** privacy-minimizing country signal (free HTTPS country code **or** UMP-only geography). Until then, keep GP `optionalAdsEnabled=false`.
-3. **Separate** monetization notice / ads availability (STANDARD) from GDPR personalization consent (`setUserConsent` + first-party purposes in EEA/UK/CH).
-4. **Do not** enable NPA-after-refusal (Option D) without written Yandex support + counsel — ePrivacy may still require consent for identifier access even for “contextual” ads.
-5. Keep RuStore STANDARD unchanged; no universal ads kill switch on STANDARD.
-6. Ask Yandex support (owner): confirm whether impressions continue with `setUserConsent(false)` outside/inside EEA, and whether any publisher-facing GDPR-applies API exists beyond TCF keys.
+Owner-approved ForestMusic policy (`FORESTMUSIC_ADS_MONETIZATION_POLICY.md`) prioritizes **maximum lawful coverage** and forbids treating UNKNOWN as automatic full monetization shutdown.
+
+**Preferred strategy: Option F** — see `YANDEX_ADS_IMPLEMENTATION_STRATEGY.md`:
+
+| Layer | UNKNOWN / uncertain | Known EEA/UK/CH |
+|-------|---------------------|-----------------|
+| Availability | **On** after monetization notice | On; after refuse prefer NPA serve once QA-verified |
+| Personalization | `setUserConsent(false)` until explicit grant (unknown ≠ consent free) | From durable consent choice |
+| Geography SDK | Optional later (F3); **not** required to stop killing UNKNOWN ads | Explicit region or approved country signal |
+
+Option **C** (geo-gated STANDARD) remains a **refinement** after F3, not a blocker for F1 availability/personalization split.  
+Option **A** (consent before any ads worldwide) is **rejected** under the owner policy.  
+Keep `optionalAdsEnabled=false` until F0 approval + F4 gates.
 
 ## OPPO VPN test status
 

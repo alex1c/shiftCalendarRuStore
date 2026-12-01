@@ -71,4 +71,6 @@ Unity GDPR docs state the SDK can restrict collection for users **located in** E
 | `NON_PERSONALIZED_AD_SUPPORTED` | **Scaffold only** | Would require treating `setUserConsent(false)` as lawful NPA-while-serving; **not officially guaranteed** |
 | `REGIONAL_OPT_OUT_REQUIRED` | **Scaffold only** | US state opt-out patterns need counsel + verified SDK behavior |
 
-Until Yandex support / counsel confirms NPA-while-serving, ForestMusic **must not** treat personalization refusal as “keep showing ads” outside STANDARD notice acknowledgment.
+**Option F (owner policy):** treat personalization refusal / UNKNOWN conservative personalization as **`setUserConsent(false)` while keeping ad availability**, aligned with official sample flows that still initialize the SDK after Decline and with Data Safety “opt out of personalized ads” language — **after** device fill QA (strategy F2). Until F1/F2 land, runtime may still couple UNKNOWN/EEA refuse to no-serve; do not enable production Play ads on assumptions alone.
+
+See `YANDEX_ADS_IMPLEMENTATION_STRATEGY.md`.

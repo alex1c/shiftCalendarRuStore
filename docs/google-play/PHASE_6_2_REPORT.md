@@ -125,7 +125,8 @@ See `MONETIZATION_GEOGRAPHY_INVESTIGATION.md` and `evidence/phase-6.2-vpn/`.
 
 - Yandex 8.7.0: **no** UMP-like GDPR applicability API; optional TCF `IABTCF_gdprApplies` via certified CMP only.
 - NPA / contextual-without-consent: **not** verified as product or EU safe harbor.
-- Recommendation: **Option C** (geography-gated STANDARD) after owner-approved country signal — not permanent worldwide consent-before-ads.
+- Owner policy codified: `FORESTMUSIC_ADS_MONETIZATION_POLICY.md`.
+- Recommended Yandex strategy: **Option F** (`YANDEX_ADS_IMPLEMENTATION_STRATEGY.md`) — availability-first; UNKNOWN ≠ kill ads; UNKNOWN ≠ consent-free personalization. Awaiting F0 approval before F1 code / production ads.
 - OPPO VPN: RU baseline captured; DE/US/TR require owner VPN exits (`OWNER_VPN_MATRIX.md`).
 
 ## Restrictions honored

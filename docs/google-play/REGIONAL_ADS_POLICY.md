@@ -1,70 +1,67 @@
 # Regional advertising policy — ForestMusic reusable design
 
 **Module:** `src/privacy/regional-ads-policy.ts`  
+**Owner policy:** `FORESTMUSIC_ADS_MONETIZATION_POLICY.md`  
+**Yandex strategy:** `YANDEX_ADS_IMPLEMENTATION_STRATEGY.md` (Option F — pending implementation approval)  
 **Consumers (this app):** `consent-policy.ts`, `consent-context.tsx`, `ConsentModal`, `PrivacySettingsScreen`  
-**Portfolio proposal:** copy the module + docs into `alex1c/forestMusicDevTools` (do not modify other production apps yet)
+**Portfolio:** sync playbooks into `alex1c/forestMusicDevTools` (do not silently change other production apps)
 
 ## Separation of concerns
 
 | Layer | Meaning | Control |
 |-------|---------|---------|
-| Advertising availability | May the app request banner/interstitial units? | Regional mode + store `optionalAdsEnabled` + durable notice/grant |
+| Advertising availability | May the app request banner/interstitial units? | Regional mode + store `optionalAdsEnabled` + notice/ack where required |
 | Personalized advertising | May Yandex process personal data for relevance (GDPR countries)? | `MobileAds.setUserConsent` |
-| Non-personalized advertising | Ads without personal-data processing | **Not a verified distinct SDK product mode** (see `YANDEX_CONSENT_BEHAVIOR.md`) |
-| Ads SDK data processing | Vendor processing inside Mobile Ads | Driven by Yandex APIs + publisher agreement |
+| Non-personalized / restricted processing | Request ads with `setUserConsent(false)` | **Target** under Option F after device fill verification; see `YANDEX_CONSENT_BEHAVIOR.md` |
 | Application analytics | ForestMusic AppMetrica events | Independent purpose grant |
 | Ads SDK embedded telemetry | Vendor diagnostics after ads init | Disclosed; not first-party kill-switched |
-| Legally required consent / opt-out | Jurisdiction-dependent | Regional engine + privacy UI |
 
-**Rule:** refusal of personalization ≠ automatic refusal of all advertising **only when** a lawful and **technically verified** alternative exists. Today that alternative is **not** verified for Yandex 8.7.0 → conservative gates outside STANDARD.
+**Owner rule:** refusal of **personalization** must not automatically refuse **all advertising** when a lawful and technically workable alternative exists. Unknown jurisdiction must not disable monetization by default, and must not be treated as proof that consent is unnecessary.
 
 ## Regional requirements (official / primary sources)
 
 | Region | Primary sources | Engineering posture |
 |--------|-----------------|---------------------|
-| Russia | [152-FZ](https://www.consultant.ru/document/cons_doc_LAW_61801/); Yandex publisher terms in cabinet; RuStore listing rules | Ad-supported free apps are the commercial norm; still require privacy notice / policy. Art. 15 152-FZ targets **promotion via communications**, not automatically every in-app display network impression — **counsel confirmation remains** for edge cases. |
-| EEA / UK / CH | [Yandex GDPR](https://ads.yandex.com/helpcenter/en/dev/android/gdpr); [Google EU User Consent Policy](https://www.google.com/about/company/user-consent-policy/); GDPR | Pass `setUserConsent` every launch; obtain legally valid consent for personalization / local storage where required; keep records; allow withdrawal. |
-| United States | [Play Ads / AAID](https://support.google.com/googleplay/android-developer/answer/9857753); state laws (CPRA etc.) | Honor OS “opt out of ads personalization”; design for opt-out of sale/share. Mode scaffolded, not activated. |
-| Brazil | LGPD (general) | Treat as consent-required until counsel specifies alternatives. |
-| Other / unknown | — | `UNKNOWN_REGION_RESTRICTED` → consent-required serving |
-
-Google Play User Data: https://support.google.com/googleplay/android-developer/answer/10144311
+| Russia | [152-FZ](https://www.consultant.ru/document/cons_doc_LAW_61801/); Yandex publisher terms; RuStore rules | Ads on by default after notice; no universal ads kill switch |
+| EEA / UK / CH | [Yandex GDPR](https://ads.yandex.com/helpcenter/en/dev/android/gdpr); GDPR / ePrivacy | Consent for personalization / personal-data processing; pass `setUserConsent` every launch; withdrawal; investigate NPA-after-refuse |
+| United States | [Play Ads / AAID](https://support.google.com/googleplay/android-developer/answer/9857753); state privacy | Ads on; personalization opt-out scaffold |
+| Brazil | LGPD | Personalization consent until counsel says otherwise; prefer keep availability |
+| Other / unknown | — | **Availability on** after notice; personalization conservative (`setUserConsent(false)` unless granted) — Option F target (not yet runtime if gates still old) |
 
 ## Modes
 
-| Mode | Intent | Runtime status |
-|------|--------|----------------|
-| `STANDARD_AD_SUPPORTED` | Ads on after monetization notice; no universal disable-ads switch; analytics optional | **Implemented (RuStore default)** |
-| `NON_PERSONALIZED_AD_SUPPORTED` | Serve ads with `setUserConsent(false)` | **Documented only** |
-| `CONSENT_REQUIRED` | Explicit ads + analytics purposes before serving | **Implemented (EEA override / fallback)** |
-| `REGIONAL_OPT_OUT_REQUIRED` | Ads on; opt-out of sale/share/personalization | **Scaffold → conservative grant required** |
-| `UNKNOWN_REGION_RESTRICTED` | No reliable region | **Implemented (Play default)** |
+| Mode | Intent | Runtime today | Option F target |
+|------|--------|---------------|-----------------|
+| `STANDARD_AD_SUPPORTED` | Ads on after notice; no disable-all-ads | **Active (RuStore)** | Unchanged |
+| `NON_PERSONALIZED_AD_SUPPORTED` | Serve with `setUserConsent(false)` | Scaffold | Activate after QA fill proof |
+| `CONSENT_REQUIRED` | Explicit personalization (+ analytics) choices | **Active (EEA override)** | Availability may continue via NPA after refuse once verified |
+| `REGIONAL_OPT_OUT_REQUIRED` | Ads on; opt-out personalization | Scaffold → conservative | US when counsel ready |
+| `UNKNOWN_REGION_RESTRICTED` | Uncertain jurisdiction | **Still consent-required serving** until F1 lands | Notice + ads on; `setUserConsent(false)` default |
 
 ## Region detection (allowed vs forbidden)
 
-**Allowed signals**
+**Allowed**
 
-- Explicit owner/test override: `EXPO_PUBLIC_PRIVACY_REGION`
-- Store channel heuristic: RuStore → `RU` (distribution signal, **not** GPS jurisdiction)
-- Fail closed when Play has no override → `UNKNOWN`
+- `EXPO_PUBLIC_PRIVACY_REGION` / explicit override
+- Store channel heuristic: RuStore → `RU` (distribution signal, not GPS proof)
 
 **Forbidden without owner approval**
 
-- GPS / Android location permissions
-- External GeoIP services
-- Treating device language, timezone, or SIM country alone as legal jurisdiction
+- GPS / location permissions for geo
+- Paid GeoIP products
+- Language / timezone / SIM as jurisdiction
 
-Yandex SDK 8.7.0: **no documented privacy-region detector API** (unlike Google UMP).
+Yandex 8.7.0: no UMP-like GDPR-applies API. TCF keys only via certified CMP.
 
-## Recommended defaults (this product)
+## Recommended defaults
 
 | Distribution | Mode | Ads UI |
 |--------------|------|--------|
-| RuStore production | `STANDARD_AD_SUPPORTED` | Monetization notice; **no** disable-all-ads toggle; analytics toggle |
-| Google Play (channel still off) | `UNKNOWN_REGION_RESTRICTED` | Keep consent-required gates prepared; `optionalAdsEnabled=false` |
-| Explicit `EEA`/`UK`/`CH` | `CONSENT_REQUIRED` | Ads personalization + analytics toggles |
+| RuStore | `STANDARD_AD_SUPPORTED` | Monetization notice; analytics toggle; **no** disable-all-ads |
+| Google Play (ads channel off) | `UNKNOWN` until geo known | Prepare Option F; `optionalAdsEnabled=false` until F4 |
+| Explicit EEA/UK/CH | `CONSENT_REQUIRED` | Personalization + analytics; withdrawal |
 
-Suggested notice copy (shipped):
+Notice copy:
 
 - RU: «Приложение предоставляется бесплатно благодаря показу рекламы.»
 - EN: «This free app is supported by advertising.»
@@ -73,33 +70,23 @@ Suggested notice copy (shipped):
 
 | Change | Impact |
 |--------|--------|
-| Remove RuStore universal ads opt-in | **Positive** — fewer users permanently zeroing ad requests |
-| Keep Play ads disabled | Neutral until owner enables channel |
-| Keep frequency / placements unchanged | Neutral vs Phase 3 |
-| Defer NPA-after-decline | Avoids unlawful / unsupported serving assumptions |
+| Option F UNKNOWN (ads on + consent false) | **Strong positive** vs worldwide opt-in |
+| NPA after GDPR refuse (if fill works) | Recovers part of EEA revenue |
+| No universal ads kill switch | Protects RuStore / STANDARD revenue |
+| Defer production ads until strategy approved | Neutral / required |
 
 ## Privacy controls required
 
-- Privacy policy link + contact
+- Privacy policy + contact
 - Analytics independent opt-in / withdraw
-- Monetization notice (STANDARD) or personalization consent (CONSENT_REQUIRED)
-- Local data deletion
+- Monetization notice (STANDARD / UNKNOWN-F) or personalization consent (CONSENT_REQUIRED)
+- Local deletion
 - Zero location consent to Yandex
-- No dark patterns / no fake mandatory opt-out
+- No dark patterns
 
-## forestMusicDevTools proposal (do not apply to other apps yet)
+## Remaining uncertainties
 
-1. Add `privacy/regional-ads-policy.ts` + this doc + `YANDEX_CONSENT_BEHAVIOR.md` to the playbooks.
-2. Standardize `EXPO_PUBLIC_PRIVACY_REGION` override.
-3. Ban universal “optional ads” toggles in RuStore templates unless counsel requires them.
-4. Keep Play `optionalAdsEnabled` false until regional mode + units validated per app.
-
-## Remaining legal uncertainties
-
-1. Exact 152-FZ / 38-FZ treatment of Yandex in-app display ads vs direct marketing.
-2. Whether Yandex will contractually support NPA fill under `setUserConsent(false)`.
-3. Per-state US obligations (CPRA “share”, sensitive data).
-4. LGPD lawful bases for Brazil beyond consent.
-5. Swiss / UK nuances beyond “treat with EEA”.
-
-These require owner/counsel confirmation — engineering stays fail-closed where unverified.
+1. Device fill rate with `setUserConsent(false)` (must QA).
+2. ePrivacy Art. 5(3) treatment of AAID for “non-personalized” requests in EEA.
+3. 152-FZ edge cases for in-app display ads.
+4. US state “share” / opt-out activation timing.
