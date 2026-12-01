@@ -1,5 +1,12 @@
 # Checkpoint B Fix Matrix (Phase 5.6 + 5.7)
 
+## Phase 5.12 implementation update — independent acceptance pending
+
+Baseline: `d2adee7bb6ca2549b56ac002b8c6f4327f455434`. Implementation: `ef74968114094b8cb04132df383acf1de3b9d581`.
+
+B-05F registry integrity is corrected with explicit error states, fail-closed generation preflight, fresh authoritative reads and serialized mutations. The exact lost-artifact baseline regression exits 1; corrected export checks pass (10 suites / 66 tests), and full Jest passes (78 suites / 581 tests). Prior source provenance and native discovery implementations are preserved. See `PHASE_5_12_REPORT.md` for write-path review, failures, recovery and gate results. Checkpoint B remains REJECT pending independent acceptance; no Phase 6 or production approval.
+
+
 ## Phase 5.11 implementation update — independent acceptance pending
 
 Baseline: `463a2d4d17f57540f92d51acbc3667dcfcab8a83`. Implementation: `1f270389407947a5f2d0b6d6fe192adbc342382f`.

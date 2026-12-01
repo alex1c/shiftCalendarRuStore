@@ -1,4 +1,4 @@
-# Export Lifecycle Boundary Matrix (Phase 5.11 implementation)
+# Export Lifecycle Boundary Matrix (Phase 5.12 implementation)
 
 **Branch:** `feature/google-play-adaptation`
 **Formats:** PDF, PNG (single), comparison PNG, ICS
@@ -24,6 +24,7 @@
 | Acquire source | Async `acquireExportSourceContext({ primaryProfileId, secondaryProfileId })` reads actual repository data | Same | Same | None | IDs only; full read drains before wipe cleanup; generation rechecked after read |
 | Model build | `buildMonthExportModel({ source })` required | Same | Service takes schedule/overrides/name from `source.primary` | None | Runtime-issued snapshot only; independent profile/epoch shape rejected |
 | Preview | N/A | Snapshot plus opaque binding, preserved through localization/cloning | N/A | None | Stale snapshot or replacement source fails before capture; cancelled acquisition cannot rebind preview |
+| Registry preflight | Fresh complete read under serial queue; reject unreadable/malformed before print | Same, before capture | Same, before file write | Existing metadata preserved | Generation rechecked after preflight |
 | Native generate | `printToFileAsync` | `captureRef` tmpfile | Local write | **Immediate `takeNativeExportOwnership`** before assert | Assert after ownership |
 | Publish | move → owned dir | move + `releaseCapture` | already owned | Registry + owned dir | Re-assert after awaits |
 | Share | prefs → assert → `shareAsync` | assert → `shareAsync` | assert → `shareAsync` | Unchanged | Final assert immediately before handoff |
@@ -48,6 +49,7 @@ Directory inspection failures propagate to the deletion result. A failed cleanup
 
 | Status | Wipe behavior |
 |--------|----------------|
+| `uninitialized` | Must perform authoritative read before generation or mutation |
 | `absent` | Proceed with discovery + scrub; clear metadata when clean |
 | `loaded` | Merge URIs; scrub; clear metadata when clean |
 | `unreadable` / `malformed` | Attempt visible scrub; **do not** clear metadata; return `ok:false` |
@@ -67,3 +69,7 @@ H. Fresh `acquireExportSourceContext` after reset
 `tests/export/export-authoritative-source.test.ts` covers the original retained-profile/fresh-context attack (fail-before exit 1, pass-after exit 0), ordinary/comparison rebuilds, cloned snapshots and preview source substitution, missing provenance, active wipe, deleted IDs before onboarding, fresh post-reset exports, delayed callbacks after repeated wipes, and an in-flight repository read crossing deletion. The native boundaries, filesystem adapter and ad-request counts are asserted; application source acquisition is not mocked.
 
 Source acquisition has no profile-object argument or token-only overload. It reads the same persistent repository used by the production provider. Snapshot identity is registered privately and its data recursively frozen. Model clones retain their original opaque binding; they cannot be paired with a new snapshot. The process must reacquire repository data after restart.
+
+## Phase 5.12 registry integrity
+
+All registry mutations share one queue and a single private writer. Registration merges a fresh complete persisted list with pending ownership; unregistration requires verified absence. Failed hydration never authorizes replacement writes. Already-running native results are cleaned or retained for retry; failed wipe cannot clear uncertain metadata. Late ownership during final wipe commit prevents success. General storage deletion excludes this key. Abort cleanup is awaited before export drain completes. See `PHASE_5_12_REPORT.md` and eight stateful production-path registry regressions; independent and physical acceptance remain pending.

@@ -71,3 +71,7 @@ before `shareAsync`.
 ## Monetization
 
 Share return uses the existing `schedule_share_return` interstitial via `runShareExportWithInterstitial` — shared with PDF/PNG. No ads inside the file.
+
+## Phase 5.12 ownership integrity
+
+Before native generation or private file creation, the guarded export requires a complete authoritative ownership-registry read. Unreadable or malformed metadata rejects generation without replacement writes. Registration, verified-absence removal and wipe commits use one serialized queue and fresh reads. Already-running native artifacts are cleaned or retained for recovery; existing native cache discovery remains active. Service abort cleanup is awaited before wipe drain completes. See `PHASE_5_12_REPORT.md` for state transitions and failure/retry evidence. No independent or physical acceptance is implied.
