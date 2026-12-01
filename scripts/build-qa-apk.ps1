@@ -131,7 +131,8 @@ if (-not $SkipInstall) {
 	Write-Host "Installing on device..."
 	& $adb @serialArgs install -r $apkDest
 	if ($LASTEXITCODE -ne 0) { throw 'adb install failed' }
-	& $adb @serialArgs shell am start -n "$QaPackage/.MainActivity"
+	# applicationId is .qa while the Activity class stays under the production namespace.
+	& $adb @serialArgs shell am start -n "$QaPackage/com.calculatorplatform.shiftcalendar.MainActivity"
 	Write-Host "Launched $QaPackage"
 }
 
