@@ -110,4 +110,4 @@ No Phase 6, no APK/AAB, no emulator, no OPPO wait, no VPN/packet capture, no GP 
 |------|-----|
 | Baseline (REJECT tip) | `2a744142377575e4e8f85509d7d83a7662b21439` |
 | Implementation | `328c42f3306c2988d85315f8fd427d0b4542e3c2` |
-| Final (docs SHA stamp) | *(next commit)* |
+| Final (docs SHA stamp) | 53b07b458d38a7632905ee7433f70cdd3a3496a6 |
