@@ -10,7 +10,7 @@ This is **not** a self-approval of Checkpoint B.
 | Baseline | `d6347f0900c358af3984b86bda8335c14f8a5f93` |
 | Phase 4 baseline | `7bfa58f29eebb3bdae0255fa1296e49da87ad2f2` |
 | Implementation SHA | d6347f0900c358af3984b86bda8335c14f8a5f93 |
-| Final SHA | *(branch tip)* |
+| Final SHA | 22fa39498130a5dc68a1602e8631f23c5a402009 |
 | Google Play production ads | Disabled |
 | Phase 6 | Blocked |
 | Salary | Unchanged |
@@ -77,4 +77,4 @@ Remaining deprecated helpers (`captureExportEpoch`, internal `stampExportSourceE
 |------|-----|
 | Baseline | `d6347f0900c358af3984b86bda8335c14f8a5f93` |
 | Implementation | d6347f0900c358af3984b86bda8335c14f8a5f93 |
-| Final | *(branch tip)* |
+| Final | 22fa39498130a5dc68a1602e8631f23c5a402009 |
