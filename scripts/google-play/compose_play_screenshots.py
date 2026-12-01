@@ -27,10 +27,12 @@ WHITE = (255, 255, 255)
 OUT_W = 1080
 OUT_H = 1920
 # Caption band target: ~12% of canvas (Phase 7.1.1: 11–13%).
-CAPTION_H = 230
-UI_TOP = CAPTION_H
-UI_BOTTOM = OUT_H - 28  # small bottom breathing room
-UI_SIDE = 24
+CAPTION_H = 220
+# Phase 7.2: pin UI just under the caption to cut empty gap.
+UI_GAP = 12
+UI_TOP = CAPTION_H + UI_GAP
+UI_BOTTOM = OUT_H - 16
+UI_SIDE = 16
 
 
 def load_captions(path: Path) -> dict:
@@ -162,30 +164,35 @@ def compose_one(
 
 	panel_w = OUT_W - 2 * UI_SIDE
 	panel_h = UI_BOTTOM - UI_TOP
+	# Prefer filling width so the app UI dominates; keep aspect (no stretch).
 	fitted = fit_ui_into_panel(ui, panel_w, panel_h)
 	fw, fh = fitted.size
 	ox = UI_SIDE + (panel_w - fw) // 2
-	oy = UI_TOP + (panel_h - fh) // 2
+	# Top-align under caption (reduces empty band from vertical centering).
+	oy = UI_TOP
+	if oy + fh > UI_BOTTOM:
+		oy = max(UI_TOP, UI_BOTTOM - fh)
+
 	# Soft rounded shadow under UI card (internal composition only).
-	shadow = Image.new('RGBA', (fw + 16, fh + 16), (0, 0, 0, 0))
+	shadow = Image.new('RGBA', (fw + 12, fh + 12), (0, 0, 0, 0))
 	sdraw = ImageDraw.Draw(shadow)
 	sdraw.rounded_rectangle(
-		(8, 8, fw + 8, fh + 8),
-		radius=28,
-		fill=(16, 43, 80, 40),
+		(6, 6, fw + 6, fh + 6),
+		radius=22,
+		fill=(16, 43, 80, 36),
 	)
 	canvas.paste(
 		Image.alpha_composite(
 			Image.new('RGBA', shadow.size, (0, 0, 0, 0)),
 			shadow,
 		).convert('RGB'),
-		(ox - 8, oy - 4),
+		(ox - 6, oy - 2),
 		shadow.split()[-1],
 	)
 
 	# Paste UI with rounded mask for polish (does not fake the app chrome).
 	mask = Image.new('L', (fw, fh), 0)
-	ImageDraw.Draw(mask).rounded_rectangle((0, 0, fw, fh), radius=24, fill=255)
+	ImageDraw.Draw(mask).rounded_rectangle((0, 0, fw, fh), radius=20, fill=255)
 	canvas.paste(fitted, (ox, oy), mask)
 
 	out_path.parent.mkdir(parents=True, exist_ok=True)

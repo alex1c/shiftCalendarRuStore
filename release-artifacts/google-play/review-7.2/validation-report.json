@@ -1,0 +1,835 @@
+{
+  "generated_at": "2026-12-01T20:50:24.352647+00:00",
+  "requirements_verified_on": "2026-12-01",
+  "official_sources": [
+    "https://support.google.com/googleplay/android-developer/answer/9866151",
+    "https://developer.android.com/distribute/google-play/resources/icon-design-specifications"
+  ],
+  "icon": {
+    "path": "release-artifacts\\google-play\\icon-512.png",
+    "ok": true,
+    "width": 512,
+    "height": 512,
+    "mode": "RGBA",
+    "size_kb": 190.75,
+    "issues": []
+  },
+  "feature_graphic": {
+    "path": "release-artifacts\\google-play\\feature-graphic-1024x500.png",
+    "ok": true,
+    "width": 1024,
+    "height": 500,
+    "mode": "RGB",
+    "size_kb": 283.09,
+    "issues": []
+  },
+  "screenshots": {
+    "ru": {
+      "01-calendar": {
+        "path": "release-artifacts\\google-play\\screenshots\\ru\\01-calendar.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 301.9,
+        "issues": []
+      },
+      "02-today": {
+        "path": "release-artifacts\\google-play\\screenshots\\ru\\02-today.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 188.89,
+        "issues": []
+      },
+      "03-compare": {
+        "path": "release-artifacts\\google-play\\screenshots\\ru\\03-compare.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 333.73,
+        "issues": []
+      },
+      "04-widgets": {
+        "path": "release-artifacts\\google-play\\screenshots\\ru\\04-widgets.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 427.16,
+        "issues": []
+      },
+      "05-salary": {
+        "path": "release-artifacts\\google-play\\screenshots\\ru\\05-salary.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 361.54,
+        "issues": []
+      },
+      "06-statistics": {
+        "path": "release-artifacts\\google-play\\screenshots\\ru\\06-statistics.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 205.55,
+        "issues": []
+      },
+      "07-patterns": {
+        "path": "release-artifacts\\google-play\\screenshots\\ru\\07-patterns.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 162.33,
+        "issues": []
+      },
+      "08-export": {
+        "path": "release-artifacts\\google-play\\screenshots\\ru\\08-export.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 203.62,
+        "issues": []
+      }
+    },
+    "en": {
+      "01-calendar": {
+        "path": "release-artifacts\\google-play\\screenshots\\en\\01-calendar.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 379.69,
+        "issues": []
+      },
+      "02-today": {
+        "path": "release-artifacts\\google-play\\screenshots\\en\\02-today.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 175.84,
+        "issues": []
+      },
+      "03-compare": {
+        "path": "release-artifacts\\google-play\\screenshots\\en\\03-compare.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 322.63,
+        "issues": []
+      },
+      "04-widgets": {
+        "path": "release-artifacts\\google-play\\screenshots\\en\\04-widgets.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 408.86,
+        "issues": []
+      },
+      "05-salary": {
+        "path": "release-artifacts\\google-play\\screenshots\\en\\05-salary.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 317.12,
+        "issues": []
+      },
+      "06-statistics": {
+        "path": "release-artifacts\\google-play\\screenshots\\en\\06-statistics.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 205.54,
+        "issues": []
+      },
+      "07-patterns": {
+        "path": "release-artifacts\\google-play\\screenshots\\en\\07-patterns.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 155.58,
+        "issues": []
+      },
+      "08-export": {
+        "path": "release-artifacts\\google-play\\screenshots\\en\\08-export.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 185.04,
+        "issues": []
+      }
+    },
+    "de": {
+      "01-calendar": {
+        "path": "release-artifacts\\google-play\\screenshots\\de\\01-calendar.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 367.88,
+        "issues": []
+      },
+      "02-today": {
+        "path": "release-artifacts\\google-play\\screenshots\\de\\02-today.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 193.24,
+        "issues": []
+      },
+      "03-compare": {
+        "path": "release-artifacts\\google-play\\screenshots\\de\\03-compare.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 313.93,
+        "issues": []
+      },
+      "04-widgets": {
+        "path": "release-artifacts\\google-play\\screenshots\\de\\04-widgets.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 392.38,
+        "issues": []
+      },
+      "05-salary": {
+        "path": "release-artifacts\\google-play\\screenshots\\de\\05-salary.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 351.35,
+        "issues": []
+      },
+      "06-statistics": {
+        "path": "release-artifacts\\google-play\\screenshots\\de\\06-statistics.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 232.14,
+        "issues": []
+      },
+      "07-patterns": {
+        "path": "release-artifacts\\google-play\\screenshots\\de\\07-patterns.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 168.45,
+        "issues": []
+      },
+      "08-export": {
+        "path": "release-artifacts\\google-play\\screenshots\\de\\08-export.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 181.41,
+        "issues": []
+      }
+    },
+    "es": {
+      "01-calendar": {
+        "path": "release-artifacts\\google-play\\screenshots\\es\\01-calendar.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 283.52,
+        "issues": []
+      },
+      "02-today": {
+        "path": "release-artifacts\\google-play\\screenshots\\es\\02-today.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 186.41,
+        "issues": []
+      },
+      "03-compare": {
+        "path": "release-artifacts\\google-play\\screenshots\\es\\03-compare.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 315.93,
+        "issues": []
+      },
+      "04-widgets": {
+        "path": "release-artifacts\\google-play\\screenshots\\es\\04-widgets.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 396.84,
+        "issues": []
+      },
+      "05-salary": {
+        "path": "release-artifacts\\google-play\\screenshots\\es\\05-salary.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 362.63,
+        "issues": []
+      },
+      "06-statistics": {
+        "path": "release-artifacts\\google-play\\screenshots\\es\\06-statistics.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 225.22,
+        "issues": []
+      },
+      "07-patterns": {
+        "path": "release-artifacts\\google-play\\screenshots\\es\\07-patterns.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 154.69,
+        "issues": []
+      },
+      "08-export": {
+        "path": "release-artifacts\\google-play\\screenshots\\es\\08-export.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 185.49,
+        "issues": []
+      }
+    },
+    "fr": {
+      "01-calendar": {
+        "path": "release-artifacts\\google-play\\screenshots\\fr\\01-calendar.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 386.41,
+        "issues": []
+      },
+      "02-today": {
+        "path": "release-artifacts\\google-play\\screenshots\\fr\\02-today.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 204.95,
+        "issues": []
+      },
+      "03-compare": {
+        "path": "release-artifacts\\google-play\\screenshots\\fr\\03-compare.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 322.81,
+        "issues": []
+      },
+      "04-widgets": {
+        "path": "release-artifacts\\google-play\\screenshots\\fr\\04-widgets.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 415.01,
+        "issues": []
+      },
+      "05-salary": {
+        "path": "release-artifacts\\google-play\\screenshots\\fr\\05-salary.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 376.05,
+        "issues": []
+      },
+      "06-statistics": {
+        "path": "release-artifacts\\google-play\\screenshots\\fr\\06-statistics.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 232.17,
+        "issues": []
+      },
+      "07-patterns": {
+        "path": "release-artifacts\\google-play\\screenshots\\fr\\07-patterns.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 164.88,
+        "issues": []
+      },
+      "08-export": {
+        "path": "release-artifacts\\google-play\\screenshots\\fr\\08-export.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 183.3,
+        "issues": []
+      }
+    },
+    "pt-BR": {
+      "01-calendar": {
+        "path": "release-artifacts\\google-play\\screenshots\\pt-BR\\01-calendar.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 378.46,
+        "issues": []
+      },
+      "02-today": {
+        "path": "release-artifacts\\google-play\\screenshots\\pt-BR\\02-today.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 180.0,
+        "issues": []
+      },
+      "03-compare": {
+        "path": "release-artifacts\\google-play\\screenshots\\pt-BR\\03-compare.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 317.77,
+        "issues": []
+      },
+      "04-widgets": {
+        "path": "release-artifacts\\google-play\\screenshots\\pt-BR\\04-widgets.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 413.31,
+        "issues": []
+      },
+      "05-salary": {
+        "path": "release-artifacts\\google-play\\screenshots\\pt-BR\\05-salary.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 377.67,
+        "issues": []
+      },
+      "06-statistics": {
+        "path": "release-artifacts\\google-play\\screenshots\\pt-BR\\06-statistics.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 220.88,
+        "issues": []
+      },
+      "07-patterns": {
+        "path": "release-artifacts\\google-play\\screenshots\\pt-BR\\07-patterns.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 155.39,
+        "issues": []
+      },
+      "08-export": {
+        "path": "release-artifacts\\google-play\\screenshots\\pt-BR\\08-export.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 195.19,
+        "issues": []
+      }
+    },
+    "it": {
+      "01-calendar": {
+        "path": "release-artifacts\\google-play\\screenshots\\it\\01-calendar.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 294.94,
+        "issues": []
+      },
+      "02-today": {
+        "path": "release-artifacts\\google-play\\screenshots\\it\\02-today.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 192.13,
+        "issues": []
+      },
+      "03-compare": {
+        "path": "release-artifacts\\google-play\\screenshots\\it\\03-compare.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 320.28,
+        "issues": []
+      },
+      "04-widgets": {
+        "path": "release-artifacts\\google-play\\screenshots\\it\\04-widgets.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 420.12,
+        "issues": []
+      },
+      "05-salary": {
+        "path": "release-artifacts\\google-play\\screenshots\\it\\05-salary.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 343.28,
+        "issues": []
+      },
+      "06-statistics": {
+        "path": "release-artifacts\\google-play\\screenshots\\it\\06-statistics.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 212.31,
+        "issues": []
+      },
+      "07-patterns": {
+        "path": "release-artifacts\\google-play\\screenshots\\it\\07-patterns.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 145.76,
+        "issues": []
+      },
+      "08-export": {
+        "path": "release-artifacts\\google-play\\screenshots\\it\\08-export.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 186.65,
+        "issues": []
+      }
+    },
+    "pl": {
+      "01-calendar": {
+        "path": "release-artifacts\\google-play\\screenshots\\pl\\01-calendar.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 385.1,
+        "issues": []
+      },
+      "02-today": {
+        "path": "release-artifacts\\google-play\\screenshots\\pl\\02-today.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 201.71,
+        "issues": []
+      },
+      "03-compare": {
+        "path": "release-artifacts\\google-play\\screenshots\\pl\\03-compare.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 337.73,
+        "issues": []
+      },
+      "04-widgets": {
+        "path": "release-artifacts\\google-play\\screenshots\\pl\\04-widgets.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 426.52,
+        "issues": []
+      },
+      "05-salary": {
+        "path": "release-artifacts\\google-play\\screenshots\\pl\\05-salary.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 401.84,
+        "issues": []
+      },
+      "06-statistics": {
+        "path": "release-artifacts\\google-play\\screenshots\\pl\\06-statistics.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 226.81,
+        "issues": []
+      },
+      "07-patterns": {
+        "path": "release-artifacts\\google-play\\screenshots\\pl\\07-patterns.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 158.0,
+        "issues": []
+      },
+      "08-export": {
+        "path": "release-artifacts\\google-play\\screenshots\\pl\\08-export.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 183.13,
+        "issues": []
+      }
+    },
+    "tr": {
+      "01-calendar": {
+        "path": "release-artifacts\\google-play\\screenshots\\tr\\01-calendar.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 392.24,
+        "issues": []
+      },
+      "02-today": {
+        "path": "release-artifacts\\google-play\\screenshots\\tr\\02-today.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 193.21,
+        "issues": []
+      },
+      "03-compare": {
+        "path": "release-artifacts\\google-play\\screenshots\\tr\\03-compare.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 335.56,
+        "issues": []
+      },
+      "04-widgets": {
+        "path": "release-artifacts\\google-play\\screenshots\\tr\\04-widgets.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 432.72,
+        "issues": []
+      },
+      "05-salary": {
+        "path": "release-artifacts\\google-play\\screenshots\\tr\\05-salary.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 320.95,
+        "issues": []
+      },
+      "06-statistics": {
+        "path": "release-artifacts\\google-play\\screenshots\\tr\\06-statistics.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 230.61,
+        "issues": []
+      },
+      "07-patterns": {
+        "path": "release-artifacts\\google-play\\screenshots\\tr\\07-patterns.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 168.49,
+        "issues": []
+      },
+      "08-export": {
+        "path": "release-artifacts\\google-play\\screenshots\\tr\\08-export.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 200.48,
+        "issues": []
+      }
+    },
+    "id": {
+      "01-calendar": {
+        "path": "release-artifacts\\google-play\\screenshots\\id\\01-calendar.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 379.26,
+        "issues": []
+      },
+      "02-today": {
+        "path": "release-artifacts\\google-play\\screenshots\\id\\02-today.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 198.8,
+        "issues": []
+      },
+      "03-compare": {
+        "path": "release-artifacts\\google-play\\screenshots\\id\\03-compare.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 325.44,
+        "issues": []
+      },
+      "04-widgets": {
+        "path": "release-artifacts\\google-play\\screenshots\\id\\04-widgets.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 415.75,
+        "issues": []
+      },
+      "05-salary": {
+        "path": "release-artifacts\\google-play\\screenshots\\id\\05-salary.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 354.1,
+        "issues": []
+      },
+      "06-statistics": {
+        "path": "release-artifacts\\google-play\\screenshots\\id\\06-statistics.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 217.72,
+        "issues": []
+      },
+      "07-patterns": {
+        "path": "release-artifacts\\google-play\\screenshots\\id\\07-patterns.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 161.51,
+        "issues": []
+      },
+      "08-export": {
+        "path": "release-artifacts\\google-play\\screenshots\\id\\08-export.png",
+        "ok": true,
+        "width": 1080,
+        "height": 1920,
+        "mode": "RGB",
+        "size_kb": 186.06,
+        "issues": []
+      }
+    }
+  },
+  "locale_completeness": {
+    "ru": {
+      "expected": 8,
+      "present": 8,
+      "missing": [],
+      "status": "complete"
+    },
+    "en": {
+      "expected": 8,
+      "present": 8,
+      "missing": [],
+      "status": "complete"
+    },
+    "de": {
+      "expected": 8,
+      "present": 8,
+      "missing": [],
+      "status": "complete"
+    },
+    "es": {
+      "expected": 8,
+      "present": 8,
+      "missing": [],
+      "status": "complete"
+    },
+    "fr": {
+      "expected": 8,
+      "present": 8,
+      "missing": [],
+      "status": "complete"
+    },
+    "pt-BR": {
+      "expected": 8,
+      "present": 8,
+      "missing": [],
+      "status": "complete"
+    },
+    "it": {
+      "expected": 8,
+      "present": 8,
+      "missing": [],
+      "status": "complete"
+    },
+    "pl": {
+      "expected": 8,
+      "present": 8,
+      "missing": [],
+      "status": "complete"
+    },
+    "tr": {
+      "expected": 8,
+      "present": 8,
+      "missing": [],
+      "status": "complete"
+    },
+    "id": {
+      "expected": 8,
+      "present": 8,
+      "missing": [],
+      "status": "complete"
+    }
+  },
+  "visual_verification": {
+    "status": "required_manual",
+    "note": "Automated validation does not mark images as visually verified. Inspect contact sheets for all locales before Play Console upload."
+  },
+  "overall_ok": true
+}

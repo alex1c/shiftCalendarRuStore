@@ -18,12 +18,12 @@ from PIL import Image
 LOCALES = ['ru', 'en', 'de', 'es', 'fr', 'pt-BR', 'it', 'pl', 'tr', 'id']
 SLOTS = [
 	'01-calendar',
-	'02-patterns',
+	'02-today',
 	'03-compare',
 	'04-widgets',
 	'05-salary',
-	'06-reminders',
-	'07-statistics',
+	'06-statistics',
+	'07-patterns',
 	'08-export',
 ]
 
@@ -133,10 +133,10 @@ def main() -> int:
 		'screenshots': {},
 		'locale_completeness': {},
 		'visual_verification': {
-			'status': 'owner_pending',
+			'status': 'required_manual',
 			'note': (
 				'Automated validation does not mark images as visually verified. '
-				'Owner design checkpoint required before batch of 80.'
+				'Inspect contact sheets for all locales before Play Console upload.'
 			),
 		},
 	}

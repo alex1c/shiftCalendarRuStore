@@ -1,0 +1,75 @@
+{
+	"note": "Demo-only profile names and currency settings for Play screenshots. Not production defaults.",
+	"locales": {
+		"ru": {
+			"languageLabel": "Русский",
+			"primary": "Я",
+			"secondary": "Анна",
+			"currency": "RUB",
+			"hourlyRate": "500"
+		},
+		"en": {
+			"languageLabel": "English",
+			"primary": "Me",
+			"secondary": "Anna",
+			"currency": "USD",
+			"hourlyRate": "23"
+		},
+		"de": {
+			"languageLabel": "Deutsch",
+			"primary": "Ich",
+			"secondary": "Anna",
+			"currency": "EUR",
+			"hourlyRate": "20"
+		},
+		"es": {
+			"languageLabel": "Español",
+			"primary": "Yo",
+			"secondary": "Ana",
+			"currency": "EUR",
+			"hourlyRate": "18"
+		},
+		"fr": {
+			"languageLabel": "Français",
+			"primary": "Moi",
+			"secondary": "Anna",
+			"currency": "EUR",
+			"hourlyRate": "19"
+		},
+		"pt-BR": {
+			"languageLabel": "Português (Brasil)",
+			"primary": "Eu",
+			"secondary": "Ana",
+			"currency": "BRL",
+			"hourlyRate": "95"
+		},
+		"it": {
+			"languageLabel": "Italiano",
+			"primary": "Io",
+			"secondary": "Anna",
+			"currency": "EUR",
+			"hourlyRate": "17"
+		},
+		"pl": {
+			"languageLabel": "Polski",
+			"primary": "Ja",
+			"secondary": "Anna",
+			"currency": "PLN",
+			"hourlyRate": "85"
+		},
+		"tr": {
+			"languageLabel": "Türkçe",
+			"primary": "Ben",
+			"secondary": "Anna",
+			"currency": "TRY",
+			"hourlyRate": "650"
+		},
+		"id": {
+			"languageLabel": "Bahasa Indonesia",
+			"primary": "Saya",
+			"secondary": "Anna",
+			"currency": "IDR",
+			"hourlyRate": "350000"
+		}
+	}
+}
