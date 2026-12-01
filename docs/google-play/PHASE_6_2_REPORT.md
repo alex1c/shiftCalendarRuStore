@@ -6,7 +6,7 @@
 |-------|--------|
 | Branch | `feature/google-play-adaptation` |
 | Baseline | `8f8e99668751f668d04be26134d0be9bec147dc2` |
-| App final SHA | recorded after push |
+| App final SHA | `725ea201469f9dd851b99a2acd7a01bd432c4b53` |
 | ForestMusicLanding | `771e89841c8dc9619b4b7fbcd79b3dd6d21b45ed` |
 | Deploy | [Actions run 46666189876](https://github.com/alex1c/ForestMusicLanding/actions/runs/46666189876) **success** |
 | Codex | **Not invoked** |
