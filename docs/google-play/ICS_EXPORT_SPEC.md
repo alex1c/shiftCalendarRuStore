@@ -59,10 +59,10 @@ The effective-day engine yields **one** effective shift per civil date. Extra/ov
 
 ## Storage / wipe
 
-ICS files are written under `Paths.cache/shift-calendar-exports` with production
-`buildIcsFileName` and registered in the export ownership registry. Create
-requests carry `sourceEpoch` from live data bind time. Complete local deletion
-clears the owned directory, registered URIs, and legacy root-cache names.
+ICS create requires `source: ExportSourceContext` (no generation fallback).
+Files land under `Paths.cache/shift-calendar-exports`, are ownership-registered,
+and are cleared with registered/discovered native temps on wipe. Registry
+metadata survives failed hydration / incomplete cleanup for retry.
 Share handoff re-validates provenance after async boundaries and immediately
 before `shareAsync`.
 

@@ -15,6 +15,7 @@ import {
 	requireSchedulePreset,
 } from '@/src/domain'
 import {
+	acquireExportSourceContext,
 	clearAppOwnedExportCacheFiles,
 	createCalendarIcs,
 	createCalendarPdf,
@@ -173,10 +174,13 @@ describe('B-05A export cleanup ownership', () => {
 			isPrimary: true,
 			now: STAMP,
 		})
+		const source = acquireExportSourceContext()
 		const pdf = await createCalendarPdf({
 			year: 2026,
 			month: 11,
 			primary,
+			sourceEpoch: source.sourceEpoch,
+			source,
 		})
 		const ics = await createCalendarIcs({
 			schedule: primary.schedule,
@@ -186,6 +190,7 @@ describe('B-05A export cleanup ownership', () => {
 			calendarName: primary.name,
 			formatSummary: (day) => day.shift.shortName,
 			now: STAMP,
+			source,
 		})
 		expect(new File(pdf.uri).exists).toBe(true)
 		expect(new File(ics.uri).exists).toBe(true)

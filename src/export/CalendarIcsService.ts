@@ -15,15 +15,18 @@ import {
 	type IcsBuildResult,
 } from '@/src/domain'
 import {
+	assertExportSourceContextCurrent,
+	requireExportSourceContext,
+	type ExportSourceContext,
+} from './export-source-context'
+import {
 	assertExportSourceCurrent,
 	deleteExportFileIfPresent,
 	deleteOwnedExportUri,
-	registerOwnedExportUri,
-	resolveExportEpoch,
 	resolveExportTargetFile,
 	runGuardedExport,
 	runGuardedShareHandoff,
-	stampExportSourceEpoch,
+	takeNativeExportOwnership,
 } from './export-wipe-coordination'
 
 export type CreatedCalendarIcs = IcsBuildResult & {
@@ -32,23 +35,20 @@ export type CreatedCalendarIcs = IcsBuildResult & {
 }
 
 export type CreateCalendarIcsInput = IcsBuildInput & {
-	/**
-	 * Provenance from the live data generation that produced this request.
-	 * Required for wipe integrity — do not omit for retained stale closures.
-	 */
-	sourceEpoch?: number
+	/** Required provenance — no current-generation fallback. */
+	source: ExportSourceContext
 }
 
 /**
  * Serialize ICS into the app-owned export directory.
- * Aborts cleanly when a wipe epoch is active or completes mid-write.
+ * Requires a typed source context acquired from live application state.
  */
 export async function createCalendarIcs (
 	input: CreateCalendarIcsInput,
 ): Promise<CreatedCalendarIcs> {
-	const exportEpoch = resolveExportEpoch(
-		input.sourceEpoch ?? stampExportSourceEpoch(),
-	)
+	const source = requireExportSourceContext(input.source)
+	assertExportSourceContextCurrent(source)
+	const exportEpoch = source.sourceEpoch
 
 	return runGuardedExport(
 		async () => {
@@ -63,9 +63,8 @@ export async function createCalendarIcs (
 				)
 			const target = resolveExportTargetFile(fileName)
 			target.create({ overwrite: true })
-			await registerOwnedExportUri(target.uri)
+			await takeNativeExportOwnership(target.uri)
 			assertExportSourceCurrent(exportEpoch)
-			// UTF-8 via legacy writer — matches backup path for Android ContentResolver.
 			await writeAsStringAsync(target.uri, built.ics, {
 				encoding: EncodingType.UTF8,
 			})

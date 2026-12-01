@@ -6,6 +6,7 @@
 import * as Sharing from 'expo-sharing'
 
 import {
+	acquireExportSourceContext,
 	captureExportEpoch,
 	createCalendarIcs,
 	createCalendarPdf,
@@ -49,15 +50,19 @@ function profile () {
 
 async function createPdf () {
 	const primary = profile()
+	const source = acquireExportSourceContext()
 	return createCalendarPdf({
 		year: 2026,
 		month: 11,
 		primary,
+		sourceEpoch: source.sourceEpoch,
+		source,
 	})
 }
 
 async function createIcs () {
 	const primary = profile()
+	const source = acquireExportSourceContext()
 	return createCalendarIcs({
 		schedule: primary.schedule,
 		overrides: primary.overrides,
@@ -66,6 +71,7 @@ async function createIcs () {
 		calendarName: primary.name,
 		formatSummary: (day) => day.shift.shortName,
 		now: STAMP,
+		source,
 	})
 }
 

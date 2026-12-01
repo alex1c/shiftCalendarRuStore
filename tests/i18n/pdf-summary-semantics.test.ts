@@ -33,6 +33,7 @@ describe('P1-3 PDF summary semantic ids', () => {
 			year: 2026,
 			month: 11,
 			primary: novemberProfile(),
+			sourceEpoch: 0,
 		})
 		const off = model.summaryLines.find((line) => line.id === 'offDays')
 		expect(off).toBeTruthy()
@@ -50,6 +51,7 @@ describe('P1-3 PDF summary semantic ids', () => {
 			year: 2026,
 			month: 11,
 			primary: novemberProfile(),
+			sourceEpoch: 0,
 		})
 		const withCustom = {
 			...model,
@@ -74,6 +76,7 @@ describe('P1-3 PDF summary semantic ids', () => {
 			year: 2026,
 			month: 11,
 			primary: novemberProfile(),
+			sourceEpoch: 0,
 		})
 		const hours = model.summaryLines.find((line) => line.id === 'workHours')
 		expect(hours?.quantity.unit).toBe('minutes')
@@ -89,6 +92,7 @@ describe('P1-3 PDF summary semantic ids', () => {
 			year: 2026,
 			month: 11,
 			primary: novemberProfile(),
+			sourceEpoch: 0,
 		})
 		const withLeave = {
 			...model,
@@ -121,6 +125,7 @@ describe('P1-3 PDF summary semantic ids', () => {
 			year: 2026,
 			month: 11,
 			primary: novemberProfile(),
+			sourceEpoch: 0,
 		})
 		for (const locale of ['ru', 'de', 'id'] as const) {
 			const localized = localizeCalendarExportModel(model, locale)

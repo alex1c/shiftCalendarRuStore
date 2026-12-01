@@ -34,6 +34,7 @@ describe('PDF localization', () => {
 			year: 2026,
 			month: 11,
 			primary: profile,
+			sourceEpoch: 0,
 		})
 		const en = localizeCalendarExportModel(model, 'en')
 		expect(en.primaryName).toBe('Alex')

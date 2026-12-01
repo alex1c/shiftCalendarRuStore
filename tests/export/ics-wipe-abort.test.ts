@@ -6,7 +6,10 @@ import {
 	beginLocalDataWipe,
 	endLocalDataWipe,
 } from '@/src/privacy/local-data-mutation-gate'
-import { createCalendarIcs } from '@/src/export'
+import {
+	acquireExportSourceContext,
+	createCalendarIcs,
+} from '@/src/export'
 import {
 	buildScheduleProfile,
 	createWorkScheduleFromPreset,
@@ -27,6 +30,7 @@ describe('ICS wipe abort', () => {
 			accent: 'blue',
 			isPrimary: true,
 		})
+		const source = acquireExportSourceContext()
 		await beginLocalDataWipe()
 		try {
 			await expect(
@@ -37,6 +41,7 @@ describe('ICS wipe abort', () => {
 					profileId: profile.id,
 					calendarName: 'A',
 					formatSummary: (day) => day.shift.shortName,
+					source,
 				}),
 			).rejects.toThrow('EXPORT_ABORTED_WIPE')
 		} finally {

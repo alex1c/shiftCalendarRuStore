@@ -36,10 +36,14 @@ import {
 import { createAndShareCalendarIcs } from '@/src/export/CalendarIcsService'
 import { runShareExportWithInterstitial } from '@/src/export/ShareExportController'
 import {
-	assertExportSourceCurrent,
+	acquireExportSourceContext,
+	assertExportSourceContextCurrent,
 	EXPORT_ABORTED_WIPE,
+	EXPORT_SOURCE_PROVENANCE_REQUIRED,
+	type ExportSourceContext,
+} from '@/src/export/export-source-context'
+import {
 	getExportPreviewSession,
-	stampExportSourceEpoch,
 	subscribeExportPreviewSession,
 } from '@/src/export/export-wipe-coordination'
 import { useAppBootstrap } from '@/src/features/bootstrap/AppBootstrap'
@@ -124,19 +128,19 @@ export function ShareExportScreen ({ route }: Props) {
 
 	const primaryId = primary?.id ?? null
 	/**
-	 * Provenance for this preview session + profile. Reminted only when the
-	 * wipe session or profile identity changes — not on locale re-renders.
+	 * Source context acquired once per preview session + profile from live
+	 * app state. Wipe bumps previewSession; rebinding requires new data.
 	 */
-	const boundSourceEpoch = useMemo(() => {
+	const boundSource = useMemo((): ExportSourceContext | null => {
 		if (primaryId == null) {
 			return null
 		}
 		void previewSession
-		return stampExportSourceEpoch()
+		return acquireExportSourceContext()
 	}, [primaryId, previewSession])
 
 	const imageModel = useMemo(() => {
-		if (!primary || boundSourceEpoch == null) {
+		if (!primary || boundSource == null) {
 			return null
 		}
 		const raw = buildMonthExportModel({
@@ -147,7 +151,7 @@ export function ShareExportScreen ({ route }: Props) {
 			combined: secondary != null,
 			weekStartsOn,
 			weekdayLabels,
-			sourceEpoch: boundSourceEpoch,
+			sourceEpoch: boundSource.sourceEpoch,
 		})
 		const localized = localizeCalendarExportModel(raw, locale)
 		return {
@@ -155,7 +159,7 @@ export function ShareExportScreen ({ route }: Props) {
 			appTitle: releaseConfig.appDisplayName,
 			monthLabel: formatMonthYear(year, month, locale),
 			weekdayLabels,
-			sourceEpoch: boundSourceEpoch,
+			sourceEpoch: boundSource.sourceEpoch,
 		}
 	}, [
 		primary,
@@ -165,7 +169,7 @@ export function ShareExportScreen ({ route }: Props) {
 		weekStartsOn,
 		weekdayLabels,
 		locale,
-		boundSourceEpoch,
+		boundSource,
 	])
 
 	const handleError = useCallback(
@@ -194,11 +198,10 @@ export function ShareExportScreen ({ route }: Props) {
 			if (previewSession !== getExportPreviewSession()) {
 				throw new Error(EXPORT_ABORTED_WIPE)
 			}
-			const sourceEpoch =
-				imageModel?.sourceEpoch ??
-				boundSourceEpoch ??
-				stampExportSourceEpoch()
-			assertExportSourceCurrent(sourceEpoch)
+			if (boundSource == null) {
+				throw new Error(EXPORT_SOURCE_PROVENANCE_REQUIRED)
+			}
+			assertExportSourceContextCurrent(boundSource)
 
 			// Epoch is null until create publishes it — never treat 0 as
 			// "unset" because generation 0 is a live wipe epoch.
@@ -215,14 +218,15 @@ export function ShareExportScreen ({ route }: Props) {
 							combined: secondary != null,
 							weekStartsOn,
 							weekdayLabels,
-							sourceEpoch,
+							sourceEpoch: boundSource.sourceEpoch,
+							source: boundSource,
 						})
 						epochBox.current = created.exportEpoch
 					} else if (format === 'png') {
 						if (!imageRef.current || !imageModel) {
 							throw new Error('IMAGE_PREVIEW_MISSING')
 						}
-						assertExportSourceCurrent(imageModel.sourceEpoch)
+						assertExportSourceContextCurrent(boundSource)
 						const created = await captureAndShareCalendarPng(
 							imageRef.current,
 							imageModel,
@@ -250,7 +254,7 @@ export function ShareExportScreen ({ route }: Props) {
 									formatIcsEventSummary(day, locale),
 								formatDescription: (day) =>
 									formatIcsEventDescription(day, locale),
-								sourceEpoch,
+								source: boundSource,
 							},
 							t('export.shareIcsTitle'),
 						)
@@ -285,7 +289,7 @@ export function ShareExportScreen ({ route }: Props) {
 		icsPreset,
 		locale,
 		previewSession,
-		boundSourceEpoch,
+		boundSource,
 		recordInteraction,
 		handleError,
 	])

@@ -19,14 +19,14 @@
 1. Build `CalendarExportModel` from effective days (same engine as PDF).
 2. Localize labels (preserve custom names/abbreviations).
 3. Mount `CalendarExportImageView` (preview on Share screen).
-4. Preview / model carries `sourceEpoch` from live data bind time (not capture time).
-5. `captureRef` tmpfile (internal or external cache) is registered immediately,
-   then moved into `shift-calendar-exports`; failures call `releaseCapture` and
-   retain ownership until verified absent.
-6. Wipe epoch aborts capture/share (`EXPORT_ABORTED_WIPE`); share handoff
-   re-checks provenance after every await and immediately before `shareAsync`.
-7. Share-return interstitial timers freeze the creation epoch and cancel on
-   wipe begin; preview session invalidates open previews.
+4. Preview requires `ExportSourceContext` acquired from live app state; rebuilds
+   copy the original epoch and never mint a fresh one.
+5. `captureRef` tmpfile (internal or external cache): **take ownership first**,
+   then assert provenance, then move into `shift-calendar-exports`; failures
+   call `releaseCapture` and retain ownership until verified absent.
+6. Wipe discovers view-shot + Print temps even if JS never registered them.
+7. Share handoff re-checks provenance after every await and immediately before
+   `shareAsync`. Share-return timers freeze creation epoch; wipe cancels them.
 
 ## Contents
 

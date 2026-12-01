@@ -33,6 +33,7 @@ describe('export image model', () => {
 			month: 8,
 			primary: profile('A', '2026-08-01', true),
 			weekStartsOn: 1,
+			sourceEpoch: 0,
 		})
 		expect(model.cells).toHaveLength(MONTH_GRID_CELL_COUNT)
 		expect(model.cells.filter((c) => c.inCurrentMonth)).toHaveLength(31)
@@ -44,12 +45,14 @@ describe('export image model', () => {
 			month: 11,
 			primary: profile('A', '2026-11-01', true),
 			weekStartsOn: 1,
+			sourceEpoch: 0,
 		})
 		const sunday = buildMonthExportModel({
 			year: 2026,
 			month: 11,
 			primary: profile('A', '2026-11-01', true),
 			weekStartsOn: 0,
+			sourceEpoch: 0,
 		})
 		const inMonth = (m: typeof monday) =>
 			m.cells.filter((c) => c.inCurrentMonth).map((c) => c.primaryShortName)
@@ -66,6 +69,7 @@ describe('export image model', () => {
 			primary: a,
 			secondary: b,
 			combined: true,
+			sourceEpoch: 0,
 		})
 		expect(model.mode).toBe('combined')
 		const day28 = model.cells.find((c) => c.date === '2026-11-28')
@@ -78,6 +82,7 @@ describe('export image model', () => {
 			year: 2026,
 			month: 11,
 			primary: profile('A', '2026-11-01', true),
+			sourceEpoch: 0,
 		})
 		expect(model.legend.length).toBeGreaterThan(0)
 		expect(model.legend.every((item) => item.shortName.length > 0)).toBe(true)

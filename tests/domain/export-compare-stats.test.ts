@@ -74,6 +74,7 @@ describe('B-06 export comparison statistics', () => {
 			year: 2026,
 			month: 11,
 			combined: true,
+			sourceEpoch: 0,
 		})
 		expect(model.mode).toBe('combined')
 		expect(model.commonOffCount).toBe(

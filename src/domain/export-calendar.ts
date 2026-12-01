@@ -4,7 +4,6 @@
  */
 
 import type { DayOverrideMap, ShiftType, WorkSchedule } from '@/src/types'
-import { getLocalDataClearGeneration } from '@/src/privacy/local-data-mutation-gate'
 import { buildMonthGrid, type MonthGridCell } from './calendar-grid'
 import { formatCalendarDate, daysInMonth } from './dates'
 import {
@@ -325,24 +324,29 @@ export type BuildMonthExportModelInput = {
 	/** Localized weekday headings; defaults to Monday-first Russian labels. */
 	weekdayLabels?: readonly string[]
 	/**
-	 * Optional explicit provenance. When omitted, stamps the live
-	 * local-data clear generation at model-build time.
+	 * Required provenance from an ExportSourceContext acquired while data
+	 * was live. Rebuilding must pass the same epoch — never omit / refresh.
 	 */
-	sourceEpoch?: number
+	sourceEpoch: number
 }
 
 /**
  * Build the month export document model from effective days.
  * Combined mode requires a valid secondary profile; otherwise falls back
  * to a single-profile export of `primary`.
+ * Provenance is copied from `input.sourceEpoch` — never minted here.
  */
 export function buildMonthExportModel (
 	input: BuildMonthExportModelInput,
 ): CalendarExportModel {
 	const { year, month, primary } = input
-	// Stamp provenance at model creation from live app data generation.
-	const sourceEpoch =
-		input.sourceEpoch ?? getLocalDataClearGeneration()
+	if (
+		typeof input.sourceEpoch !== 'number' ||
+		!Number.isFinite(input.sourceEpoch)
+	) {
+		throw new Error('EXPORT_SOURCE_PROVENANCE_REQUIRED')
+	}
+	const sourceEpoch = input.sourceEpoch
 	const secondary =
 		input.combined && input.secondary ? input.secondary : null
 	const mode: CalendarExportMode = secondary ? 'combined' : 'single'

@@ -94,6 +94,7 @@ describe('buildMonthExportModel', () => {
 			year: 2026,
 			month: 9,
 			primary: me,
+			sourceEpoch: 0,
 		})
 		expect(model.monthLabel).toBe('Сентябрь 2026')
 		expect(model.appTitle).toBe('Мой график смен')
@@ -137,6 +138,7 @@ describe('buildMonthExportModel', () => {
 			year: 2026,
 			month: 9,
 			primary: me,
+			sourceEpoch: 0,
 		})
 		const vacation = model.cells.find((cell) => cell.date === '2026-09-01')
 		const extra = model.cells.find((cell) => cell.date === '2026-09-03')
@@ -173,6 +175,7 @@ describe('buildMonthExportModel', () => {
 			primary: me,
 			secondary: marina,
 			combined: true,
+			sourceEpoch: 0,
 		})
 		expect(model.mode).toBe('combined')
 		expect(model.secondaryName).toBe('Марина')
@@ -199,6 +202,7 @@ describe('buildMonthExportModel', () => {
 			year: 2028,
 			month: 2,
 			primary: me,
+			sourceEpoch: 0,
 		})
 		expect(model.monthLabel).toBe('Февраль 2028')
 		expect(model.cells.some((cell) => cell.date === '2028-02-29')).toBe(
@@ -239,6 +243,7 @@ describe('buildMonthExportModel', () => {
 			year: 2026,
 			month: 9,
 			primary: me,
+			sourceEpoch: 0,
 		})
 		expect(
 			model.cells.some(
@@ -268,6 +273,7 @@ describe('buildCalendarPdfHtml', () => {
 			year: 2026,
 			month: 9,
 			primary: me,
+			sourceEpoch: 0,
 		})
 		const html = buildCalendarPdfHtml(model)
 		expect(html).toContain('Я &amp; &lt;Марина&gt; &quot;Test&quot;')

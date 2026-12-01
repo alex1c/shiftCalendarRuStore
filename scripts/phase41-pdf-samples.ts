@@ -32,6 +32,7 @@ const model = buildMonthExportModel({
 	year: 2026,
 	month: 11,
 	primary: profile,
+	sourceEpoch: 0,
 })
 
 const outDir = path.join(

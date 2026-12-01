@@ -16,8 +16,10 @@ import {
 	EXPORT_ABORTED_WIPE,
 	publishOwnedExportFile,
 	resolveExportEpoch,
+	runExportPauseAfterNativeCaptureForTests,
 	runGuardedExport,
 	runGuardedShareHandoff,
+	takeNativeExportOwnership,
 } from './export-wipe-coordination'
 
 export type CreatedCalendarPng = {
@@ -31,8 +33,8 @@ export const EXPORT_IMAGE_TARGET_WIDTH_PX = 1080
 
 /**
  * Capture `viewRef` to an app-owned export PNG.
- * Provenance comes from `model.sourceEpoch` — retained stale previews cannot
- * acquire a fresh wipe generation after deletion.
+ * Provenance comes from `model.sourceEpoch`. Native URI ownership is taken
+ * immediately when capture returns — before any stale-result assertion.
  */
 export async function captureCalendarPng (
 	viewRef: View,
@@ -58,10 +60,33 @@ export async function captureCalendarPng (
 				quality: 1,
 				result: 'tmpfile',
 				width,
-				// Height left adaptive from the view layout.
 			})
-			assertExportSourceCurrent(exportEpoch)
 
+			// Test hook: wipe can begin after native file exists, before ownership.
+			await runExportPauseAfterNativeCaptureForTests()
+
+			// 1) Take ownership before any provenance assert / early return.
+			await takeNativeExportOwnership(uri)
+
+			// 2) Validate original provenance.
+			try {
+				assertExportSourceCurrent(exportEpoch)
+			} catch (error) {
+				// 3) Stale — remove artifact or retain ownership for retry.
+				try {
+					releaseCapture(uri)
+				} catch {
+					// best-effort
+				}
+				deleteExportFileIfPresent(uri)
+				const stillThere = await deleteOwnedExportUri(uri)
+				if (!stillThere.ok) {
+					// Ownership retained for wipe/retry.
+				}
+				throw error
+			}
+
+			// 4) Publish if valid.
 			const published = await publishOwnedExportFile({
 				sourceUri: uri,
 				fileName,

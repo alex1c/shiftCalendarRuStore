@@ -16,40 +16,49 @@ import { readUiPreferences } from '@/src/i18n/preferences'
 import { translate } from '@/src/i18n/translate'
 import { buildCalendarPdfHtml } from './buildCalendarPdfHtml'
 import {
+	assertExportSourceContextCurrent,
+	requireExportSourceContext,
+	type ExportSourceContext,
+} from './export-source-context'
+import {
 	assertExportSourceCurrent,
 	deleteExportFileIfPresent,
 	deleteOwnedExportUri,
 	publishOwnedExportFile,
-	registerOwnedExportUri,
-	resolveExportEpoch,
+	runExportPauseAfterNativePrintForTests,
 	runGuardedExport,
 	runGuardedShareHandoff,
-	stampExportSourceEpoch,
+	takeNativeExportOwnership,
 } from './export-wipe-coordination'
 
 /** A4 landscape at 72 DPI (points). */
 const PDF_WIDTH = 842
 const PDF_HEIGHT = 595
 
+export type CreateCalendarPdfInput = BuildMonthExportModelInput & {
+	locale?: AppLocale
+	/** Required provenance — no current-generation fallback. */
+	source: ExportSourceContext
+}
+
 export type CreatedCalendarPdf = {
 	uri: string
 	fileName: string
 	model: CalendarExportModel
 	html: string
-	/** Wipe generation that owns this artifact (source-data provenance). */
 	exportEpoch: number
 }
 
 /**
  * Generate a month PDF in the app-owned export directory.
- * Uses the model/source epoch — never mints a fresh generation for stale data.
+ * Requires a typed source context; native Print URI is owned before asserts.
  */
 export async function createCalendarPdf (
-	input: BuildMonthExportModelInput & { locale?: AppLocale },
+	input: CreateCalendarPdfInput,
 ): Promise<CreatedCalendarPdf> {
-	const exportEpoch = resolveExportEpoch(
-		input.sourceEpoch ?? stampExportSourceEpoch(),
-	)
+	const source = requireExportSourceContext(input.source)
+	assertExportSourceContextCurrent(source)
+	const exportEpoch = source.sourceEpoch
 
 	return runGuardedExport(
 		async () => {
@@ -72,9 +81,20 @@ export async function createCalendarPdf (
 				width: PDF_WIDTH,
 				height: PDF_HEIGHT,
 			})
-			assertExportSourceCurrent(exportEpoch)
 
-			await registerOwnedExportUri(printed.uri)
+			await runExportPauseAfterNativePrintForTests()
+
+			// Ownership before any stale-result assertion.
+			await takeNativeExportOwnership(printed.uri)
+
+			try {
+				assertExportSourceCurrent(exportEpoch)
+			} catch (error) {
+				deleteExportFileIfPresent(printed.uri)
+				await deleteOwnedExportUri(printed.uri)
+				throw error
+			}
+
 			const published = await publishOwnedExportFile({
 				sourceUri: printed.uri,
 				fileName: model.fileName,
@@ -96,7 +116,6 @@ export async function createCalendarPdf (
 	)
 }
 
-/** Open the system share sheet for a generated PDF. */
 export async function shareCalendarPdf (
 	uri: string,
 	fileName: string,
@@ -117,9 +136,8 @@ export async function shareCalendarPdf (
 	})
 }
 
-/** Create the month PDF and open share. */
 export async function createAndShareCalendarPdf (
-	input: BuildMonthExportModelInput,
+	input: CreateCalendarPdfInput,
 ): Promise<CreatedCalendarPdf> {
 	const created = await createCalendarPdf(input)
 	await shareCalendarPdf(created.uri, created.fileName, created.exportEpoch)

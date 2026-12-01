@@ -31,13 +31,22 @@ export {
 } from './ShareExportController'
 export { resolveExportBranding, type ExportBranding } from './branding'
 export {
+	acquireExportSourceContext,
+	assertExportSourceContextCurrent,
+	EXPORT_SOURCE_PROVENANCE_REQUIRED,
+	requireExportSourceContext,
+	type ExportSourceContext,
+} from './export-source-context'
+export {
 	assertExportSourceCurrent,
 	captureExportEpoch,
 	clearAppOwnedExportCacheFiles,
+	discoverNativeExportTempUris,
 	EXPORT_CACHE_DIR_NAME,
 	EXPORT_ABORTED_WIPE,
 	EXPORT_OWNED_URIS_STORAGE_KEY,
 	getExportPreviewSession,
+	getLastOwnedUriHydrationStatusForTests,
 	hydrateOwnedExportUrisFromStorage,
 	isExportEpochCurrent,
 	listOwnedExportUrisForTests,
@@ -48,9 +57,12 @@ export {
 	resetOwnedExportUrisForTests,
 	resolveExportEpoch,
 	resolveExportTargetFile,
+	setExportPauseAfterNativeCaptureForTests,
+	setExportPauseAfterNativePrintForTests,
 	setExportPauseBeforePublishForTests,
 	setExportPauseBeforeShareAvailableForTests,
 	setExportPauseBeforeSharePrefsForTests,
-	stampExportSourceEpoch,
+	setNativeExportDiscoveryRootsForTests,
 	subscribeExportPreviewSession,
+	takeNativeExportOwnership,
 } from './export-wipe-coordination'

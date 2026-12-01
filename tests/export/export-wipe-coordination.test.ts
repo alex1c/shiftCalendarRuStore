@@ -3,6 +3,7 @@
  */
 
 import {
+	acquireExportSourceContext,
 	createCalendarIcs,
 	resetExportWipeHooksForTests,
 	setExportPauseBeforePublishForTests,
@@ -27,6 +28,7 @@ function sampleIcsInput () {
 		startDate: '2026-09-01',
 		now: STAMP,
 	})
+	const source = acquireExportSourceContext()
 	return {
 		schedule,
 		overrides: {},
@@ -36,6 +38,7 @@ function sampleIcsInput () {
 		formatSummary: (day: { shift: { shortName: string } }) =>
 			day.shift.shortName,
 		now: STAMP,
+		source,
 	}
 }
 
@@ -75,9 +78,10 @@ describe('B-05 export wipe coordination', () => {
 	})
 
 	it('throws while wipe epoch is already active', async () => {
+		const input = sampleIcsInput()
 		await beginLocalDataWipe()
 		try {
-			await expect(createCalendarIcs(sampleIcsInput())).rejects.toThrow(
+			await expect(createCalendarIcs(input)).rejects.toThrow(
 				'EXPORT_ABORTED_WIPE',
 			)
 		} finally {

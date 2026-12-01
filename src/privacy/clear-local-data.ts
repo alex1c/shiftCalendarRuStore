@@ -36,10 +36,7 @@ import {
 	getConsentStorageKeysForTests,
 	writePersistedPrivacyConsent,
 } from './consent-persistence'
-import {
-	clearAppOwnedExportCacheFiles,
-	EXPORT_OWNED_URIS_STORAGE_KEY,
-} from '@/src/export/export-wipe-coordination'
+import { clearAppOwnedExportCacheFiles } from '@/src/export/export-wipe-coordination'
 import { wipeWidgetSnapshotForDeletion } from '@/src/widgets'
 
 import {
@@ -96,6 +93,9 @@ export { getLocalDataClearGeneration }
 /** All known app-owned AsyncStorage keys outside the versioned schedule store. */
 export function listAppOwnedAsyncStorageKeys (): string[] {
 	const consent = getConsentStorageKeysForTests()
+	// NOTE: EXPORT_OWNED_URIS_STORAGE_KEY is intentionally omitted.
+	// Ownership metadata is cleared only inside clearAppOwnedExportCacheFiles
+	// after artifacts are verified absent — never by the general key scrub.
 	return [
 		consent.main,
 		consent.denyIntent,
@@ -104,7 +104,6 @@ export function listAppOwnedAsyncStorageKeys (): string[] {
 		COMPARE_PREFERENCES_STORAGE_KEY,
 		ADS_FIRST_LAUNCH_STORAGE_KEY,
 		ADS_LAUNCH_COUNTER_STORAGE_KEY,
-		EXPORT_OWNED_URIS_STORAGE_KEY,
 	]
 }
 
