@@ -1,3 +1,4 @@
+import { seedExportSource } from '@/tests/export/source-fixture'
 /**
  * B-05B — stale share handoff and share-return ads after wipe.
  * Exercises production share services + ShareExportController.
@@ -6,7 +7,6 @@
 import * as Sharing from 'expo-sharing'
 
 import {
-	acquireExportSourceContext,
 	captureExportEpoch,
 	createCalendarIcs,
 	createCalendarPdf,
@@ -50,28 +50,22 @@ function profile () {
 
 async function createPdf () {
 	const primary = profile()
-	const source = acquireExportSourceContext()
+	const source = (await seedExportSource(primary))
 	return createCalendarPdf({
 		year: 2026,
 		month: 11,
-		primary,
-		sourceEpoch: source.sourceEpoch,
-		source,
+		source
 	})
 }
 
 async function createIcs () {
 	const primary = profile()
-	const source = acquireExportSourceContext()
+	const source = (await seedExportSource(primary))
 	return createCalendarIcs({
-		schedule: primary.schedule,
-		overrides: primary.overrides,
 		range: monthDateRange(2026, 11),
-		profileId: primary.id,
-		calendarName: primary.name,
 		formatSummary: (day) => day.shift.shortName,
 		now: STAMP,
-		source,
+		source
 	})
 }
 
@@ -84,10 +78,10 @@ function pauseAvailability (): { release: () => void; gate: Promise<void> } {
 	const gate = new Promise<void>((resolve) => {
 		release = resolve
 	})
-	;(Sharing.isAvailableAsync as jest.Mock).mockImplementation(async () => {
-		await gate
-		return true
-	})
+		; (Sharing.isAvailableAsync as jest.Mock).mockImplementation(async () => {
+			await gate
+			return true
+		})
 	return { release, gate }
 }
 
@@ -98,8 +92,8 @@ describe('B-05B stale share and advertising callbacks', () => {
 		resetShareExportControllerForTests()
 		fsMock.__resetFsStore()
 		jest.clearAllMocks()
-		;(Sharing.isAvailableAsync as jest.Mock).mockResolvedValue(true)
-		;(Sharing.shareAsync as jest.Mock).mockResolvedValue(undefined)
+			; (Sharing.isAvailableAsync as jest.Mock).mockResolvedValue(true)
+			; (Sharing.shareAsync as jest.Mock).mockResolvedValue(undefined)
 	})
 
 	afterEach(() => {

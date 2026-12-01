@@ -1,3 +1,4 @@
+import { seedExportSource } from '@/tests/export/source-fixture'
 /**
  * PDF + notification localization overlays preserve structure.
  */
@@ -13,7 +14,7 @@ import { localizeCalendarExportModel } from '@/src/i18n/localize-pdf'
 import { localizeNotificationPlanSafe } from '@/src/i18n/localize-notifications'
 
 describe('PDF localization', () => {
-	it('localizes titles while keeping profile names', () => {
+	it('localizes titles while keeping profile names', async () => {
 		const schedule = {
 			id: 's1',
 			presetId: '2-2',
@@ -33,8 +34,7 @@ describe('PDF localization', () => {
 		const model = buildMonthExportModel({
 			year: 2026,
 			month: 11,
-			primary: profile,
-			sourceEpoch: 0,
+			source: await seedExportSource(profile)
 		})
 		const en = localizeCalendarExportModel(model, 'en')
 		expect(en.primaryName).toBe('Alex')

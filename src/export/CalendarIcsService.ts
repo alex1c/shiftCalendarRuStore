@@ -34,7 +34,7 @@ export type CreatedCalendarIcs = IcsBuildResult & {
 	exportEpoch: number
 }
 
-export type CreateCalendarIcsInput = IcsBuildInput & {
+export type CreateCalendarIcsInput = Omit<IcsBuildInput, 'schedule' | 'overrides' | 'profileId' | 'calendarName'> & {
 	/** Required provenance — no current-generation fallback. */
 	source: ExportSourceContext
 }
@@ -53,8 +53,17 @@ export async function createCalendarIcs (
 	return runGuardedExport(
 		async () => {
 			assertExportSourceCurrent(exportEpoch)
-			const built = buildIcsCalendar(input)
-			const slug = toAsciiFileSlug(input.calendarName) || 'schedule'
+			if ('schedule' in input || 'overrides' in input || 'profileId' in input || 'calendarName' in input) {
+				throw new Error('EXPORT_SOURCE_PROVENANCE_REQUIRED')
+			}
+			const built = buildIcsCalendar({
+    ...input,
+    schedule: source.primary.schedule,
+    overrides: source.primary.overrides,
+    profileId: source.primary.id,
+    calendarName: source.primary.name,
+   })
+			const slug = toAsciiFileSlug(source.primary.name) || 'schedule'
 			const fileName = built.fileName.includes(slug)
 				? built.fileName
 				: built.fileName.replace(

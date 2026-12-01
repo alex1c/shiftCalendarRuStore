@@ -68,10 +68,7 @@ export async function createCalendarPdf (
 			const locale =
 				input.locale ?? resolveLocaleFromPreference(prefs.locale)
 			const model = localizeCalendarExportModel(
-				buildMonthExportModel({
-					...input,
-					sourceEpoch: exportEpoch,
-				}),
+				buildMonthExportModel(input),
 				locale,
 			)
 			const html = buildCalendarPdfHtml(model)

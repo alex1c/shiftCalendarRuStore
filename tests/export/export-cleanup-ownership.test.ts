@@ -1,3 +1,4 @@
+import { seedExportSource } from '@/tests/export/source-fixture'
 /**
  * B-05A — completed production export files must not survive wipe.
  */
@@ -15,7 +16,6 @@ import {
 	requireSchedulePreset,
 } from '@/src/domain'
 import {
-	acquireExportSourceContext,
 	clearAppOwnedExportCacheFiles,
 	createCalendarIcs,
 	createCalendarPdf,
@@ -174,23 +174,17 @@ describe('B-05A export cleanup ownership', () => {
 			isPrimary: true,
 			now: STAMP,
 		})
-		const source = acquireExportSourceContext()
+		const source = await seedExportSource(primary)
 		const pdf = await createCalendarPdf({
 			year: 2026,
 			month: 11,
-			primary,
-			sourceEpoch: source.sourceEpoch,
-			source,
+			source
 		})
 		const ics = await createCalendarIcs({
-			schedule: primary.schedule,
-			overrides: primary.overrides,
 			range: monthDateRange(2026, 11),
-			profileId: primary.id,
-			calendarName: primary.name,
 			formatSummary: (day) => day.shift.shortName,
 			now: STAMP,
-			source,
+			source
 		})
 		expect(new File(pdf.uri).exists).toBe(true)
 		expect(new File(ics.uri).exists).toBe(true)

@@ -1,3 +1,4 @@
+import { seedExportSource } from '@/tests/export/source-fixture'
 /**
  * Calendar PDF export model and HTML safety tests.
  */
@@ -82,7 +83,7 @@ describe('escapeHtml / filename', () => {
 })
 
 describe('buildMonthExportModel', () => {
-	it('exports a known 2/2 September month with Russian labels', () => {
+	it('exports a known 2/2 September month with Russian labels', async () => {
 		const me = buildScheduleProfile({
 			name: 'Я',
 			schedule: twoTwo('2026-09-01'),
@@ -93,8 +94,7 @@ describe('buildMonthExportModel', () => {
 		const model = buildMonthExportModel({
 			year: 2026,
 			month: 9,
-			primary: me,
-			sourceEpoch: 0,
+			source: await seedExportSource(me)
 		})
 		expect(model.monthLabel).toBe('Сентябрь 2026')
 		expect(model.appTitle).toBe('Мой график смен')
@@ -110,7 +110,7 @@ describe('buildMonthExportModel', () => {
 		expect(model.legend.some((item) => item.label === 'Дневная')).toBe(true)
 	})
 
-	it('exports vacation and extra-shift overrides as effective days', () => {
+	it('exports vacation and extra-shift overrides as effective days', async () => {
 		const schedule = twoTwo('2026-09-01')
 		const overrides = upsertOverride(
 			upsertOverride(
@@ -137,8 +137,7 @@ describe('buildMonthExportModel', () => {
 		const model = buildMonthExportModel({
 			year: 2026,
 			month: 9,
-			primary: me,
-			sourceEpoch: 0,
+			source: await seedExportSource(me)
 		})
 		const vacation = model.cells.find((cell) => cell.date === '2026-09-01')
 		const extra = model.cells.find((cell) => cell.date === '2026-09-03')
@@ -154,7 +153,7 @@ describe('buildMonthExportModel', () => {
 		).toBe(true)
 	})
 
-	it('builds combined cells and common days off', () => {
+	it('builds combined cells and common days off', async () => {
 		const me = buildScheduleProfile({
 			name: 'Я',
 			schedule: twoTwo('2026-09-01'),
@@ -172,10 +171,7 @@ describe('buildMonthExportModel', () => {
 		const model = buildMonthExportModel({
 			year: 2026,
 			month: 9,
-			primary: me,
-			secondary: marina,
-			combined: true,
-			sourceEpoch: 0,
+			source: await seedExportSource(me, marina)
 		})
 		expect(model.mode).toBe('combined')
 		expect(model.secondaryName).toBe('Марина')
@@ -190,7 +186,7 @@ describe('buildMonthExportModel', () => {
 		expect(model.fileName).toContain('combined')
 	})
 
-	it('covers leap February 2028 with 29 days', () => {
+	it('covers leap February 2028 with 29 days', async () => {
 		const me = buildScheduleProfile({
 			name: 'Я',
 			schedule: twoTwo('2028-02-01'),
@@ -201,8 +197,7 @@ describe('buildMonthExportModel', () => {
 		const model = buildMonthExportModel({
 			year: 2028,
 			month: 2,
-			primary: me,
-			sourceEpoch: 0,
+			source: await seedExportSource(me)
 		})
 		expect(model.monthLabel).toBe('Февраль 2028')
 		expect(model.cells.some((cell) => cell.date === '2028-02-29')).toBe(
@@ -213,7 +208,7 @@ describe('buildMonthExportModel', () => {
 		expect(model.fileName).toBe('Moi_grafik_smen_2028-02.pdf')
 	})
 
-	it('keeps custom short names in cells and full names in the legend', () => {
+	it('keeps custom short names in cells and full names in the legend', async () => {
 		const base = twoTwo('2026-09-01')
 		const customShift = {
 			id: 'custom_evening',
@@ -242,8 +237,7 @@ describe('buildMonthExportModel', () => {
 		const model = buildMonthExportModel({
 			year: 2026,
 			month: 9,
-			primary: me,
-			sourceEpoch: 0,
+			source: await seedExportSource(me)
 		})
 		expect(
 			model.cells.some(
@@ -261,7 +255,7 @@ describe('buildMonthExportModel', () => {
 })
 
 describe('buildCalendarPdfHtml', () => {
-	it('escapes dangerous profile names inside HTML', () => {
+	it('escapes dangerous profile names inside HTML', async () => {
 		const me = buildScheduleProfile({
 			name: `Я & <Марина> "Test"`,
 			schedule: twoTwo('2026-09-01'),
@@ -272,8 +266,7 @@ describe('buildCalendarPdfHtml', () => {
 		const model = buildMonthExportModel({
 			year: 2026,
 			month: 9,
-			primary: me,
-			sourceEpoch: 0,
+			source: await seedExportSource(me)
 		})
 		const html = buildCalendarPdfHtml(model)
 		expect(html).toContain('Я &amp; &lt;Марина&gt; &quot;Test&quot;')

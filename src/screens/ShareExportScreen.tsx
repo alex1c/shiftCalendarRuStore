@@ -44,6 +44,7 @@ import {
 } from '@/src/export/export-source-context'
 import {
 	getExportPreviewSession,
+	isExportEpochCurrent,
 	subscribeExportPreviewSession,
 } from '@/src/export/export-wipe-coordination'
 import { useAppBootstrap } from '@/src/features/bootstrap/AppBootstrap'
@@ -128,30 +129,39 @@ export function ShareExportScreen ({ route }: Props) {
 
 	const primaryId = primary?.id ?? null
 	/**
-	 * Source context acquired once per preview session + profile from live
-	 * app state. Wipe bumps previewSession; rebinding requires new data.
+	 * Read a repository snapshot by ID when selection/state changes. Never
+	 * attach a generation token to profile objects retained by this render.
 	 */
-	const boundSource = useMemo((): ExportSourceContext | null => {
-		if (primaryId == null) {
-			return null
-		}
-		void previewSession
-		return acquireExportSourceContext()
-	}, [primaryId, previewSession])
+	const [acquiredSource, setAcquiredSource] = useState<ExportSourceContext | null>(null)
+	useEffect(() => {
+		let cancelled = false
+		const request = primaryId == null
+			? Promise.resolve(null)
+			: acquireExportSourceContext({
+				primaryProfileId: primaryId,
+				...(secondary ? { secondaryProfileId: secondary.id } : {}),
+			})
+		void request.then(source => {
+			if (!cancelled) setAcquiredSource(source)
+		}).catch(() => {
+			if (!cancelled) setAcquiredSource(null)
+		})
+		return () => { cancelled = true }
+	}, [primaryId, secondary, profiles, previewSession])
+	const boundSource = acquiredSource?.primary.id === primaryId &&
+		(acquiredSource?.secondary?.id ?? null) === (secondary?.id ?? null)
+		? acquiredSource : null
 
 	const imageModel = useMemo(() => {
-		if (!primary || boundSource == null) {
+		if (!primary || boundSource == null || !isExportEpochCurrent(boundSource.sourceEpoch)) {
 			return null
 		}
 		const raw = buildMonthExportModel({
 			year,
 			month,
-			primary,
-			secondary,
-			combined: secondary != null,
 			weekStartsOn,
 			weekdayLabels,
-			sourceEpoch: boundSource.sourceEpoch,
+			source: boundSource,
 		})
 		const localized = localizeCalendarExportModel(raw, locale)
 		return {
@@ -163,7 +173,6 @@ export function ShareExportScreen ({ route }: Props) {
 		}
 	}, [
 		primary,
-		secondary,
 		year,
 		month,
 		weekStartsOn,
@@ -213,12 +222,8 @@ export function ShareExportScreen ({ route }: Props) {
 						const created = await createAndShareCalendarPdf({
 							year,
 							month,
-							primary,
-							secondary,
-							combined: secondary != null,
 							weekStartsOn,
 							weekdayLabels,
-							sourceEpoch: boundSource.sourceEpoch,
 							source: boundSource,
 						})
 						epochBox.current = created.exportEpoch
@@ -245,11 +250,7 @@ export function ShareExportScreen ({ route }: Props) {
 						}
 						const created = await createAndShareCalendarIcs(
 							{
-								schedule: primary.schedule,
-								overrides: primary.overrides,
 								range: resolved.range,
-								profileId: primary.id,
-								calendarName: primary.name,
 								formatSummary: (day) =>
 									formatIcsEventSummary(day, locale),
 								formatDescription: (day) =>
@@ -280,7 +281,6 @@ export function ShareExportScreen ({ route }: Props) {
 		format,
 		year,
 		month,
-		secondary,
 		weekStartsOn,
 		weekdayLabels,
 		imageModel,
@@ -442,7 +442,7 @@ export function ShareExportScreen ({ route }: Props) {
 				onPress={() => {
 					void runExport()
 				}}
-				disabled={busy}
+				disabled={busy || !boundSource || !isExportEpochCurrent(boundSource.sourceEpoch)}
 			/>
 			{format === 'ics' ? (
 				<Text style={[styles.hint, { color: colors.textTertiary }]}>

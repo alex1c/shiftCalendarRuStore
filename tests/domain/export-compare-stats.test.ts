@@ -1,3 +1,4 @@
+import { seedExportSource } from '@/tests/export/source-fixture'
 /**
  * B-06 — combined export common-off stats match comparison classifier.
  */
@@ -31,7 +32,7 @@ function profile (name: string, start = '2026-11-01') {
 }
 
 describe('B-06 export comparison statistics', () => {
-	it('does not count mutual sick leave as common scheduled off', () => {
+	it('does not count mutual sick leave as common scheduled off', async () => {
 		let a = profile('A')
 		let b = profile('B')
 		const sickA = validateDayOverride({
@@ -69,12 +70,9 @@ describe('B-06 export comparison statistics', () => {
 		).toBe('mixed_nonwork')
 
 		const model = buildMonthExportModel({
-			primary: a,
-			secondary: b,
 			year: 2026,
 			month: 11,
-			combined: true,
-			sourceEpoch: 0,
+			source: await seedExportSource(a, b)
 		})
 		expect(model.mode).toBe('combined')
 		expect(model.commonOffCount).toBe(

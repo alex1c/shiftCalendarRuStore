@@ -1,3 +1,4 @@
+import { seedExportSource } from '@/tests/export/source-fixture'
 /**
  * Phase 5.9 — export architecture invariants (remaining B-05 P1s).
  * Cases A–H from the Phase 5.9 brief.
@@ -17,7 +18,6 @@ import {
 	requireSchedulePreset,
 } from '@/src/domain'
 import {
-	acquireExportSourceContext,
 	captureCalendarPng,
 	clearAppOwnedExportCacheFiles,
 	createCalendarIcs,
@@ -67,10 +67,10 @@ describe('Phase 5.9 export architecture invariants', () => {
 		fsMock.__resetFsStore()
 		setNativeExportDiscoveryRootsForTests(['external-cache'])
 		jest.clearAllMocks()
-		;(Sharing.isAvailableAsync as jest.Mock).mockResolvedValue(true)
-		;(Sharing.shareAsync as jest.Mock).mockResolvedValue(undefined)
-		;(globalThis as { __fsFailNextMove?: boolean }).__fsFailNextMove = false
-		;(globalThis as { __viewShotUri?: string }).__viewShotUri = undefined
+			; (Sharing.isAvailableAsync as jest.Mock).mockResolvedValue(true)
+			; (Sharing.shareAsync as jest.Mock).mockResolvedValue(undefined)
+			; (globalThis as { __fsFailNextMove?: boolean }).__fsFailNextMove = false
+			; (globalThis as { __viewShotUri?: string }).__viewShotUri = undefined
 	})
 
 	afterEach(() => {
@@ -78,16 +78,15 @@ describe('Phase 5.9 export architecture invariants', () => {
 	})
 
 	it('A: wipe cannot succeed while external PNG from mid-capture wipe remains', async () => {
-		const source = acquireExportSourceContext()
+		const source = (await seedExportSource())
 		const model = buildMonthExportModel({
 			year: 2026,
 			month: 11,
-			primary: profile(),
-			sourceEpoch: source.sourceEpoch,
+			source: source
 		})
 		const externalUri =
 			'external-cache/ReactNative-snapshot-image-midwipe.png'
-		;(globalThis as { __viewShotUri?: string }).__viewShotUri = externalUri
+			; (globalThis as { __viewShotUri?: string }).__viewShotUri = externalUri
 
 		let release!: () => void
 		const gate = new Promise<void>((resolve) => {
@@ -113,7 +112,7 @@ describe('Phase 5.9 export architecture invariants', () => {
 	})
 
 	it('B: wipe cannot succeed while Print PDF from mid-print wipe remains', async () => {
-		const source = acquireExportSourceContext()
+		const source = (await seedExportSource())
 		let release!: () => void
 		const gate = new Promise<void>((resolve) => {
 			release = resolve
@@ -125,9 +124,7 @@ describe('Phase 5.9 export architecture invariants', () => {
 		const printPromise = createCalendarPdf({
 			year: 2026,
 			month: 11,
-			primary: profile(),
-			sourceEpoch: source.sourceEpoch,
-			source,
+			source
 		})
 		await Promise.resolve()
 		await Promise.resolve()
@@ -149,70 +146,34 @@ describe('Phase 5.9 export architecture invariants', () => {
 			createCalendarPdf({
 				year: 2026,
 				month: 11,
-				primary: profile(),
-				sourceEpoch: 0,
 				// @ts-expect-error intentional missing source
-				source: undefined,
+				source: undefined
 			}),
 		).rejects.toThrow('EXPORT_SOURCE_PROVENANCE_REQUIRED')
 
 		await expect(
 			createCalendarIcs({
-				schedule: profile().schedule,
-				overrides: {},
 				range: monthDateRange(2026, 11),
-				profileId: 'x',
-				calendarName: 'x',
 				formatSummary: () => 'x',
 				// @ts-expect-error intentional missing source
-				source: undefined,
+				source: undefined
 			}),
 		).rejects.toThrow('EXPORT_SOURCE_PROVENANCE_REQUIRED')
 	})
 
 	it('D: rebuilt models preserve stale provenance and reject generation', async () => {
-		const source = acquireExportSourceContext()
 		const primary = profile()
-		const secondary = profile('Марина', false)
-		const ordinary = buildMonthExportModel({
-			year: 2026,
-			month: 11,
-			primary,
-			sourceEpoch: source.sourceEpoch,
-		})
-		const comparison = buildMonthExportModel({
-			year: 2026,
-			month: 11,
-			primary,
-			secondary,
-			combined: true,
-			sourceEpoch: source.sourceEpoch,
-		})
+		const secondary = profile('������', false)
+		const ordinarySource = await seedExportSource(primary)
+		const source = await seedExportSource(primary, secondary)
+		const ordinary = buildMonthExportModel({ year: 2026, month: 11, source: ordinarySource })
+		const comparison = buildMonthExportModel({ year: 2026, month: 11, source })
+		expect(comparison.mode).toBe('combined')
 		await clearAllLocalAppData()
-
-		const rebuiltOrdinary = buildMonthExportModel({
-			year: 2026,
-			month: 11,
-			primary,
-			sourceEpoch: ordinary.sourceEpoch,
-		})
-		const rebuiltComparison = buildMonthExportModel({
-			year: 2026,
-			month: 11,
-			primary,
-			secondary,
-			combined: true,
-			sourceEpoch: comparison.sourceEpoch,
-		})
-		expect(rebuiltOrdinary.sourceEpoch).toBe(source.sourceEpoch)
-		expect(rebuiltComparison.sourceEpoch).toBe(source.sourceEpoch)
-
-		await expect(
-			captureCalendarPng({} as never, rebuiltOrdinary),
-		).rejects.toThrow('EXPORT_ABORTED_WIPE')
-		await expect(
-			captureCalendarPng({} as never, rebuiltComparison),
-		).rejects.toThrow('EXPORT_ABORTED_WIPE')
+		for (const model of [ordinary, comparison]) {
+			expect(() => buildMonthExportModel({ year: 2026, month: 11, source: model.source })).toThrow('EXPORT_ABORTED_WIPE')
+			await expect(captureCalendarPng({} as never, { ...model })).rejects.toThrow('EXPORT_ABORTED_WIPE')
+		}
 		expect(captureRef).not.toHaveBeenCalled()
 	})
 
@@ -302,13 +263,11 @@ describe('Phase 5.9 export architecture invariants', () => {
 
 	it('H: normal export from newly acquired post-reset source data', async () => {
 		await clearAllLocalAppData()
-		const source = acquireExportSourceContext()
+		const source = (await seedExportSource())
 		const created = await createCalendarPdf({
 			year: 2026,
 			month: 11,
-			primary: profile(),
-			sourceEpoch: source.sourceEpoch,
-			source,
+			source
 		})
 		expect(new File(created.uri).exists).toBe(true)
 		expect(listOwnedExportUrisForTests().length).toBeGreaterThan(0)

@@ -1,9 +1,9 @@
+import { seedExportSource } from '@/tests/export/source-fixture'
 /**
  * B-05 — export operations cannot publish after a complete wipe.
  */
 
 import {
-	acquireExportSourceContext,
 	createCalendarIcs,
 	resetExportWipeHooksForTests,
 	setExportPauseBeforePublishForTests,
@@ -15,6 +15,7 @@ import {
 	resetLocalDataMutationGateForTests,
 } from '@/src/privacy/local-data-mutation-gate'
 import {
+	buildScheduleProfile,
 	createWorkScheduleFromPreset,
 	monthDateRange,
 	requireSchedulePreset,
@@ -22,19 +23,15 @@ import {
 
 const STAMP = new Date('2026-09-01T12:00:00.000Z')
 
-function sampleIcsInput () {
+async function sampleIcsInput () {
 	const schedule = createWorkScheduleFromPreset({
 		preset: requireSchedulePreset('2-2'),
 		startDate: '2026-09-01',
 		now: STAMP,
 	})
-	const source = acquireExportSourceContext()
+	const source = (await seedExportSource(buildScheduleProfile({ name: 'Test', schedule, accent: 'blue', isPrimary: true })))
 	return {
-		schedule,
-		overrides: {},
 		range: monthDateRange(2026, 9),
-		profileId: 'profile-test',
-		calendarName: 'Test',
 		formatSummary: (day: { shift: { shortName: string } }) =>
 			day.shift.shortName,
 		now: STAMP,
@@ -67,7 +64,7 @@ describe('B-05 export wipe coordination', () => {
 			})
 		})
 
-		await expect(createCalendarIcs(sampleIcsInput())).rejects.toThrow(
+		await expect(createCalendarIcs(await sampleIcsInput())).rejects.toThrow(
 			'EXPORT_ABORTED_WIPE',
 		)
 		// Allow wipe to finish after export aborted and drained.
@@ -78,7 +75,7 @@ describe('B-05 export wipe coordination', () => {
 	})
 
 	it('throws while wipe epoch is already active', async () => {
-		const input = sampleIcsInput()
+		const input = await sampleIcsInput()
 		await beginLocalDataWipe()
 		try {
 			await expect(createCalendarIcs(input)).rejects.toThrow(
@@ -92,7 +89,7 @@ describe('B-05 export wipe coordination', () => {
 	it('allows normal ICS after wipe completes', async () => {
 		const wipe = await clearAllLocalAppData()
 		expect(wipe.ok).toBe(true)
-		const created = await createCalendarIcs(sampleIcsInput())
+		const created = await createCalendarIcs(await sampleIcsInput())
 		expect(created.uri.length).toBeGreaterThan(0)
 		expect(created.ics).toContain('BEGIN:VCALENDAR')
 	})

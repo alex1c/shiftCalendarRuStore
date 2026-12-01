@@ -1,3 +1,4 @@
+import { seedExportSource } from '@/tests/export/source-fixture'
 /**
  * P1-3 — PDF summary rows localize by semantic id, not array index.
  */
@@ -28,12 +29,11 @@ function novemberProfile () {
 }
 
 describe('P1-3 PDF summary semantic ids', () => {
-	it('keeps off-days labeled as days off after EN localization', () => {
+	it('keeps off-days labeled as days off after EN localization', async () => {
 		const model = buildMonthExportModel({
 			year: 2026,
 			month: 11,
-			primary: novemberProfile(),
-			sourceEpoch: 0,
+			source: await seedExportSource(novemberProfile())
 		})
 		const off = model.summaryLines.find((line) => line.id === 'offDays')
 		expect(off).toBeTruthy()
@@ -46,12 +46,11 @@ describe('P1-3 PDF summary semantic ids', () => {
 		expect(night?.label.toLowerCase()).not.toMatch(/night/)
 	})
 
-	it('preserves custom short names that look like built-in letters', () => {
+	it('preserves custom short names that look like built-in letters', async () => {
 		const model = buildMonthExportModel({
 			year: 2026,
 			month: 11,
-			primary: novemberProfile(),
-			sourceEpoch: 0,
+			source: await seedExportSource(novemberProfile())
 		})
 		const withCustom = {
 			...model,
@@ -71,12 +70,11 @@ describe('P1-3 PDF summary semantic ids', () => {
 		expect(custom?.label).toBe('Доплата')
 	})
 
-	it('English work hours use localized units, not Russian ч', () => {
+	it('English work hours use localized units, not Russian ч', async () => {
 		const model = buildMonthExportModel({
 			year: 2026,
 			month: 11,
-			primary: novemberProfile(),
-			sourceEpoch: 0,
+			source: await seedExportSource(novemberProfile())
 		})
 		const hours = model.summaryLines.find((line) => line.id === 'workHours')
 		expect(hours?.quantity.unit).toBe('minutes')
@@ -87,12 +85,11 @@ describe('P1-3 PDF summary semantic ids', () => {
 		expect(enHours?.value.toLowerCase()).toMatch(/h|min|hour/)
 	})
 
-	it('localizes leave-day quantities without Russian plurals', () => {
+	it('localizes leave-day quantities without Russian plurals', async () => {
 		const model = buildMonthExportModel({
 			year: 2026,
 			month: 11,
-			primary: novemberProfile(),
-			sourceEpoch: 0,
+			source: await seedExportSource(novemberProfile())
 		})
 		const withLeave = {
 			...model,
@@ -120,12 +117,11 @@ describe('P1-3 PDF summary semantic ids', () => {
 		expect(sick?.value.toLowerCase()).toMatch(/day/)
 	})
 
-	it('localizes RU/DE/ID summary ids consistently', () => {
+	it('localizes RU/DE/ID summary ids consistently', async () => {
 		const model = buildMonthExportModel({
 			year: 2026,
 			month: 11,
-			primary: novemberProfile(),
-			sourceEpoch: 0,
+			source: await seedExportSource(novemberProfile())
 		})
 		for (const locale of ['ru', 'de', 'id'] as const) {
 			const localized = localizeCalendarExportModel(model, locale)

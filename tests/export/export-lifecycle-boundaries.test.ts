@@ -1,3 +1,4 @@
+import { seedExportSource } from '@/tests/export/source-fixture'
 /**
  * Phase 5.8 — export lifecycle boundary regressions (B-05 remaining P1s).
  * Exercises production services + deletion orchestrator.
@@ -16,7 +17,6 @@ import {
 	requireSchedulePreset,
 } from '@/src/domain'
 import {
-	acquireExportSourceContext,
 	captureCalendarPng,
 	createCalendarIcs,
 	createCalendarPdf,
@@ -63,10 +63,10 @@ describe('Phase 5.8 export lifecycle boundaries', () => {
 		fsMock.__resetFsStore()
 		setUiPreferencesReadBarrierForTests(null)
 		jest.clearAllMocks()
-		;(Sharing.isAvailableAsync as jest.Mock).mockResolvedValue(true)
-		;(Sharing.shareAsync as jest.Mock).mockResolvedValue(undefined)
-		;(globalThis as { __fsFailNextMove?: boolean }).__fsFailNextMove = false
-		;(globalThis as { __viewShotUri?: string }).__viewShotUri = undefined
+			; (Sharing.isAvailableAsync as jest.Mock).mockResolvedValue(true)
+			; (Sharing.shareAsync as jest.Mock).mockResolvedValue(undefined)
+			; (globalThis as { __fsFailNextMove?: boolean }).__fsFailNextMove = false
+			; (globalThis as { __viewShotUri?: string }).__viewShotUri = undefined
 	})
 
 	afterEach(() => {
@@ -76,13 +76,11 @@ describe('Phase 5.8 export lifecycle boundaries', () => {
 
 	describe('P1 PDF preference-loading race', () => {
 		it('does not call shareAsync when wipe completes during readUiPreferences', async () => {
-			const source = acquireExportSourceContext()
+			const source = (await seedExportSource())
 			const created = await createCalendarPdf({
 				year: 2026,
 				month: 11,
-				primary: profile(),
-				sourceEpoch: source.sourceEpoch,
-				source,
+				source
 			})
 
 			let release!: () => void
@@ -112,17 +110,16 @@ describe('Phase 5.8 export lifecycle boundaries', () => {
 		it('cleans external-cache capture source when move fails', async () => {
 			const externalUri =
 				'external-cache/ReactNative-snapshot-image-orphan.png'
-			;(globalThis as { __viewShotUri?: string }).__viewShotUri =
-				externalUri
-			;(globalThis as { __fsFailNextMove?: boolean }).__fsFailNextMove =
-				true
+				; (globalThis as { __viewShotUri?: string }).__viewShotUri =
+					externalUri
+				; (globalThis as { __fsFailNextMove?: boolean }).__fsFailNextMove =
+					true
 
-			const source = acquireExportSourceContext()
+			const source = (await seedExportSource())
 			const model = buildMonthExportModel({
 				year: 2026,
 				month: 11,
-				primary: profile(),
-				sourceEpoch: source.sourceEpoch,
+				source: source
 			})
 
 			await expect(
@@ -160,8 +157,8 @@ describe('Phase 5.8 export lifecycle boundaries', () => {
 				name: 'ReactNative-snapshot-image-internal.png',
 				kind: 'file',
 			})
-			;(globalThis as { __fsFailNextMove?: boolean }).__fsFailNextMove =
-				true
+				; (globalThis as { __fsFailNextMove?: boolean }).__fsFailNextMove =
+					true
 
 			await expect(
 				publishOwnedExportFile({
@@ -175,14 +172,13 @@ describe('Phase 5.8 export lifecycle boundaries', () => {
 		})
 
 		it('normal capture after failed publish still works', async () => {
-			;(globalThis as { __viewShotUri?: string }).__viewShotUri =
+			; (globalThis as { __viewShotUri?: string }).__viewShotUri =
 				'cache/ReactNative-snapshot-image-ok.png'
-			const source = acquireExportSourceContext()
+			const source = (await seedExportSource())
 			const model = buildMonthExportModel({
 				year: 2026,
 				month: 11,
-				primary: profile(),
-				sourceEpoch: source.sourceEpoch,
+				source: source
 			})
 			const created = await captureCalendarPng({} as never, model)
 			expect(new File(created.uri).exists).toBe(true)
@@ -192,16 +188,15 @@ describe('Phase 5.8 export lifecycle boundaries', () => {
 
 	describe('P1 stale preview provenance', () => {
 		it('rejects retained schedule model after wipe (PNG)', async () => {
-			const source = acquireExportSourceContext()
+			const source = (await seedExportSource())
 			const model = buildMonthExportModel({
 				year: 2026,
 				month: 11,
-				primary: profile(),
-				sourceEpoch: source.sourceEpoch,
+				source: source
 			})
 			const staleEpoch = model.sourceEpoch
 			await clearAllLocalAppData()
-			expect(acquireExportSourceContext().sourceEpoch).not.toBe(
+			expect((await seedExportSource()).sourceEpoch).not.toBe(
 				staleEpoch,
 			)
 
@@ -212,7 +207,6 @@ describe('Phase 5.8 export lifecycle boundaries', () => {
 		})
 
 		it('rejects retained comparison model after wipe', async () => {
-			const source = acquireExportSourceContext()
 			const primary = profile()
 			const secondary = buildScheduleProfile({
 				name: 'Марина',
@@ -226,14 +220,13 @@ describe('Phase 5.8 export lifecycle boundaries', () => {
 				isPrimary: false,
 				now: STAMP,
 			})
+			const source = await seedExportSource(primary, secondary)
 			const model = buildMonthExportModel({
 				year: 2026,
 				month: 11,
-				primary,
-				secondary,
-				combined: true,
-				sourceEpoch: source.sourceEpoch,
+				source: source
 			})
+			expect(model.mode).toBe('combined')
 			await clearAllLocalAppData()
 			await expect(
 				captureCalendarPng({} as never, model),
@@ -243,33 +236,27 @@ describe('Phase 5.8 export lifecycle boundaries', () => {
 
 		it('rejects stale PDF generation request', async () => {
 			const primary = profile()
-			const stale = acquireExportSourceContext()
+			const stale = (await seedExportSource(primary))
 			await clearAllLocalAppData()
 			await expect(
 				createCalendarPdf({
 					year: 2026,
 					month: 11,
-					primary,
-					sourceEpoch: stale.sourceEpoch,
-					source: stale,
+					source: stale
 				}),
 			).rejects.toThrow('EXPORT_ABORTED_WIPE')
 		})
 
 		it('rejects stale ICS generation request', async () => {
 			const primary = profile()
-			const stale = acquireExportSourceContext()
+			const stale = (await seedExportSource(primary))
 			await clearAllLocalAppData()
 			await expect(
 				createCalendarIcs({
-					schedule: primary.schedule,
-					overrides: primary.overrides,
 					range: monthDateRange(2026, 11),
-					profileId: primary.id,
-					calendarName: primary.name,
 					formatSummary: (day) => day.shift.shortName,
 					now: STAMP,
-					source: stale,
+					source: stale
 				}),
 			).rejects.toThrow('EXPORT_ABORTED_WIPE')
 		})
@@ -277,13 +264,11 @@ describe('Phase 5.8 export lifecycle boundaries', () => {
 		it('allows fresh export after wipe + re-onboarding stamp', async () => {
 			await clearAllLocalAppData()
 			await clearAllLocalAppData()
-			const source = acquireExportSourceContext()
+			const source = (await seedExportSource())
 			const created = await createCalendarPdf({
 				year: 2026,
 				month: 11,
-				primary: profile(),
-				sourceEpoch: source.sourceEpoch,
-				source,
+				source
 			})
 			expect(new File(created.uri).exists).toBe(true)
 			await shareCalendarPdf(

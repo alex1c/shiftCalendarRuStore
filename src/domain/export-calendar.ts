@@ -17,7 +17,11 @@ import {
 	type EffectiveDay,
 } from './overrides'
 import { compareSchedulesInMonth } from './compare-schedules'
-import { type ScheduleProfile } from './profiles'
+import {
+	assertExportSourceContextCurrent,
+	bindExportModel,
+	type ExportSourceContext,
+} from '@/src/export/export-source-context'
 import {
 	computePeriodStats,
 	type PeriodStats,
@@ -112,6 +116,8 @@ export type CalendarExportModel = {
 	 * generation for a retained stale model after deletion.
 	 */
 	sourceEpoch: number
+	source: ExportSourceContext
+	sourceBinding: object
 }
 
 const CYRILLIC_TO_LATIN: Record<string, string> = {
@@ -316,18 +322,9 @@ function cellFromDay (
 export type BuildMonthExportModelInput = {
 	year: number
 	month: number
-	primary: ScheduleProfile
-	secondary?: ScheduleProfile | null
-	combined?: boolean
-	/** Display week start — does not alter cycle math. Default Monday. */
+	source: ExportSourceContext
 	weekStartsOn?: 0 | 1
-	/** Localized weekday headings; defaults to Monday-first Russian labels. */
 	weekdayLabels?: readonly string[]
-	/**
-	 * Required provenance from an ExportSourceContext acquired while data
-	 * was live. Rebuilding must pass the same epoch — never omit / refresh.
-	 */
-	sourceEpoch: number
 }
 
 /**
@@ -339,16 +336,13 @@ export type BuildMonthExportModelInput = {
 export function buildMonthExportModel (
 	input: BuildMonthExportModelInput,
 ): CalendarExportModel {
-	const { year, month, primary } = input
-	if (
-		typeof input.sourceEpoch !== 'number' ||
-		!Number.isFinite(input.sourceEpoch)
-	) {
+	const { year, month, source } = input
+	assertExportSourceContextCurrent(source)
+	// Reject the old independently supplied data + epoch API at runtime.
+	if ('primary' in input || 'secondary' in input || 'sourceEpoch' in input) {
 		throw new Error('EXPORT_SOURCE_PROVENANCE_REQUIRED')
 	}
-	const sourceEpoch = input.sourceEpoch
-	const secondary =
-		input.combined && input.secondary ? input.secondary : null
+	const { primary, secondary, sourceEpoch } = source
 	const mode: CalendarExportMode = secondary ? 'combined' : 'single'
 	const weekStartsOn = input.weekStartsOn ?? 1
 	const cellsGrid = buildMonthGrid(year, month, weekStartsOn)
@@ -416,6 +410,8 @@ export function buildMonthExportModel (
 			isPrimaryProfile: primary.isPrimary,
 		}),
 		sourceEpoch,
+		source,
+		sourceBinding: bindExportModel(source),
 	}
 }
 

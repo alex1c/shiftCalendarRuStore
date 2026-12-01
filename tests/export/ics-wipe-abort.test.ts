@@ -1,3 +1,4 @@
+import { seedExportSource } from '@/tests/export/source-fixture'
 /**
  * Wipe epoch aborts in-flight ICS generation.
  */
@@ -7,7 +8,6 @@ import {
 	endLocalDataWipe,
 } from '@/src/privacy/local-data-mutation-gate'
 import {
-	acquireExportSourceContext,
 	createCalendarIcs,
 } from '@/src/export'
 import {
@@ -30,18 +30,14 @@ describe('ICS wipe abort', () => {
 			accent: 'blue',
 			isPrimary: true,
 		})
-		const source = acquireExportSourceContext()
+		const source = (await seedExportSource(profile))
 		await beginLocalDataWipe()
 		try {
 			await expect(
 				createCalendarIcs({
-					schedule: profile.schedule,
-					overrides: profile.overrides,
 					range: monthDateRange(2026, 11),
-					profileId: profile.id,
-					calendarName: 'A',
 					formatSummary: (day) => day.shift.shortName,
-					source,
+					source
 				}),
 			).rejects.toThrow('EXPORT_ABORTED_WIPE')
 		} finally {

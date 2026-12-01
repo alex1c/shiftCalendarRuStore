@@ -9,6 +9,7 @@ import {
 	buildCalendarPngFileName,
 	type CalendarExportModel,
 } from '@/src/domain'
+import { assertExportModelSource } from './export-source-context'
 import {
 	assertExportSourceCurrent,
 	deleteExportFileIfPresent,
@@ -40,6 +41,7 @@ export async function captureCalendarPng (
 	viewRef: View,
 	model: CalendarExportModel,
 ): Promise<CreatedCalendarPng> {
+	assertExportModelSource(model)
 	const exportEpoch = resolveExportEpoch(model.sourceEpoch)
 
 	return runGuardedExport(
