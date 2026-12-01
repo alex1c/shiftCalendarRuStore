@@ -6,6 +6,7 @@
 |-------|--------|
 | Branch | `feature/google-play-adaptation` |
 | Expected baseline | `a2be889dbc1ec0ef97c9ad0b8eeb5642f7dfb3fa` |
+| Final SHA | `913c38b74e5016787c4a0b3d82ae61d1e2e8442d` |
 | Codex | **Not invoked** |
 | F3 implementation | **Deferred** |
 | F4 ads activation | **Parallel / separate** — not enabled here |
