@@ -1,0 +1,136 @@
+﻿--------- beginning of system
+12-01 18:35:28.805 20715 20715 V Configuration: Updating configuration, locales updated from [] to [ru_RU]
+12-01 18:35:28.865 20715 20715 D ResourcesManagerExtImpl: applyConfigurationToAppResourcesLocked app.getDisplayId() return callback.displayId:-1
+12-01 18:35:29.058 20715 20715 D ResourcesManagerExtImpl: applyConfigurationToAppResourcesLocked app.getDisplayId() return callback.displayId:0
+12-01 18:35:29.060 20715 20756 I DisplayManager: Choreographer implicitly registered for the refresh rate.
+12-01 18:35:29.123 20715 20715 D OplusPredictiveBackController: should not HookOnBackInvokedCallbackEnabled for application com.calculatorplatform.shiftcalendar.MainActivity@3507948 hasOnBackInvokedCallBackEnabled
+12-01 18:35:29.175 20715 20715 D ActivityThread: ComponentInfo{com.calculatorplatform.shiftcalendar.qa/com.calculatorplatform.shiftcalendar.MainActivity} checkFinished=false 2
+12-01 18:35:29.175 20715 20715 D ResourcesManagerExtImpl: applyConfigurationToAppResourcesLocked app.getDisplayId() return callback.displayId:0
+12-01 18:35:29.184 20715 20715 D OplusInputMethodUtil: init sDebug to false, init sDebugIme to false, init sAlwaysOn to false
+12-01 18:35:29.184 20715 20715 D OplusInputMethodUtil: updateDebugToClass InputMethodManager.DEBUG = false
+12-01 18:35:29.184 20715 20715 D OplusInputMethodUtil: updateDebugToClass ImeFocusController.DEBUG = false
+12-01 18:35:29.184 20715 20715 D OplusInputMethodUtil: updateDebugToClass OnBackInvokedDispatcher.DEBUG = false
+12-01 18:35:29.184 20715 20715 D OplusInputMethodUtil: updateDebugToClass InsetsController.DEBUG = false
+12-01 18:35:29.184 20715 20715 D OplusInputMethodUtil: updateDebugToClass BaseInputConnection.DEBUG = false
+12-01 18:35:29.264 20715 20715 D ResourcesManagerExtImpl: applyConfigurationToAppResourcesLocked app.getDisplayId() return callback.displayId:0
+12-01 18:35:29.286 20715 20715 D VRI[MainActivity]: relayoutWindow result, sizeChanged:true, surfaceControlChanged:true, transformHintChanged:false, mSurfaceSize:Point(1080, 2400), mLastSurfaceSize:Point(0, 0), mWidth:-1, mHeight:-1, requestedWidth:1080, requestedHeight:2400, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:true, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2400] display=[0,0][1080,2400] parentFrame=[0,0][0,0]}, relayoutAsync:false, mSyncSeqId:0
+12-01 18:35:29.286 20715 20715 W VRI[MainActivity]: updateBlastSurfaceIfNeeded, surfaceSize:Point(1080, 2400), lastSurfaceSize:Point(0, 0), format:-1, blastBufferQueue:null
+12-01 18:35:29.296 20715 20715 W VRI[MainActivity]: handleResized, msg:, frameChanged:false, configChanged:false, displayChanged:false, attachedFrameChanged:false, compatScaleChanged:false, pendingDragResizing=false
+12-01 18:35:29.678 20715 20802 E OplusCustomizeRestrictionManager: sInstance is null, start a new sInstance
+12-01 18:35:30.180 20715 20715 D VRI[MainActivity]: relayoutWindow result, sizeChanged:false, surfaceControlChanged:false, transformHintChanged:false, mSurfaceSize:Point(1080, 2400), mLastSurfaceSize:Point(1080, 2400), mWidth:1080, mHeight:2400, requestedWidth:1080, requestedHeight:2400, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:true, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2400] display=[0,0][1080,2400] parentFrame=[0,0][1080,2400]}, relayoutAsync:true, mSyncSeqId:0
+12-01 18:35:30.180 20715 20715 W VRI[MainActivity]: updateBlastSurfaceIfNeeded, surfaceSize:Point(1080, 2400), lastSurfaceSize:Point(1080, 2400), format:-1, blastBufferQueue:android.graphics.BLASTBufferQueue@83b33c3
+--------- beginning of main
+12-01 18:35:30.545 20715 20715 V TextView: notifyAutoFillManagerAfterTextChanged
+12-01 18:35:30.545 20715 20715 V AutofillManager: notifyValueChanged(1073741824): ignoring on state UNKNOWN
+12-01 18:35:30.551 20715 20802 V TextView: notifyAutoFillManagerAfterTextChanged
+12-01 18:35:30.551 20715 20802 V AutofillManager: notifyValueChanged(1073741825): ignoring on state UNKNOWN
+12-01 18:35:30.558 20715 20715 V TextView: notifyAutoFillManagerAfterTextChanged
+12-01 18:35:30.558 20715 20715 V AutofillManager: notifyValueChanged(1073741824): ignoring on state UNKNOWN
+12-01 18:35:30.560 20715 20802 V TextView: notifyAutoFillManagerAfterTextChanged
+12-01 18:35:30.560 20715 20802 V AutofillManager: notifyValueChanged(1073741825): ignoring on state UNKNOWN
+12-01 18:35:30.584 20715 20715 D ScrollOptimizationHelper: can't find the config file for optimizaiton
+12-01 18:35:30.584 20715 20715 D ScrollOptimizationHelper: will not debug for debug is false
+12-01 18:35:30.604 20715 20715 D WindowOnBackDispatcher:  predictive settings is disabled for com.calculatorplatform.shiftcalendar.qa
+12-01 18:35:30.604 20715 20715 D WindowOnBackDispatcher:  predictive settings is disabled for com.calculatorplatform.shiftcalendar.qa
+12-01 18:35:30.604 20715 20715 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-01 18:35:30.604 20715 20715 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-01 18:35:30.606 20715 20715 D WindowManager: Add to mViews: com.android.internal.policy.DecorView{23a13a7 V.E...... R.....I. 0,0-0,0 alpha=1.0 viewInfo = }[MainActivity],pkg= com.calculatorplatform.shiftcalendar.qa
+12-01 18:35:30.606 20715 20756 D skia    : setRusSupported enable 0
+12-01 18:35:30.618 20715 20715 D ViewRootImplExtImpl: onDisplayChanged -1 for VRI android.view.ViewRootImpl@90db0f2
+12-01 18:35:30.633 20715 20715 E OplusBracketLog: [OplusViewMirrorManager] updateHostViewRootIfNeeded, not support android.view.ViewRootImpl@90db0f2
+12-01 18:35:30.635 20715 20715 D WindowOnBackDispatcher:  predictive settings is disabled for com.calculatorplatform.shiftcalendar.qa
+12-01 18:35:30.635 20715 20715 D WindowOnBackDispatcher:  predictive settings is disabled for com.calculatorplatform.shiftcalendar.qa
+12-01 18:35:30.636 20715 20715 D ViewRootImplExtImpl: wrapConfigInfoIntoFlags rotation=0, smallestScreenWidthDp=0, residentWS=false, scenario=0, bounds=Rect(0, 0 - 1080, 2400), relayoutAsync=false, flags=0, newFlags=1258291200, title=com.calculatorplatform.shiftcalendar.qa/com.calculatorplatform.shiftcalendar.MainActivity
+12-01 18:35:30.651 20715 20715 W VRI[MainActivity]: updateBlastSurfaceIfNeeded, surfaceSize:Point(1080, 2400), lastSurfaceSize:Point(0, 0), format:-2, blastBufferQueue:null
+12-01 18:35:30.651 20715 20715 D BufferQueueConsumer: [](id:50eb00000001,api:0,p:-1,c:20715) connect: controlledByApp=false
+12-01 18:35:30.651 20715 20715 D BufferQueueConsumer: [VRI[MainActivity]#1(BLAST Consumer)1](id:50eb00000001,api:0,p:-1,c:20715) setMaxAcquiredBufferCount: 2
+12-01 18:35:30.654 20715 20756 D HWUI    : createSurface new attribs array
+12-01 18:35:30.654 20715 20756 D libEGL  : this is from skia gles
+12-01 18:35:30.654 20715 20756 D BufferQueueProducer: [VRI[MainActivity]#1(BLAST Consumer)1](id:50eb00000001,api:1,p:20715,c:20715) connect: api=1 producerControlledByApp=true
+12-01 18:35:30.655 20715 20715 I SurfaceControl:  setExtendedRangeBrightness sc=Surface(name=com.calculatorplatform.shiftcalendar.qa/com.calculatorplatform.shiftcalendar.MainActivity)/@0xbd69fb2,currentBufferRatio=1.0,desiredRatio=1.0
+12-01 18:35:30.756 20715 20756 D BLASTBufferQueue: [VRI[MainActivity]#1](f:0,a:1) acquireNextBufferLocked size=1080x2400 mFrameNumber=1 applyTransaction=true mTimestamp=471314670120363(auto) mPendingTransactions.size=0 graphicBufferId=88970247536644 transform=0
+12-01 18:35:30.756 20715 20756 D VRI[MainActivity]: Received frameCommittedCallback lastAttemptedDrawFrameNum=1 didProduceBuffer=true syncBuffer=false
+12-01 18:35:30.756 20715 20715 D VRI[MainActivity]: draw finished. seqId=0
+12-01 18:35:30.759 20715 20715 D VRI[MainActivity]: onFocusEvent false
+12-01 18:35:30.780 20715 20715 D ViewRootImplExtImpl: wrapConfigInfoIntoFlags rotation=0, smallestScreenWidthDp=360, residentWS=false, scenario=0, bounds=Rect(0, 0 - 1080, 2400), relayoutAsync=true, flags=0, newFlags=1258302720, title=com.calculatorplatform.shiftcalendar.qa/com.calculatorplatform.shiftcalendar.MainActivity
+12-01 18:35:30.781 20715 20715 W VRI[MainActivity]: updateBlastSurfaceIfNeeded, surfaceSize:Point(1080, 2400), lastSurfaceSize:Point(1080, 2400), format:-2, blastBufferQueue:android.graphics.BLASTBufferQueue@57f3775
+12-01 18:35:30.782 20715 20715 I SurfaceControl:  setExtendedRangeBrightness sc=Surface(name=com.calculatorplatform.shiftcalendar.qa/com.calculatorplatform.shiftcalendar.MainActivity)/@0xbd69fb2,currentBufferRatio=1.0,desiredRatio=1.0
+12-01 18:35:30.786 20715 20715 W VRI[MainActivity]: handleResized, msg:, frameChanged:false, configChanged:false, displayChanged:false, attachedFrameChanged:false, compatScaleChanged:false, pendingDragResizing=false
+12-01 18:35:30.798 20715 20756 D VRI[MainActivity]: Received frameCommittedCallback lastAttemptedDrawFrameNum=3 didProduceBuffer=true syncBuffer=false
+12-01 18:35:30.799 20715 20715 D VRI[MainActivity]: draw finished. seqId=0
+12-01 18:35:30.831 20715 20802 V TextView: notifyAutoFillManagerAfterTextChanged
+12-01 18:35:30.831 20715 20802 V AutofillManager: notifyValueChanged(1073741826): ignoring on state UNKNOWN
+12-01 18:35:30.844 20715 20715 V TextView: notifyAutoFillManagerAfterTextChanged
+12-01 18:35:30.844 20715 20715 V AutofillManager: notifyValueChanged(1073741827): ignoring on state UNKNOWN
+12-01 18:35:30.846 20715 20715 V TextView: notifyAutoFillManagerAfterTextChanged
+12-01 18:35:30.846 20715 20715 V AutofillManager: notifyValueChanged(1073741827): ignoring on state UNKNOWN
+12-01 18:35:30.848 20715 20715 V TextView: notifyAutoFillManagerAfterTextChanged
+12-01 18:35:30.848 20715 20715 V AutofillManager: notifyValueChanged(1073741827): ignoring on state UNKNOWN
+12-01 18:35:30.848 20715 20715 V TextView: notifyAutoFillManagerAfterTextChanged
+12-01 18:35:30.848 20715 20715 V AutofillManager: notifyValueChanged(1073741827): ignoring on state UNKNOWN
+12-01 18:35:30.852 20715 20715 V TextView: notifyAutoFillManagerAfterTextChanged
+12-01 18:35:30.852 20715 20715 V AutofillManager: notifyValueChanged(1073741827): ignoring on state UNKNOWN
+12-01 18:35:30.854 20715 20715 D VRI[MainActivity]: onFocusEvent true
+12-01 18:35:30.858 20715 20715 D InsetsController: hide(ime(), fromIme=false)
+12-01 18:35:30.858 20715 20715 I ImeTracker: com.calculatorplatform.shiftcalendar.qa:963b25c6: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-01 18:35:31.072 20715 20715 V TextView: notifyAutoFillManagerAfterTextChanged
+12-01 18:35:31.072 20715 20715 V AutofillManager: notifyValueChanged(1073741827): ignoring on state UNKNOWN
+12-01 18:35:31.099 20715 20715 V TextView: notifyAutoFillManagerAfterTextChanged
+12-01 18:35:31.099 20715 20715 V AutofillManager: notifyValueChanged(1073741827): ignoring on state UNKNOWN
+12-01 18:35:31.793 20715 20730 D OplusScrollToTopManager: com.calculatorplatform.shiftcalendar.qa/com.calculatorplatform.shiftcalendar.MainActivity,This com.android.internal.policy.DecorView{539ffb5 V.E...... R....... 0,0-1080,2400 aid=0 alpha=1.0 viewInfo = }[MainActivity] change focus to false
+12-01 18:35:31.855 20715 20730 D OplusScrollToTopManager: com.calculatorplatform.shiftcalendar.qa/com.calculatorplatform.shiftcalendar.MainActivity,This com.android.internal.policy.DecorView{23a13a7 V.E...... R....... 0,0-1080,2400 aid=1073741828 alpha=1.0 viewInfo = }[MainActivity] change focus to true
+12-01 18:35:35.253 20715 21279 D ProfileInstaller: Installing profile for com.calculatorplatform.shiftcalendar.qa
+12-01 18:35:40.828 20715 20715 E IJankManager: slideSceneEnd unknown scene 1000 mScene:-1
+12-01 18:35:40.828 20715 20715 V AutofillManager: requestHideFillUi(null): anchor = null
+12-01 18:35:40.833 20715 20715 D OplusSystemUINavigationGestureExtImpl: regionString = null
+12-01 18:35:40.834 20715 20715 D ViewExtract: [OplusViewExtractManager] OplusViewExtractManager init com.calculatorplatform.shiftcalendar.qa
+12-01 18:35:40.838 20715 20730 D OplusSystemUINavigationGestureExtImpl: regionString = null
+12-01 18:35:40.841 20715 20715 D OplusInputMethodManagerInternal: get inputMethodManager extension: com.android.internal.view.IInputMethodManager$Stub$Proxy@ffee255
+12-01 18:35:40.843 20715 20715 D OplusViewDragTouchViewHelper: dispatchTouchView action = 1
+12-01 18:35:40.844 20715 20715 D ViewRootImplExtImpl: the up motion event handled by client, just return
+12-01 18:35:40.876 20715 20715 D OplusScrollToTopManager: com.calculatorplatform.shiftcalendar.qa/com.calculatorplatform.shiftcalendar.MainActivity,window dying
+12-01 18:35:40.876 20715 20715 D OplusScrollToTopManager: com.calculatorplatform.shiftcalendar.qa/com.calculatorplatform.shiftcalendar.MainActivity,unregisterSystemUIBroadcastReceiver 
+12-01 18:35:40.876 20715 20715 D OplusScrollToTopManager: com.calculatorplatform.shiftcalendar.qa/com.calculatorplatform.shiftcalendar.MainActivity, unregisterSystemUIBroadcastReceiver failed java.lang.IllegalArgumentException: Receiver not registered: android.view.OplusScrollToTopManager$2@9126c2
+12-01 18:35:40.876 20715 20715 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$ExternalSyntheticLambda13@44e3726
+12-01 18:35:40.877 20715 20715 D HWUI    : RenderProxy::destroy: this=0xb4000070ed3e9e00, mContext=0xb4000070c6552580
+12-01 18:35:40.877 20715 20756 D HWUI    : SkiaOpenGLPipeline::setSurface: this=0xb4000070c64505c0, surface=NULL
+12-01 18:35:40.878 20715 20756 D BufferQueueProducer: [VRI[MainActivity]#1(BLAST Consumer)1](id:50eb00000001,api:1,p:20715,c:20715) disconnect: api 1
+12-01 18:35:40.879 20715 20715 D BLASTBufferQueue: [VRI[MainActivity]#1](f:0,a:2) destructor()
+12-01 18:35:40.879 20715 20715 D BufferQueueConsumer: [VRI[MainActivity]#1(BLAST Consumer)1](id:50eb00000001,api:0,p:-1,c:20715) disconnect
+12-01 18:35:40.913 20715 20921 I AppMetrica: AppMetrica [339-IAA-CDE-1] Initializing of AppMetrica, Release type, Version 8.5.1, API Level 116, Dated 13.08.2026.
+12-01 18:35:40.917 20715 20743 W AudioCapabilities: Unsupported mediaType audio/alac
+12-01 18:35:40.917 20715 20743 W AudioCapabilities: Unsupported mediaType audio/x-ape
+12-01 18:35:40.917 20715 20743 W AudioCapabilities: Unsupported mediaType audio/evrc
+12-01 18:35:40.918 20715 20743 W AudioCapabilities: Unsupported mediaType audio/qcelp
+12-01 18:35:40.918 20715 20743 W AudioCapabilities: Unsupported mediaType audio/dsd
+12-01 18:35:40.918 20715 20743 W AudioCapabilities: Unsupported mediaType audio/amr-wb-plus
+12-01 18:35:40.918 20715 20743 W AudioCapabilities: Unsupported mediaType audio/x-ms-wma
+12-01 18:35:40.919 20715 20743 W AudioCapabilities: Unsupported mediaType audio/evrc
+12-01 18:35:40.919 20715 20743 W AudioCapabilities: Unsupported mediaType audio/qcelp
+12-01 18:35:40.919 20715 20743 W AudioCapabilities: Unsupported mediaType audio/alac
+12-01 18:35:40.919 20715 20743 W AudioCapabilities: Unsupported mediaType audio/x-ape
+12-01 18:35:40.931 20715 20715 D VRI[MainActivity]: onFocusEvent true
+12-01 18:35:40.932 20715 20743 W VideoCapabilities: Unsupported mime image/vnd.android.heic
+12-01 18:35:40.936 20715 20715 D InsetsController: hide(ime(), fromIme=false)
+12-01 18:35:40.936 20715 20715 I ImeTracker: com.calculatorplatform.shiftcalendar.qa:24a2176f: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-01 18:35:40.948 20715 20743 W AudioCapabilities: Unsupported mime audio/alac
+12-01 18:35:40.949 20715 20743 W AudioCapabilities: Unsupported mime audio/x-ape
+12-01 18:35:40.949 20715 20743 W AudioCapabilities: Unsupported mime audio/evrc
+12-01 18:35:40.949 20715 20743 W AudioCapabilities: Unsupported mime audio/qcelp
+12-01 18:35:40.949 20715 20743 W AudioCapabilities: Unsupported mime audio/dsd
+12-01 18:35:40.949 20715 20743 W AudioCapabilities: Unsupported mime audio/amr-wb-plus
+12-01 18:35:40.949 20715 20743 W AudioCapabilities: Unsupported mime audio/x-ms-wma
+12-01 18:35:40.949 20715 20743 W AudioCapabilities: Unsupported mime audio/evrc
+12-01 18:35:40.949 20715 20743 W AudioCapabilities: Unsupported mime audio/qcelp
+12-01 18:35:40.949 20715 20743 W AudioCapabilities: Unsupported mime audio/alac
+12-01 18:35:40.949 20715 20743 W AudioCapabilities: Unsupported mime audio/x-ape
+12-01 18:35:40.954 20715 20743 W VideoCapabilities: Unsupported mime image/vnd.android.heic
+12-01 18:35:40.954 20715 20743 W VideoCapabilities: Unsupported mime image/vnd.android.heic
+12-01 18:35:41.005 20715 20921 I AppMetrica: AppMetrica [339-IAA-CDE-1] Activate AppMetrica in anonymous mode
+12-01 18:35:41.009 20715 20921 I AppMetrica: AppMetrica [339-IAA-CDE-1] Activate reporter with APIKey 20799a27-xxxx-xxxx-xxxx-xxxxxxxx4180
+12-01 18:35:41.074 20715 21951 E SQLiteLog: (1) no such table: binary_data in "SELECT * FROM binary_data WHERE data_key = ?"
+12-01 18:35:41.161 20715 20921 I AppMetrica: AppMetrica [339-IAA-CDE-1] Activate reporter with APIKey 478cb909-xxxx-xxxx-xxxx-xxxxxxxx9f93
+12-01 18:35:41.627 20715 20742 I YandexAds: [Integration] Yandex Mobile Ads 8.7.0 initialized successfully
+12-01 18:35:41.933 20715 20730 D OplusScrollToTopManager: com.calculatorplatform.shiftcalendar.qa/com.calculatorplatform.shiftcalendar.MainActivity,This com.android.internal.policy.DecorView{539ffb5 V.E...... R....... 0,0-1080,2400 aid=0 alpha=1.0 viewInfo = }[MainActivity] change focus to true
+12-01 18:35:42.175 20715 21963 I AppMetrica: AppMetrica-Attribution [362-IAA-STE-11] Update distribution data: ClidsInfo(chosen=Candidate(clids=null, source=UNDEFINED), candidates=[]) -> ClidsInfo(chosen=Candidate(clids=null, source=APP), candidates=[Candidate(clids=null, source=APP)])
+12-01 18:35:42.178 20715 21963 I AppMetrica: AppMetrica-Attribution [362-IAA-STE-11] Satellite content provider with clids was not found.

@@ -1,0 +1,8 @@
+﻿demoCreativeVisible=YES ([DEMO AD] banner)
+sdkInit=Yandex Mobile Ads 8.7.0 initialized successfully
+bannerIntegration=Ad type banner was integrated successfully
+adLoadedEvent=YandexBannerView onAdLoaded (BridgelessReactContext noise present)
+expectedConsentApi=setUserConsent(false) after UNKNOWN notice ack (release APK has no JS console proof; policy/code path)
+egress=RU 188.134.88.66 (no VPN)
+productionPreserved=1.0.1 / 2026-10-20
+noticeUi=YES (Реклама и аналитика → Продолжить)

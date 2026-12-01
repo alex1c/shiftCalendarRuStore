@@ -1,0 +1,5 @@
+﻿12-01 18:42:47.183   518   539 I YandexAds: [Integration] Yandex Mobile Ads 8.7.0 initialized successfully
+12-01 18:43:22.910   518   518 I YandexAds: [Integration] Ad type banner was integrated successfully
+12-01 18:43:22.926   518   518 E unknown:BridgelessReactContext: 	at com.yandexmobileads.common.EventEmitter.receiveEvent(EventEmitter.kt:26)
+12-01 18:43:22.926   518   518 E unknown:BridgelessReactContext: 	at com.yandexmobileads.banner.YandexBannerView$AdEventListener.onAdLoaded(YandexBannerView.kt:138)
+12-01 18:43:22.926   518   518 E unknown:BridgelessReactContext: 	at yads.cc6.onAdLoaded(SourceFile:1)

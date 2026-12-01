@@ -1,0 +1,1 @@
+﻿RuStore STANDARD → setUserConsent(true) after notice ack

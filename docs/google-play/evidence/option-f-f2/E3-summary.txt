@@ -1,0 +1,8 @@
+﻿egress=DE Berlin 31.70.109.221
+consentUi=YES Разрешить оба
+expectedConsentApi=setUserConsent(true) after ads grant (policy)
+yandexAdsInit=YES 8.7.0
+bannerIntegration=YES
+adLoadedEvent=onAdLoaded YES
+demoCreativeVisible=YES [DEMO AD]
+productionPreserved=1.0.1

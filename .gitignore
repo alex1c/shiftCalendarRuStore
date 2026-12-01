@@ -55,6 +55,13 @@ dist-smoke/
 # Internal QA APKs / large native artifacts (keep docs evidence screenshots only)
 release-artifacts/qa/*.apk
 release-artifacts/qa/*.aab
+release-artifacts/*.aab
+release-artifacts/store-listing/
 tmp/qa-*/
+tmp/
+tmp-*/
 *.apk
 !docs/google-play/evidence/**/*.png
+
+# Local Expo module build outputs (never commit)
+modules/*/android/build/

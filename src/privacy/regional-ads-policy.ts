@@ -195,12 +195,30 @@ export function readExplicitPrivacyRegionFromEnv (
 /**
  * F2 QA flag — enables serve-after-personalization-refuse for CONSENT_REQUIRED.
  * Never treat as production legal approval; fill ≠ compliance.
+ *
+ * Resolution order (mirrors privacy region):
+ * 1. Optional `env` argument (Jest isolation)
+ * 2. `process.env.EXPO_PUBLIC_ADS_NPA_AFTER_REFUSE`
+ * 3. Embedded `expo.extra.adsNpaAfterRefuse` from app.config.ts
  */
 export function readNpaAfterRefuseQaEnabled (
 	env?: NodeJS.ProcessEnv,
 ): boolean {
-	const source = env ?? process.env
-	return source.EXPO_PUBLIC_ADS_NPA_AFTER_REFUSE === '1'
+	if (env) {
+		return env.EXPO_PUBLIC_ADS_NPA_AFTER_REFUSE === '1'
+	}
+	if (process.env.EXPO_PUBLIC_ADS_NPA_AFTER_REFUSE === '1') {
+		return true
+	}
+	try {
+		// eslint-disable-next-line @typescript-eslint/no-require-imports
+		const Constants = require('expo-constants').default as {
+			expoConfig?: { extra?: { adsNpaAfterRefuse?: string } }
+		}
+		return Constants.expoConfig?.extra?.adsNpaAfterRefuse === '1'
+	} catch {
+		return false
+	}
 }
 
 /**

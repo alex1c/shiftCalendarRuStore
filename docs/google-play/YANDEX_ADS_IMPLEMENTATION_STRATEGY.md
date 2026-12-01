@@ -1,10 +1,10 @@
 # Yandex Mobile Ads — commercially effective compliant strategy
 
-**Status:** **Option F approved** for F1 implementation + F2 QA (2026-12-01). Production activation still gated on F2 review.  
+**Status:** **Option F approved** — F1 landed · F2 OPPO QA accepted · F3 **deferred** · F4 activation **parallel** to store prep.  
 **Date:** 2026-12-01  
 **SDK:** Yandex Mobile Ads **8.7.0**  
-**Production Google Play ads:** **remain disabled** until F2 results and privacy requirements are reviewed.  
-**F3:** free country signal — **investigation only** (no UMP / no paid GeoIP / no GPS).  
+**Production Google Play ads:** **remain disabled** until explicit F4 owner flip.  
+**F3:** free country signal — **investigation + proposal done** (`OPTION_F_F3_COUNTRY_SIGNAL.md`); **not integrated**; not required for Play publish.  
 **Not legal advice.**
 
 ## Goal
@@ -111,5 +111,7 @@ Remain **independent**. Do not bundle analytics opt-in into monetization notice.
 - [x] Owner authorizes **F1** code + **F2** preparation  
 
 F1 landed in `regional-ads-policy.ts` (UNKNOWN notice + `setUserConsent(false)` default).  
-F2 procedure: `OPTION_F_F2_OPPO_QA.md`. F3 notes: `OPTION_F_F3_COUNTRY_SIGNAL.md`.  
-Production Play ads stay **off** until F2 + privacy review.
+F2 OPPO QA accepted (RU + DE): `PHASE_OPTION_F_F2_REPORT.md`.  
+F3 proposal: `PHASE_OPTION_F_F3_REPORT.md` / `OPTION_F_F3_COUNTRY_SIGNAL.md` — **deferred** (Phase 7).  
+Production Play ads stay **off** until F4 owner monetization gate (F3 not required).  
+Phase 7 freezes features and prepares ASO / store assets / signing instructions.

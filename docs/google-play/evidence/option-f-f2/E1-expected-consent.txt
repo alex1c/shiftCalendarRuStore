@@ -1,0 +1,1 @@
+﻿EEA refuse + NPA flag off → no MobileAds initialize / no ad requests

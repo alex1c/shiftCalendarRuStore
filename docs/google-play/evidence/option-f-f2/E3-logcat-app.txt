@@ -1,0 +1,92 @@
+﻿--------- beginning of system
+12-01 18:41:57.019   518   518 V Configuration: Updating configuration, locales updated from [] to [ru_RU]
+12-01 18:41:57.071   518   518 D ResourcesManagerExtImpl: applyConfigurationToAppResourcesLocked app.getDisplayId() return callback.displayId:-1
+12-01 18:41:57.257   518   518 D ResourcesManagerExtImpl: applyConfigurationToAppResourcesLocked app.getDisplayId() return callback.displayId:0
+12-01 18:41:57.257   518   549 I DisplayManager: Choreographer implicitly registered for the refresh rate.
+12-01 18:41:57.311   518   518 D OplusPredictiveBackController: should not HookOnBackInvokedCallbackEnabled for application com.calculatorplatform.shiftcalendar.MainActivity@3507948 hasOnBackInvokedCallBackEnabled
+12-01 18:41:57.364   518   518 D ActivityThread: ComponentInfo{com.calculatorplatform.shiftcalendar.qa/com.calculatorplatform.shiftcalendar.MainActivity} checkFinished=false 2
+12-01 18:41:57.364   518   518 D ResourcesManagerExtImpl: applyConfigurationToAppResourcesLocked app.getDisplayId() return callback.displayId:0
+12-01 18:41:57.371   518   518 D OplusInputMethodUtil: init sDebug to false, init sDebugIme to false, init sAlwaysOn to false
+12-01 18:41:57.371   518   518 D OplusInputMethodUtil: updateDebugToClass InputMethodManager.DEBUG = false
+12-01 18:41:57.371   518   518 D OplusInputMethodUtil: updateDebugToClass ImeFocusController.DEBUG = false
+12-01 18:41:57.372   518   518 D OplusInputMethodUtil: updateDebugToClass OnBackInvokedDispatcher.DEBUG = false
+12-01 18:41:57.372   518   518 D OplusInputMethodUtil: updateDebugToClass InsetsController.DEBUG = false
+12-01 18:41:57.372   518   518 D OplusInputMethodUtil: updateDebugToClass BaseInputConnection.DEBUG = false
+12-01 18:41:57.403   518   518 D ResourcesManagerExtImpl: applyConfigurationToAppResourcesLocked app.getDisplayId() return callback.displayId:0
+12-01 18:41:57.422   518   518 D VRI[MainActivity]: relayoutWindow result, sizeChanged:true, surfaceControlChanged:true, transformHintChanged:false, mSurfaceSize:Point(1080, 2400), mLastSurfaceSize:Point(0, 0), mWidth:-1, mHeight:-1, requestedWidth:1080, requestedHeight:2400, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:true, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2400] display=[0,0][1080,2400] parentFrame=[0,0][0,0]}, relayoutAsync:false, mSyncSeqId:0
+12-01 18:41:57.422   518   518 W VRI[MainActivity]: updateBlastSurfaceIfNeeded, surfaceSize:Point(1080, 2400), lastSurfaceSize:Point(0, 0), format:-1, blastBufferQueue:null
+12-01 18:41:57.431   518   518 W VRI[MainActivity]: handleResized, msg:, frameChanged:false, configChanged:false, displayChanged:false, attachedFrameChanged:false, compatScaleChanged:false, pendingDragResizing=false
+12-01 18:41:58.183   518   562 E OplusCustomizeRestrictionManager: sInstance is null, start a new sInstance
+12-01 18:41:58.846   518   518 D VRI[MainActivity]: relayoutWindow result, sizeChanged:false, surfaceControlChanged:false, transformHintChanged:false, mSurfaceSize:Point(1080, 2400), mLastSurfaceSize:Point(1080, 2400), mWidth:1080, mHeight:2400, requestedWidth:1080, requestedHeight:2400, transformHint:0, installOrientation:0, displayRotation:0, isSurfaceValid:true, attr.flag:-2122252032, tmpFrames:ClientWindowFrames{frame=[0,0][1080,2400] display=[0,0][1080,2400] parentFrame=[0,0][1080,2400]}, relayoutAsync:true, mSyncSeqId:0
+12-01 18:41:58.846   518   518 W VRI[MainActivity]: updateBlastSurfaceIfNeeded, surfaceSize:Point(1080, 2400), lastSurfaceSize:Point(1080, 2400), format:-1, blastBufferQueue:android.graphics.BLASTBufferQueue@bdec4b1
+12-01 18:41:59.184   518   518 W VRI[MainActivity]: updateBlastSurfaceIfNeeded, surfaceSize:Point(1080, 2400), lastSurfaceSize:Point(0, 0), format:-2, blastBufferQueue:null
+12-01 18:41:59.243   518   518 W VRI[MainActivity]: handleResized, msg:, frameChanged:false, configChanged:false, displayChanged:false, attachedFrameChanged:false, compatScaleChanged:false, pendingDragResizing=false
+12-01 18:41:59.248   518   518 W VRI[MainActivity]: updateBlastSurfaceIfNeeded, surfaceSize:Point(1080, 2400), lastSurfaceSize:Point(1080, 2400), format:-2, blastBufferQueue:android.graphics.BLASTBufferQueue@3f13cc5
+--------- beginning of main
+12-01 18:42:03.092   518  1351 D ProfileInstaller: Installing profile for com.calculatorplatform.shiftcalendar.qa
+12-01 18:42:41.358   518   518 E IJankManager: slideSceneEnd unknown scene 1000 mScene:-1
+12-01 18:42:41.359   518   518 V AutofillManager: requestHideFillUi(null): anchor = null
+12-01 18:42:41.363   518   518 D OplusSystemUINavigationGestureExtImpl: regionString = null
+12-01 18:42:41.364   518   518 D ViewExtract: [OplusViewExtractManager] OplusViewExtractManager init com.calculatorplatform.shiftcalendar.qa
+12-01 18:42:41.364   518   536 D OplusSystemUINavigationGestureExtImpl: regionString = null
+12-01 18:42:41.654   518   518 D OplusInputMethodManagerInternal: get inputMethodManager extension: com.android.internal.view.IInputMethodManager$Stub$Proxy@5e763d2
+12-01 18:42:41.655   518   518 D OplusViewDebugManager: OplusViewDebugManager Constructor android.view.debug.OplusViewDebugManager@b45ba0 [mHasViewDebugProperty true] [mHasMsgDebugProperty false] [DEBUG false] [EXTRAINFOENABLE false] [LIGHT_OS true]
+12-01 18:42:41.655   518   518 D OplusViewDebugManager: OplusViewDebugManager Constructor android.view.debug.OplusViewDebugManager@e75f359 [mHasViewDebugProperty true] [mHasMsgDebugProperty false] [DEBUG false] [EXTRAINFOENABLE false] [LIGHT_OS true]
+12-01 18:42:41.656   518   518 D OplusViewDragTouchViewHelper: dispatchTouchView action = 1
+12-01 18:42:41.656   518   518 D ViewRootImplExtImpl: the up motion event handled by client, just return
+12-01 18:42:41.722   518   549 I QualityInfo: anim_jank|cost:7808692|action:8|scene:1000
+12-01 18:42:46.205   518   518 E IJankManager: slideSceneEnd unknown scene 1000 mScene:-1
+12-01 18:42:46.205   518   518 V AutofillManager: requestHideFillUi(null): anchor = null
+12-01 18:42:46.212   518   518 D OplusViewDragTouchViewHelper: dispatchTouchView action = 1
+12-01 18:42:46.212   518   518 D ViewRootImplExtImpl: the up motion event handled by client, just return
+12-01 18:42:46.244   518   735 I AppMetrica: AppMetrica [338-IAA-CDE-1] Initializing of AppMetrica, Release type, Version 8.5.1, API Level 116, Dated 13.08.2026.
+12-01 18:42:46.254   518   518 D OplusScrollToTopManager: com.calculatorplatform.shiftcalendar.qa/com.calculatorplatform.shiftcalendar.MainActivity,window dying
+12-01 18:42:46.254   518   518 D OplusScrollToTopManager: com.calculatorplatform.shiftcalendar.qa/com.calculatorplatform.shiftcalendar.MainActivity,unregisterSystemUIBroadcastReceiver 
+12-01 18:42:46.254   518   518 D OplusScrollToTopManager: com.calculatorplatform.shiftcalendar.qa/com.calculatorplatform.shiftcalendar.MainActivity, unregisterSystemUIBroadcastReceiver failed java.lang.IllegalArgumentException: Receiver not registered: android.view.OplusScrollToTopManager$2@421b491
+12-01 18:42:46.254   518   518 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$ExternalSyntheticLambda13@5d44fdb
+12-01 18:42:46.256   518   518 D HWUI    : RenderProxy::destroy: this=0xb4000070eb3d7500, mContext=0xb4000070c0f78ac0
+12-01 18:42:46.257   518   549 D HWUI    : SkiaOpenGLPipeline::setSurface: this=0xb4000070c798cd40, surface=NULL
+12-01 18:42:46.258   518   549 D BufferQueueProducer: [VRI[MainActivity]#1(BLAST Consumer)1](id:20600000001,api:1,p:518,c:518) disconnect: api 1
+12-01 18:42:46.259   518   518 D BLASTBufferQueue: [VRI[MainActivity]#1](f:0,a:2) destructor()
+12-01 18:42:46.259   518   518 D BufferQueueConsumer: [VRI[MainActivity]#1(BLAST Consumer)1](id:20600000001,api:0,p:-1,c:518) disconnect
+12-01 18:42:46.304   518   518 D VRI[MainActivity]: onFocusEvent true
+12-01 18:42:46.311   518   518 D InsetsController: hide(ime(), fromIme=false)
+12-01 18:42:46.311   518   518 I ImeTracker: com.calculatorplatform.shiftcalendar.qa:bca0435e: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-01 18:42:46.321   518   539 W AudioCapabilities: Unsupported mediaType audio/alac
+12-01 18:42:46.328   518   539 W AudioCapabilities: Unsupported mediaType audio/x-ape
+12-01 18:42:46.329   518   539 W AudioCapabilities: Unsupported mediaType audio/evrc
+12-01 18:42:46.330   518   539 W AudioCapabilities: Unsupported mediaType audio/qcelp
+12-01 18:42:46.331   518   539 W AudioCapabilities: Unsupported mediaType audio/dsd
+12-01 18:42:46.334   518   539 W AudioCapabilities: Unsupported mediaType audio/amr-wb-plus
+12-01 18:42:46.336   518   539 W AudioCapabilities: Unsupported mediaType audio/x-ms-wma
+12-01 18:42:46.337   518   539 W AudioCapabilities: Unsupported mediaType audio/evrc
+12-01 18:42:46.339   518   539 W AudioCapabilities: Unsupported mediaType audio/qcelp
+12-01 18:42:46.340   518   539 W AudioCapabilities: Unsupported mediaType audio/alac
+12-01 18:42:46.341   518   539 W AudioCapabilities: Unsupported mediaType audio/x-ape
+12-01 18:42:46.344   518   735 I AppMetrica: AppMetrica [338-IAA-CDE-1] Activate AppMetrica with APIKey e0b1b59c-xxxx-xxxx-xxxx-xxxxxxxx6a32
+12-01 18:42:46.347   518   735 I AppMetrica: AppMetrica [338-IAA-CDE-1] Activate reporter with APIKey 20799a27-xxxx-xxxx-xxxx-xxxxxxxx4180
+12-01 18:42:46.359   518   539 W VideoCapabilities: Unsupported mime image/vnd.android.heic
+12-01 18:42:46.365   518   539 W AudioCapabilities: Unsupported mime audio/alac
+12-01 18:42:46.366   518   539 W AudioCapabilities: Unsupported mime audio/x-ape
+12-01 18:42:46.366   518   539 W AudioCapabilities: Unsupported mime audio/evrc
+12-01 18:42:46.366   518   539 W AudioCapabilities: Unsupported mime audio/qcelp
+12-01 18:42:46.366   518   539 W AudioCapabilities: Unsupported mime audio/dsd
+12-01 18:42:46.366   518   539 W AudioCapabilities: Unsupported mime audio/amr-wb-plus
+12-01 18:42:46.366   518   539 W AudioCapabilities: Unsupported mime audio/x-ms-wma
+12-01 18:42:46.367   518   539 W AudioCapabilities: Unsupported mime audio/evrc
+12-01 18:42:46.367   518   539 W AudioCapabilities: Unsupported mime audio/qcelp
+12-01 18:42:46.367   518   539 W AudioCapabilities: Unsupported mime audio/alac
+12-01 18:42:46.367   518   539 W AudioCapabilities: Unsupported mime audio/x-ape
+12-01 18:42:46.371   518   539 W VideoCapabilities: Unsupported mime image/vnd.android.heic
+12-01 18:42:46.371   518   539 W VideoCapabilities: Unsupported mime image/vnd.android.heic
+12-01 18:42:46.424   518  2754 E SQLiteLog: (1) no such table: binary_data in "SELECT * FROM binary_data WHERE data_key = ?"
+12-01 18:42:46.514   518   735 I AppMetrica: AppMetrica [338-IAA-CDE-1] Activate reporter with APIKey 478cb909-xxxx-xxxx-xxxx-xxxxxxxx9f93
+12-01 18:42:47.183   518   539 I YandexAds: [Integration] Yandex Mobile Ads 8.7.0 initialized successfully
+12-01 18:42:47.310   518   536 D OplusScrollToTopManager: com.calculatorplatform.shiftcalendar.qa/com.calculatorplatform.shiftcalendar.MainActivity,This com.android.internal.policy.DecorView{539ffb5 V.E...... R....... 0,0-1080,2400 aid=0 alpha=1.0 viewInfo = }[MainActivity] change focus to true
+12-01 18:42:47.554   518  2761 I AppMetrica: AppMetrica-Attribution [368-IAA-STE-11] Update distribution data: ClidsInfo(chosen=Candidate(clids=null, source=UNDEFINED), candidates=[]) -> ClidsInfo(chosen=Candidate(clids=null, source=APP), candidates=[Candidate(clids=null, source=APP)])
+12-01 18:42:47.559   518  2761 I AppMetrica: AppMetrica-Attribution [368-IAA-STE-11] Satellite content provider with clids was not found.
+12-01 18:42:47.686   518  2761 I AppMetrica: AppMetrica-Attribution [368-IAA-STE-11] Satellite content provider with preload info was not found.
+12-01 18:42:48.229   518   549 D HWUI    : SkiaOpenGLPipeline::setSurface: this=0xb4000070c798cd40, surface=NULL
+12-01 18:42:48.232   518   529 W System  : A resource failed to call close. 
+12-01 18:42:48.277   518  2758 I AppMetrica: AppMetrica-Attribution [365-IAA-NC] Update distribution data: ClidsInfo(chosen=Candidate(clids=null, source=APP), candidates=[Candidate(clids=null, source=APP)]) -> ClidsInfo(chosen=Candidate(clids={}, source=APP), candidates=[Candidate(clids={}, source=APP)])
+12-01 18:42:48.284   518  2758 I AppMetrica: AppMetrica-Attribution [365-IAA-NC] Update distribution data: ClidsInfo(chosen=Candidate(clids={}, source=APP), candidates=[Candidate(clids={}, source=APP)]) -> ClidsInfo(chosen=Candidate(clids=null, source=APP), candidates=[Candidate(clids=null, source=APP)])

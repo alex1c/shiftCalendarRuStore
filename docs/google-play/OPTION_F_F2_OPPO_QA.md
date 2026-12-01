@@ -1,8 +1,10 @@
 # Option F — F2 OPPO QA procedure (NPA / VPN)
 
-**Status:** Prepared for execution · production Play ads **disabled**  
+**Status:** No-VPN + **DE VPN** matrices complete · production Play ads **disabled**  
+**Report:** `PHASE_OPTION_F_F2_REPORT.md`  
+**Baseline:** `a2be889`  
 **Device:** OPPO CPH2687RU (`6af40c5`)  
-**VPN:** Owner existing clients (Outline / WireGuard / Browsec / TurboVPN)  
+**VPN:** DE egress verified `31.70.109.221` Berlin · US/TR optional skipped  
 **Flag:** `EXPO_PUBLIC_ADS_NPA_AFTER_REFUSE=1` on **QA builds only**
 
 ## Goals

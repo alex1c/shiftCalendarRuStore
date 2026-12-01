@@ -9,12 +9,12 @@
 import { getActiveStoreConfig } from './active-store'
 import { ANDROID_PACKAGE_ID } from './store'
 
-/** Static identity shared across stores (version bump is a later phase). */
+/** Static identity shared across stores (Play first upload + shared VC). */
 export const releaseIdentity = {
 	appDisplayName: 'Мой график смен',
 	androidPackage: ANDROID_PACKAGE_ID,
-	versionName: '1.0.2',
-	versionCode: 3,
+	versionName: '1.1.0',
+	versionCode: 4,
 	developerName: 'ForestMusic',
 	iconMasterAsset: 'assets/icon_gpt.png',
 	appMetricaApplicationId: '6355141',

@@ -1,0 +1,1 @@
+﻿setUserConsent(false) after UNKNOWN monetization notice ack

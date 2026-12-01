@@ -85,13 +85,12 @@ export function resolveConsentRequirement (input: {
 		}
 	}
 
-	// Google Play: UNKNOWN Option F uses monetization notice; EEA uses consent UI.
+	// Google Play: STANDARD already returned above. UNKNOWN Option F uses a
+	// monetization notice; remaining modes use the consent-required UI path.
 	const reason =
 		regional.effectiveMode === 'UNKNOWN_REGION_RESTRICTED'
 			? 'production_googleplay_unknown_option_f_monetization_notice'
-			: regional.effectiveMode === 'STANDARD_AD_SUPPORTED'
-				? 'production_googleplay_standard_explicit_region'
-				: 'production_googleplay_consent_required'
+			: 'production_googleplay_consent_required'
 
 	return {
 		requiresExplicitConsent: true,

@@ -1,0 +1,12 @@
+﻿{
+  "ip": "188.134.88.66",
+  "hostname": "188x134x88x66.static-business.spb.ertelecom.ru",
+  "city": "Saint Petersburg",
+  "region": "St. Petersburg",
+  "country": "RU",
+  "loc": "59.9386,30.3141",
+  "org": "AS41733 JSC \"ER-Telecom Holding\"",
+  "postal": "195213",
+  "timezone": "Europe/Moscow",
+  "readme": "https://ipinfo.io/missingauth"
+}

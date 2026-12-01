@@ -1,0 +1,7 @@
+﻿egress=DE Berlin 31.70.109.221
+consentUi=YES EEA decline
+expectedConsentApi=n/a (ads gated; no init)
+yandexAdsInit=NO for QA 8.7.0 (only unrelated 8.5.0 elsewhere)
+adRequests=NONE
+demoCreativeVisible=NO on calendar
+productionPreserved=1.0.1

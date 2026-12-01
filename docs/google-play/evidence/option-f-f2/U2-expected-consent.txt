@@ -1,0 +1,1 @@
+﻿setUserConsent(false) after UNKNOWN monetization notice ack (DE egress; app region still UNKNOWN)

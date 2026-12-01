@@ -1,0 +1,9 @@
+﻿consentUi=YES (RuStore monetization notice → Продолжить)
+yandexAdsInit=YES 8.7.0
+bannerIntegration=YES
+adLoadedEvent=onAdLoaded YES
+demoCreativeVisible=YES [DEMO AD]
+expectedConsentApi=setUserConsent(true) after STANDARD notice ack (policy/code)
+egress=RU 188.134.88.66 (no VPN)
+productionPreserved=1.0.1 / 2026-10-20
+regression=PASS vs prior RuStore STANDARD behavior

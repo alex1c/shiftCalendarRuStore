@@ -1,0 +1,9 @@
+﻿egress=DE Berlin 31.70.109.221
+consentUi=YES EEA decline (NPA flag on)
+expectedConsentApi=setUserConsent(false) after refuse (policy)
+yandexAdsInit=YES 8.7.0
+bannerIntegration=YES
+adLoadedEvent=onAdLoaded + onImpression
+demoCreativeVisible=YES [Demo Ad]
+contrastE1=E1 under DE had no QA 8.7.0 init / no banner
+productionPreserved=1.0.1

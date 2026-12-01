@@ -1,0 +1,9 @@
+﻿egress=DE Berlin 31.70.109.221
+consentUi=YES UNKNOWN notice → Продолжить
+expectedConsentApi=setUserConsent(false) (policy; release has no JS boolean log)
+yandexAdsInit=YES 8.7.0
+bannerIntegration=YES
+adLoadedEvent=onAdLoaded YES (+ onImpression)
+demoCreativeVisible=YES [Demo Ad]
+appIgnoresVpnForRegion=YES (still UNKNOWN UI, not EEA toggles)
+productionPreserved=1.0.1

@@ -26,7 +26,9 @@ param(
 	# 0 = omit QA override (production 10–15 / 120s policy remains in bundle)
 	[int]$LaunchThreshold = 0,
 	[int]$InterstitialCooldownMs = -1,
-	[string]$PrivacyRegion = ''
+	[string]$PrivacyRegion = '',
+	# F2 QA only: serve ads after personalization refuse with setUserConsent(false)
+	[switch]$NpaAfterRefuse
 )
 
 Set-StrictMode -Version Latest
@@ -66,6 +68,11 @@ if ($PrivacyRegion) {
 } else {
 	Remove-Item Env:EXPO_PUBLIC_PRIVACY_REGION -ErrorAction SilentlyContinue
 }
+if ($NpaAfterRefuse) {
+	$env:EXPO_PUBLIC_ADS_NPA_AFTER_REFUSE = '1'
+} else {
+	Remove-Item Env:EXPO_PUBLIC_ADS_NPA_AFTER_REFUSE -ErrorAction SilentlyContinue
+}
 # Keep production AppMetrica key out of noisy QA — empty disables custom events path.
 $env:EXPO_PUBLIC_APPMETRICA_API_KEY = ''
 
@@ -73,8 +80,9 @@ $QaPackage = 'com.calculatorplatform.shiftcalendar.qa'
 $OutDir = Join-Path $Root 'release-artifacts\qa'
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
+$npaLabel = if ($NpaAfterRefuse) { '1' } else { '0' }
 Write-Host "=== Phase 3.3 QA APK build ==="
-Write-Host "Store=$Store  package=$QaPackage  SDK=yandex-mobile-ads@8.7.0  PrivacyRegion=$PrivacyRegion"
+Write-Host "Store=$Store  package=$QaPackage  SDK=yandex-mobile-ads@8.7.0  PrivacyRegion=$PrivacyRegion  NpaAfterRefuse=$npaLabel"
 
 if (-not $SkipPrebuild) {
 	Write-Host 'Running expo prebuild --clean (android)...'
@@ -101,10 +109,14 @@ if (-not (Test-Path $apkSrc)) {
 }
 
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-$apkDest = Join-Path $OutDir "shiftcalendar-qa-$Store-$stamp.apk"
+$regionTag = if ($PrivacyRegion) { $PrivacyRegion.ToLowerInvariant() } else { 'default' }
+$npaTag = if ($NpaAfterRefuse) { 'npa1' } else { 'npa0' }
+$apkDest = Join-Path $OutDir "shiftcalendar-qa-$Store-$regionTag-$npaTag-$stamp.apk"
 Copy-Item -Force $apkSrc $apkDest
 $latest = Join-Path $OutDir "shiftcalendar-qa-$Store-latest.apk"
 Copy-Item -Force $apkSrc $latest
+$variantLatest = Join-Path $OutDir "shiftcalendar-qa-$Store-$regionTag-$npaTag-latest.apk"
+Copy-Item -Force $apkSrc $variantLatest
 
 Write-Host "APK: $apkDest"
 Write-Host ("Size: {0:N0} bytes" -f (Get-Item $apkDest).Length)

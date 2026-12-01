@@ -21,8 +21,8 @@ const PLAY_URL = `https://play.google.com/store/apps/details?id=${PACKAGE_ID}`
 const RUSTORE_PRIVACY =
 	'https://alex1c.github.io/shiftCalendarRuStore/privacy.html'
 const PUBLISHED_PLAY_PRIVACY = 'https://forest-music.ru/privacy/shiftcalendar/'
-const VERSION_NAME = '1.0.2'
-const VERSION_CODE = 3
+const VERSION_NAME = '1.1.0'
+const VERSION_CODE = 4
 
 function read (file) {
 	return fs.readFileSync(path.join(ROOT, file), 'utf8')
@@ -127,11 +127,11 @@ if (appJson.expo?.android?.package !== PACKAGE_ID) {
 ok(`package ID = ${PACKAGE_ID}`)
 
 if (appJson.expo?.version !== VERSION_NAME) {
-	fail(`versionName must stay ${VERSION_NAME} in Phase 1`)
-}
+	fail(`versionName must stay ${VERSION_NAME} (Phase 7 Play release)`)
+	}
 if (appJson.expo?.android?.versionCode !== VERSION_CODE) {
-	fail(`versionCode must stay ${VERSION_CODE} in Phase 1`)
-}
+	fail(`versionCode must stay ${VERSION_CODE} (Phase 7 Play release)`)
+	}
 ok(`version = ${VERSION_NAME} (${VERSION_CODE})`)
 
 if (!storeSrc.includes(`supportEmail: '${EXPECTED_EMAIL}'`)) {
@@ -363,7 +363,7 @@ if (!releaseSrc.includes(`versionName: '${VERSION_NAME}'`)) {
 if (!releaseSrc.includes(`versionCode: ${VERSION_CODE}`)) {
 	fail('releaseIdentity versionCode mismatch')
 }
-ok('releaseIdentity version pinned for Phase 1')
+ok('releaseIdentity version pinned for Phase 7')
 
 if (!exists('plugins/withProductionSigning.js')) {
 	fail('withProductionSigning plugin missing')

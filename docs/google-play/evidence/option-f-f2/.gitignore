@@ -1,0 +1,6 @@
+# Keep curated F2 evidence only — exclude bulky raw dumps and build noise.
+*-logcat.txt
+!*-logcat-filtered.txt
+!*-logcat-app.txt
+batch-build.log
+*.apk

@@ -73,6 +73,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
 			// inline process.env for indirect readers.
 			privacyRegion:
 				process.env.EXPO_PUBLIC_PRIVACY_REGION?.trim() || undefined,
+			// F2 QA only: embed so release QA APKs honor NPA-after-refuse without
+			// relying solely on Metro inlining of process.env readers.
+			// Never embed into production — accidental env leakage must not
+			// change Google Play / RuStore store binaries.
+			adsNpaAfterRefuse:
+				isQa && process.env.EXPO_PUBLIC_ADS_NPA_AFTER_REFUSE === '1'
+					? '1'
+					: undefined,
 			qaApplicationId: isQa
 				? 'com.calculatorplatform.shiftcalendar.qa'
 				: undefined,
