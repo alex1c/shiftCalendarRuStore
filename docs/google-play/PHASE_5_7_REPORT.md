@@ -1,14 +1,18 @@
 # Phase 5.7 — Final Checkpoint B Corrective Implementation
 
-**Branch:** `feature/google-play-adaptation`  
-**Baseline (audited REJECT tip):** `2a744142377575e4e8f85509d7d83a7662b21439`  
-**Accepted Phase 4 baseline:** `7bfa58f29eebb3bdae0255fa1296e49da87ad2f2`  
-**This document:** corrective fixes for remaining Checkpoint B findings only — **not** a self-approval of Checkpoint B.  
-**Phase 6:** still blocked.
+**Verdict target: PHASE 5.7 FIXES COMPLETE — READY FOR FINAL TARGETED CHECKPOINT B RECHECK.**
 
-## Verdict target
+This is **not** a self-approval of Checkpoint B.
 
-`PHASE 5.7 FIXES COMPLETE — READY FOR FINAL TARGETED CHECKPOINT B RECHECK.`
+| Field | Value |
+|-------|--------|
+| Branch | `feature/google-play-adaptation` |
+| Baseline (audited REJECT tip) | `2a744142377575e4e8f85509d7d83a7662b21439` |
+| Phase 4 baseline | `7bfa58f29eebb3bdae0255fa1296e49da87ad2f2` |
+| Implementation SHA | `328c42f3306c2988d85315f8fd427d0b4542e3c2` |
+| Final SHA | *(branch tip after this docs commit)* |
+| Google Play production ads | Disabled (preserved) |
+| Phase 6 | Still blocked |
 
 ## Scope
 
