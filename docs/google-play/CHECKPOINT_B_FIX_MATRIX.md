@@ -1,5 +1,15 @@
 # Checkpoint B Fix Matrix (Phase 5.6 + 5.7)
 
+## Phase 5.10 implementation update — independent acceptance pending
+
+Baseline: `4e2907539233c092e53c8d622199a22cba1b69d4`. Implementation: `70e78f8f154397aee5f1b102534b02748e628bdf`.
+
+The remaining source-provenance P1 is corrected by acquiring detached, frozen primary/comparison data and provenance together from the profile repository using IDs only. Builders and PDF/PNG/ICS consume an issued snapshot; a fresh token cannot be attached to a retained profile. Runtime identity and model-binding checks reject forged snapshots and preview rebinding. Generation checks and the wipe drain cover asynchronous acquisition and incomplete reset.
+
+The preserved fail-before reproduction exited 1; the final nine provenance regressions and eight existing lifecycle invariants exit 0. Full validation is recorded in `PHASE_5_10_REPORT.md` (76 suites / 564 tests).
+
+Historical rows below describe implementation claims, not independent acceptance. Phase 5.9 native ownership/hydration code is unchanged. Invariants A and C were NOT RUN in the last independent audit; no new independent acceptance is claimed here. Checkpoint B and Phase 6 remain unapproved pending separate review.
+
 **Audited target (Phase 5.9 recheck):** `d6347f0900c358af3984b86bda8335c14f8a5f93`
 **Accepted Phase 4 baseline:** `7bfa58f29eebb3bdae0255fa1296e49da87ad2f2`
 **Codex Checkpoint B verdict:** REJECT (B-02 accepted; B-05 architecture invariants enforced in Phase 5.9)

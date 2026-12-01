@@ -1,0 +1,29 @@
+Baseline: 4e2907539233c092e53c8d622199a22cba1b69d4
+Command: node node_modules/jest/bin/jest.js tests/export/export-authoritative-source.test.ts --runInBand
+
+FAIL BEFORE: initial single-test revision, run before production changes
+FAIL tests/export/export-authoritative-source.test.ts
+A: retained profile plus a freshly acquired context cannot capture or share after wipe
+expect(received).rejects.toThrow()
+Received promise resolved instead of rejected
+Resolved to value: undefined
+Test Suites: 1 failed, 1 total
+Tests: 1 failed, 1 total
+FAIL_BEFORE_EXIT=1
+
+PASS AFTER: final extended provenance suite
+Test Suites: 1 passed, 1 total
+Tests: 9 passed, 9 total
+TARGETED_EXIT=0
+
+Existing lifecycle invariant suite, run next:
+Test Suites: 1 passed, 1 total
+Tests: 8 passed, 8 total
+INVARIANTS_EXIT=0
+
+Final full suite:
+Test Suites: 76 passed, 76 total
+Tests: 564 passed, 564 total
+JEST_EXIT=0
+
+This is implementation evidence, not independent Checkpoint B acceptance.
