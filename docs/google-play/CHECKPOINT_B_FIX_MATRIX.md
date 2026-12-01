@@ -60,7 +60,7 @@
 | Fail-before | Independent reproduction total **120000**. |
 | Pass-after | `tests/domain/salary-checkpoint-b-remaining.test.ts` → **200000**; exit **0**. |
 | Remaining limitations | Legacy kind mode retained. |
-| Implementation SHA | *(Phase 5.7 commit)* |
+| Implementation SHA | `328c42f` |
 
 ## B-02B — Paid night hours reporting (Phase 5.7)
 
@@ -72,7 +72,7 @@
 | Fail-before | Displayed **720**; expected **480**. |
 | Pass-after | Remaining + decision-table tests; exit **0**. |
 | Remaining limitations | Legacy whole_shift_kind still reports full paid duration for night-kind. |
-| Implementation SHA | *(Phase 5.7 commit)* |
+| Implementation SHA | `328c42f` |
 
 ## B-03 — Continental template duration mismatch
 
@@ -122,7 +122,7 @@
 | Fail-before | Production filenames survived orchestrator success. |
 | Pass-after | `tests/export/export-cleanup-ownership.test.ts` — generators + production create services + orchestrator; exit **0**. |
 | Remaining limitations | External shared copies not recallable. |
-| Implementation SHA | *(Phase 5.7 commit)* |
+| Implementation SHA | `328c42f` |
 
 ## B-05B — Stale share / ad callbacks (Phase 5.7)
 
@@ -134,7 +134,7 @@
 | Fail-before | Recheck A/B + `evidence/phase-5.7-fail-before-after.txt`. |
 | Pass-after | `tests/export/export-stale-share.test.ts` — zero shareAsync / zero stale interstitial; exit **0**. |
 | Remaining limitations | In-flight system share sheet not forcibly closed; prior handoffs not recallable. |
-| Implementation SHA | *(Phase 5.7 commit)* |
+| Implementation SHA | `328c42f` |
 
 ## B-06 — Incorrect comparison export statistics
 
