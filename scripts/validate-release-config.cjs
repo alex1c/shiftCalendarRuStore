@@ -20,7 +20,7 @@ const RUSTORE_URL = `https://www.rustore.ru/catalog/app/${PACKAGE_ID}`
 const PLAY_URL = `https://play.google.com/store/apps/details?id=${PACKAGE_ID}`
 const RUSTORE_PRIVACY =
 	'https://alex1c.github.io/shiftCalendarRuStore/privacy.html'
-const PLANNED_PLAY_PRIVACY = 'https://forest-music.ru/privacy/shiftcalendar/'
+const PUBLISHED_PLAY_PRIVACY = 'https://forest-music.ru/privacy/shiftcalendar/'
 const VERSION_NAME = '1.0.2'
 const VERSION_CODE = 3
 
@@ -80,7 +80,7 @@ function resolveStore (storeId) {
 		storeId: 'googleplay',
 		appUrl: PLAY_URL,
 		pdfAppUrl: PLAY_URL,
-		privacyPolicyUrl: PLANNED_PLAY_PRIVACY,
+		privacyPolicyUrl: PUBLISHED_PLAY_PRIVACY,
 		optionalAdsEnabled: false,
 		// Analytics channel may exist but still requires consent at runtime.
 		optionalAnalyticsEnabled: true,
@@ -142,10 +142,13 @@ ok(`support email = ${EXPECTED_EMAIL}`)
 if (!storeSrc.includes(RUSTORE_PRIVACY)) {
 	fail('RuStore published privacy URL missing from store config')
 }
-if (!storeSrc.includes(PLANNED_PLAY_PRIVACY)) {
-	fail('Planned Google Play privacy URL missing from store config')
+if (!storeSrc.includes(PUBLISHED_PLAY_PRIVACY)) {
+	fail('Published Google Play Landing privacy URL missing from store config')
 }
-ok('privacy URLs present per store (RuStore published, Play planned)')
+if (!storeSrc.includes("privacyPolicyUrlStatus: 'published'")) {
+	fail('Google Play privacyPolicyUrlStatus must be published after Landing deploy')
+}
+ok('privacy URLs present per store (RuStore + Play Landing published)')
 
 if (!storeSrc.includes('rustore.ru/catalog/app/') || !storeSrc.includes(PACKAGE_ID)) {
 	fail(`RuStore app URL missing in store config for ${PACKAGE_ID}`)

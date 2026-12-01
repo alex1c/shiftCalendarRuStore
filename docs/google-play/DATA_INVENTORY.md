@@ -1,7 +1,7 @@
 # Data inventory — Shift Calendar
 
 **Package:** `com.calculatorplatform.shiftcalendar`  
-**Baseline:** Phase 6.1 readiness (`87ad88e2202998a8cd4672be454528a6ba02fa3f`)  
+**Baseline:** Phase 6.2 (`8f8e996` → see PHASE_6_2_REPORT for final SHA)  
 **Accounts / backend:** none  
 **Shipped optional SDKs (pin):** Yandex Mobile Ads **8.7.0**; AppMetrica RN **4.2.0** → native analytics **8.5.1** (QA deps graph 2026-12-01)
 

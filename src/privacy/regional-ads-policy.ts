@@ -345,12 +345,19 @@ export function resolveRegionalAdsPolicy (
 	}
 
 	if (preferred === 'UNKNOWN_REGION_RESTRICTED') {
+		// Mode label stays UNKNOWN_REGION_RESTRICTED (do not collapse to
+		// CONSENT_REQUIRED). Serving gates still require durable ads grant —
+		// Phase 6.1 Option A / 6.2: Play unknown users become ad-eligible only
+		// after explicit consent; store.optionalAdsEnabled remains a separate
+		// channel gate (false on Google Play until owner activation).
 		return decisionForVerifiedMode({
 			mode: 'UNKNOWN_REGION_RESTRICTED',
 			region,
 			storeId: input.storeId,
 			implementationStatus: 'conservative_fallback',
-			notes: `${signalNotes} Unknown jurisdiction → fail-closed consent-required serving.`,
+			notes:
+				`${signalNotes} Unknown jurisdiction → fail-closed consent-required ` +
+				`serving (adsEligibleAfterDurableGrant; channel flag separate).`,
 		})
 	}
 

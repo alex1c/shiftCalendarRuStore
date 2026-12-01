@@ -63,8 +63,8 @@ RuStore units `-1`…`-6` remain unchanged. Runtime gate: `STORE_CONFIGS.googlep
 1. Keep **Yandex-only** demand; keep **no AdMob serving**.
 2. Keep Play regional engine: no explicit region → `UNKNOWN_REGION_RESTRICTED` (consent-required serving gates). Explicit `EEA`/`UK`/`CH` → `CONSENT_REQUIRED`. Never apply `STANDARD_AD_SUPPORTED` on Play builds.
 3. Keep RuStore `STANDARD_AD_SUPPORTED` (monetization notice; no universal ads kill switch).
-4. Publish Landing privacy RU+EN at `https://forest-music.ru/privacy/shiftcalendar/` before enabling Play ads.
-5. Owner verifies Yandex cabinet block **types** for `-7`…`-12`, then flip `optionalAdsEnabled` to `true` in a later phase (6.2+) after bounded network QA.
+4. Landing privacy RU+EN **published** at `https://forest-music.ru/privacy/shiftcalendar/` (Phase 6.2).
+5. Owner verifies Yandex cabinet block **types** for `-7`…`-12`, then flip `optionalAdsEnabled` to `true` in a later phase after bounded network QA.
 6. Defer paid CMP and GeoIP unless owner approves.
 
 ## app-ads.txt

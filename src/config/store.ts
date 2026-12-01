@@ -10,13 +10,23 @@
 
 export type StoreId = 'rustore' | 'googleplay'
 
-/** Planned privacy center path under ForestMusicLanding (not yet published). */
-export const PLANNED_PRIVACY_POLICY_URL =
+/**
+ * Canonical ForestMusicLanding privacy center for Shift Calendar (EN index).
+ * Published 2026-12-01 — RU alternate: …/privacy/shiftcalendar/ru.html
+ */
+export const PUBLISHED_PRIVACY_POLICY_URL =
 	'https://forest-music.ru/privacy/shiftcalendar/' as const
 
 /**
- * Currently published RuStore privacy page (GitHub Pages).
- * Kept for the RuStore channel until Landing privacy is published + verified.
+ * @deprecated Alias kept so older tests/imports resolve during migration.
+ * Prefer PUBLISHED_PRIVACY_POLICY_URL.
+ */
+export const PLANNED_PRIVACY_POLICY_URL = PUBLISHED_PRIVACY_POLICY_URL
+
+/**
+ * Legacy RuStore GitHub Pages privacy URL.
+ * Google Play uses the Landing center; RuStore may keep this until channel
+ * migration is deliberately flipped by the owner.
  */
 export const PUBLISHED_RUSTORE_PRIVACY_POLICY_URL =
 	'https://alex1c.github.io/shiftCalendarRuStore/privacy.html' as const
@@ -111,9 +121,9 @@ export const STORE_CONFIGS: Record<StoreId, StoreConfig> = {
 		pdfDownloadLabel: 'Мой график смен в Google Play',
 		// No Play developer catalog id invented — leave null until known.
 		otherAppsUrl: null,
-		privacyPolicyUrl: PLANNED_PRIVACY_POLICY_URL,
-		privacyPolicyUrlStatus: 'planned',
-		// Stay false until CMP/legal approval + real Play ad units + runtime QA.
+		privacyPolicyUrl: PUBLISHED_PRIVACY_POLICY_URL,
+		privacyPolicyUrlStatus: 'published',
+		// Stay false until owner approves GP ads activation (cabinet + network QA).
 		optionalAdsEnabled: false,
 		optionalAnalyticsEnabled: true,
 		futureConsent: {

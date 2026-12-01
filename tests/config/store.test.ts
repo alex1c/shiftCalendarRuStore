@@ -19,7 +19,7 @@ import {
 import { releaseConfig } from '@/src/config/release'
 import {
 	ANDROID_PACKAGE_ID,
-	PLANNED_PRIVACY_POLICY_URL,
+	PUBLISHED_PRIVACY_POLICY_URL,
 	PUBLISHED_RUSTORE_PRIVACY_POLICY_URL,
 	STORE_CONFIGS,
 	isGooglePlayAppUrl,
@@ -92,15 +92,15 @@ describe('store-specific links', () => {
 		expect(isGooglePlayAppUrl(cfg.appUrl)).toBe(false)
 	})
 
-	it('uses Play listing template marked unverified + planned privacy', () => {
+	it('uses Play listing template marked unverified + published Landing privacy', () => {
 		setActiveStoreIdForTests('googleplay')
 		const cfg = getActiveStoreConfig()
 		expect(cfg.appUrl).toBe(
 			`https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE_ID}`,
 		)
 		expect(cfg.appUrlVerifiedLive).toBe(false)
-		expect(cfg.privacyPolicyUrl).toBe(PLANNED_PRIVACY_POLICY_URL)
-		expect(cfg.privacyPolicyUrlStatus).toBe('planned')
+		expect(cfg.privacyPolicyUrl).toBe(PUBLISHED_PRIVACY_POLICY_URL)
+		expect(cfg.privacyPolicyUrlStatus).toBe('published')
 		expect(cfg.otherAppsUrl).toBeNull()
 		expect(isGooglePlayAppUrl(cfg.appUrl)).toBe(true)
 		expect(isRustoreAppUrl(cfg.appUrl)).toBe(false)

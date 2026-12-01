@@ -4,7 +4,7 @@
 
 ## Planned public URL
 
-`https://forest-music.ru/privacy/shiftcalendar/` (ForestMusicLanding privacy center) — **planned, not published in this phase**.
+`https://forest-music.ru/privacy/shiftcalendar/` (ForestMusicLanding privacy center) — **published** 2026-12-01 (Phase 6.2).
 
 ## Target locales (pre-public)
 

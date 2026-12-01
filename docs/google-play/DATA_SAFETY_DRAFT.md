@@ -4,7 +4,7 @@
 **Status:** Draft for owner review — verify against AppMetrica + Yandex Ads guides for **exact shipped versions** before Console submission.  
 **SDK pins to declare against:** Yandex Mobile Ads **8.7.0**; AppMetrica analytics **8.5.1** (via `@appmetrica/react-native-analytics`).  
 **References:** [AppMetrica Data Safety](https://yandex.com/support/appmetrica-io/en/data-security/google-data-safety), [Yandex Ads App Privacy](https://ads.yandex.com/helpcenter/en/dev/android/app-privacy-android)  
-**Phase 6.1:** Google-certified CMP is **not** required for Yandex-only demand; first-party consent gate remains. See `MONETIZATION_LAUNCH_DECISION.md`.
+**Phase 6.2:** Privacy live at `https://forest-music.ru/privacy/shiftcalendar/`. Google-certified CMP is **not** required for **current** Yandex-only demand; first-party consent gate remains. If Google publisher demand for personalized ads in EEA/UK/CH is added later, revisit CMP. See `MONETIZATION_LAUNCH_DECISION.md` and `PLAY_CONSOLE_OWNER_ANSWERS_RU.md`.
 
 ## Proposed high-level answers
 
@@ -29,7 +29,7 @@
 
 ## Ads declaration
 
-App contains ads (Yandex). Google Play ads declaration: Yes when shipping ads. Google Play production ads channel currently **disabled** until CMP/legal approval.
+App contains ads (Yandex). Google Play ads declaration: Yes when shipping ads. Google Play production ads channel currently **disabled** until owner activation (cabinet verify + network procedure).
 
 ## Consent
 
@@ -37,4 +37,4 @@ Independent purposes: Advertising (Yandex), Application analytics (AppMetrica). 
 
 Google’s certified-CMP requirement applies when using **Google publisher products** (AdMob / Ad Manager / AdSense) for personalized ads in EEA/UK/CH — **not** solely because the app is listed on Google Play. This app does **not** serve AdMob demand today. If AdMob personalized demand is added later for those regions, adopt a Google-certified CMP before enabling it.
 
-Play production ads channel remains **disabled** until owner approval after privacy URL publication and bounded network evidence.
+Play production ads channel remains **disabled** until owner approval after bounded network evidence and cabinet unit-type confirmation. Privacy URL publication is **done** (Phase 6.2).
