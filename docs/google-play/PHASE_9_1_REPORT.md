@@ -125,23 +125,46 @@ No duplicate playbooks created.
 
 | Field | Value |
 |-------|--------|
-| Branch tip | `035931a2a28f0ae48fb568043f188de02d98336f` |
+| Branch tip | status-stamp commit on `feature/google-play-adaptation` (includes this confirmation) |
 | Remediation commit | `97c5df0217e7569ec6fe1feac24a6c0e10cf6b40` |
+| Prior follow-up docs | `95d42af274cbcf95e65760d978908e916b0fe1b3` |
 | Branch | `feature/google-play-adaptation` |
 | Remote | `origin/feature/google-play-adaptation` (synced) |
+
+## Phase 9.1 remediation status (confirmed)
+
+| Deliverable | Status |
+|-------------|--------|
+| P1 restore ↔ wipe gate | **Done** (`97c5df0`) |
+| P1 backup private-file lifecycle | **Done** |
+| P1 core-library desugaring (plugin + APK evidence) | **Done** |
+| P1 API 24/25 emulator runtime | **NOT VERIFIED** (no API 24/25 AVD) |
+| P2 truthful local deletion | **Done** |
+| P2 Expo/deps classification | **Done** (28 advisories remain, tooling-classified) |
+| Docs/ASO sync + listing validation | **Done** |
+| Full regression suite | **Done** (608 Jest + tsc/lint/validators) |
+| QA APK build + OPPO install | **Done** — reuse installed APK; **no rebuild** without new source |
+| ForestMusicDevTools lessons | **Done** (`d212dc2`) |
+| PHASE_9_1_REPORT + OPPO follow-up | **Done** |
+| Ads consent matrix investigation | **Done** (findings only; **no policy change**) |
+| Ads UI relabel / NPA options A–E | **Owner decision pending** — not implemented |
+| Owner manual checklist on OPPO | **Owner pending** |
+
+Installed QA identity unchanged: `com.calculatorplatform.shiftcalendar.qa` 1.1.0 /4; APK SHA-256 `C1A85947EBA41B2D2ECC86960C6B4655934EDBAF72305565B88DCAF4EFAEC6A4`.
 
 ## OPPO follow-up (post-install)
 
 See `docs/google-play/PHASE_9_1_OPPO_FOLLOWUP.md`:
 
 - Console-like app = leftover **DEBUGGABLE** Expo Dev Client on `com.calculatorplatform.shiftcalendar` **1.0.1** (DevLauncher), not the QA 1.1.0 package.
-- Ads vanishing when both privacy switches are off = **policy gate** on the mislabeled “personalization” = ads-purpose toggle (UNKNOWN Play); analytics is independent. **No ads policy code change** in 9.1.
+- Ads vanishing when both privacy switches are off = **policy gate** on the mislabeled personalization = ads-purpose toggle (UNKNOWN Play); analytics is independent. **No ads policy code change** in 9.1.
 
 ## Remaining release blockers
 
-- API 24/25 **runtime** widget verification still open.
+- API 24/25 **runtime** widget verification still open (**NOT VERIFIED**).
+- Ads UI honesty / monetization options A–E await owner decision.
+- Owner completion of OPPO manual checklist.
 - Production / closed-test **AAB** not built this phase.
 - Play Console: app create, Data Safety, content rating, privacy URLs, tester enrollment, asset upload.
 - Independent Codex checkpoint deferred (explicitly out of scope).
-- Owner completion of OPPO manual checklist above.
 - No merge to `main`; no publication.
