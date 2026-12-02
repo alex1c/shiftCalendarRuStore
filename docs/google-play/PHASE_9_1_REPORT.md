@@ -125,7 +125,8 @@ No duplicate playbooks created.
 
 | Field | Value |
 |-------|--------|
-| Commit | `4812b37dcb77956cd88d84c342a04c87fbcbab90` |
+| Remediation commit | `97c5df0217e7569ec6fe1feac24a6c0e10cf6b40` |
+| Docs SHA stamp | this commit on `feature/google-play-adaptation` |
 | Branch | `feature/google-play-adaptation` |
 | Remote | `origin/feature/google-play-adaptation` (pushed with this phase) |
 
