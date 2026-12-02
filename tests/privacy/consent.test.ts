@@ -257,21 +257,19 @@ describe('consent persistence', () => {
 
 describe('consent policy', () => {
 	it('uses durable restore for production Google Play and RuStore', () => {
+		delete process.env.EXPO_PUBLIC_ENABLE_GOOGLE_UMP
 		const play = resolveConsentRequirement({
 			storeId: 'googleplay',
 			isProductionRuntime: true,
 		})
 		expect(play.requiresExplicitConsent).toBe(true)
 		expect(play.restoresPersistedConsentOnColdStart).toBe(true)
-		// Phase 9.3: Google UMP owns Play ads consent; first-party is not sole gate.
-		expect(play.usesGoogleUmp).toBe(true)
-		expect(play.isFirstPartyGateOnly).toBe(false)
+		// Phase 9.4: UMP inactive by default — first-party Play consent.
+		expect(play.usesGoogleUmp).toBe(false)
+		expect(play.isFirstPartyGateOnly).toBe(true)
 		expect(play.regional.effectiveMode).toBe('UNKNOWN_REGION_RESTRICTED')
-		expect(play.regional.adsServingRequiresExplicitGrant).toBe(false)
-		expect(play.regional.serveAdsWhenPersonalizationDenied).toBe(true)
-		expect(play.regional.firstRunShowsAdsOptIn).toBe(false)
-		expect(play.regional.showAdsAvailabilityToggle).toBe(false)
-		expect(play.reason).toBe('production_googleplay_ump')
+		expect(play.regional.adsServingRequiresExplicitGrant).toBe(true)
+		expect(play.reason).toBe('production_googleplay_first_party')
 
 		const ru = resolveConsentRequirement({
 			storeId: 'rustore',
@@ -284,12 +282,13 @@ describe('consent policy', () => {
 		expect(ru.regional.adsServingRequiresExplicitGrant).toBe(false)
 	})
 
-	it('Play UMP first-party pending depends on analytics only', () => {
+	it('Play first-party pending requires ads + analytics when UMP off', () => {
+		delete process.env.EXPO_PUBLIC_ENABLE_GOOGLE_UMP
 		const req = resolveConsentRequirement({
 			storeId: 'googleplay',
 			isProductionRuntime: true,
 		})
-		expect(req.usesGoogleUmp).toBe(true)
+		expect(req.usesGoogleUmp).toBe(false)
 		expect(
 			isConsentPending({ analytics: null, ads: null }, req),
 		).toBe(true)
@@ -302,29 +301,44 @@ describe('consent policy', () => {
 				req,
 			),
 		).toBe(false)
-		expect(
-			isConsentPending(
-				{ analytics: 'granted', ads: null },
-				req,
-			),
-		).toBe(false)
 		expect(canEnableAds('granted', req)).toBe(true)
 		expect(canEnableAds('denied', req)).toBe(false)
 		expect(canEnableAnalytics('granted', req)).toBe(true)
 		expect(canEnableAnalytics('denied', req)).toBe(false)
 	})
 
-	it('Play UMP keeps ads overlay even under explicit EEA region', () => {
-		const previous = process.env.EXPO_PUBLIC_PRIVACY_REGION
+	it('Play UMP opt-in only when EXPO_PUBLIC_ENABLE_GOOGLE_UMP=1', () => {
+		const previous = process.env.EXPO_PUBLIC_ENABLE_GOOGLE_UMP
+		process.env.EXPO_PUBLIC_ENABLE_GOOGLE_UMP = '1'
+		const req = resolveConsentRequirement({
+			storeId: 'googleplay',
+			isProductionRuntime: true,
+		})
+		expect(req.usesGoogleUmp).toBe(true)
+		expect(req.reason).toBe('production_googleplay_ump')
+		expect(
+			isConsentPending({ analytics: 'granted', ads: null }, req),
+		).toBe(false)
+		if (previous === undefined) {
+			delete process.env.EXPO_PUBLIC_ENABLE_GOOGLE_UMP
+		} else {
+			process.env.EXPO_PUBLIC_ENABLE_GOOGLE_UMP = previous
+		}
+	})
+
+	it('Play EEA without UMP keeps consent-required regional gates', () => {
+		const previousRegion = process.env.EXPO_PUBLIC_PRIVACY_REGION
+		const previousUmp = process.env.EXPO_PUBLIC_ENABLE_GOOGLE_UMP
+		delete process.env.EXPO_PUBLIC_ENABLE_GOOGLE_UMP
 		process.env.EXPO_PUBLIC_PRIVACY_REGION = 'EEA'
 		const req = resolveConsentRequirement({
 			storeId: 'googleplay',
 			isProductionRuntime: true,
 			explicitRegion: 'EEA',
 		})
-		expect(req.usesGoogleUmp).toBe(true)
-		expect(req.regional.adsServingRequiresExplicitGrant).toBe(false)
-		expect(req.regional.serveAdsWhenPersonalizationDenied).toBe(true)
+		expect(req.usesGoogleUmp).toBe(false)
+		expect(req.regional.adsServingRequiresExplicitGrant).toBe(true)
+		expect(req.regional.serveAdsWhenPersonalizationDenied).toBe(false)
 		expect(
 			isConsentPending({ analytics: null, ads: null }, req),
 		).toBe(true)
@@ -336,11 +350,15 @@ describe('consent policy', () => {
 		).toBe(false)
 		expect(canEnableAds('denied', req)).toBe(false)
 		expect(canEnableAds('granted', req)).toBe(true)
-		expect(canEnableAnalytics('granted', req)).toBe(true)
-		if (previous === undefined) {
+		if (previousRegion === undefined) {
 			delete process.env.EXPO_PUBLIC_PRIVACY_REGION
 		} else {
-			process.env.EXPO_PUBLIC_PRIVACY_REGION = previous
+			process.env.EXPO_PUBLIC_PRIVACY_REGION = previousRegion
+		}
+		if (previousUmp === undefined) {
+			delete process.env.EXPO_PUBLIC_ENABLE_GOOGLE_UMP
+		} else {
+			process.env.EXPO_PUBLIC_ENABLE_GOOGLE_UMP = previousUmp
 		}
 	})
 

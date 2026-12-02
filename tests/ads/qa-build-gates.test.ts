@@ -5,6 +5,7 @@
 import {
 	isAdsTestMode,
 	isInternalQaBuild,
+	isQaCommercialAdsVerificationEnabled,
 	isQaDemoAdsOverrideEnabled,
 	resolveBannerUnitId,
 } from '@/src/ads/adsConfig'
@@ -93,6 +94,7 @@ describe('internal QA build gates', () => {
 			{
 				EXPO_PUBLIC_APP_VARIANT: 'qa',
 				EXPO_PUBLIC_QA_DEMO_ADS: '1',
+				EXPO_PUBLIC_QA_COMMERCIAL_ADS: undefined,
 			},
 			() => {
 				expect(resolveBannerUnitId('calendar', false)).toBe(
@@ -101,6 +103,32 @@ describe('internal QA build gates', () => {
 				expect(resolveAdRuntimeVariant('qa', false)).toBe('development')
 			},
 		)
+	})
+
+	it('QA commercial verification uses Google Play production units', () => {
+		setAppVariantForTests('qa')
+		setActiveStoreIdForTests('googleplay')
+		withEnv(
+			{
+				EXPO_PUBLIC_APP_VARIANT: 'qa',
+				EXPO_PUBLIC_QA_DEMO_ADS: undefined,
+				EXPO_PUBLIC_QA_COMMERCIAL_ADS: '1',
+			},
+			() => {
+				expect(isQaCommercialAdsVerificationEnabled(false)).toBe(true)
+				expect(isAdsTestMode(false)).toBe(false)
+				expect(resolveBannerUnitId('calendar', false)).toBe(
+					'R-M-20020358-7',
+				)
+			},
+		)
+	})
+
+	it('never enables QA commercial ads on production identity', () => {
+		setAppVariantForTests('production')
+		withEnv({ EXPO_PUBLIC_QA_COMMERCIAL_ADS: '1' }, () => {
+			expect(isQaCommercialAdsVerificationEnabled(false)).toBe(false)
+		})
 	})
 
 	it('resolves Google Play production banner when monetized channel is on', () => {

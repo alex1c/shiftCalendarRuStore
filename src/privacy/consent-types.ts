@@ -22,8 +22,9 @@ export const CONSENT_SCHEMA_VERSION = 1
  *
  * v2 — Phase 3.2 revenue-first regional advertising policy / monetization notice.
  * v3 — Phase 9.3 Google UMP on Play; availability-first; ads kill-switch removed.
+ * v4 — Phase 9.4 UMP inactive in release config (Yandex-only); first-party Play consent restored.
  */
-export const CONSENT_POLICY_VERSION = 3
+export const CONSENT_POLICY_VERSION = 4
 
 export type PersistedPrivacyConsent = {
 	schemaVersion: number

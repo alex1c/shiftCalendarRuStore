@@ -84,18 +84,26 @@ export default ({ config }: ConfigContext): ExpoConfig => {
 			qaApplicationId: isQa
 				? 'com.calculatorplatform.shiftcalendar.qa'
 				: undefined,
-			// Owner-supplied AdMob app id for Google UMP (Play only). Never invent.
+			// UMP opt-in only (Phase 9.4 default off). AdMob id read solely when enabled.
+			enableGoogleUmp:
+				process.env.EXPO_PUBLIC_ENABLE_GOOGLE_UMP === '1'
+					? '1'
+					: undefined,
 			admobApplicationId:
-				process.env.EXPO_PUBLIC_ADMOB_APPLICATION_ID?.trim() ||
-				(typeof (previousExtra as { admobApplicationId?: string })
-					.admobApplicationId === 'string'
-					? (previousExtra as { admobApplicationId?: string })
-							.admobApplicationId?.trim()
-					: undefined) ||
-				undefined,
+				process.env.EXPO_PUBLIC_ENABLE_GOOGLE_UMP === '1'
+					? process.env.EXPO_PUBLIC_ADMOB_APPLICATION_ID?.trim() ||
+						undefined
+					: undefined,
 			umpDebugGeography:
-				isQa && process.env.EXPO_PUBLIC_UMP_DEBUG_GEOGRAPHY?.trim()
+				isQa &&
+				process.env.EXPO_PUBLIC_ENABLE_GOOGLE_UMP === '1' &&
+				process.env.EXPO_PUBLIC_UMP_DEBUG_GEOGRAPHY?.trim()
 					? process.env.EXPO_PUBLIC_UMP_DEBUG_GEOGRAPHY.trim()
+					: undefined,
+			// Phase 9.4 commercial inventory verification on QA package only.
+			qaCommercialAds:
+				isQa && process.env.EXPO_PUBLIC_QA_COMMERCIAL_ADS === '1'
+					? '1'
 					: undefined,
 		},
 	}

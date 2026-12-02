@@ -1,19 +1,22 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-  Build a standalone internal QA APK (embedded JS, demo ads, separate package).
+  Build a standalone internal QA APK (embedded JS, separate package).
 
 .DESCRIPTION
   Produces a release-signed-with-debug-keystore APK that:
   - Uses applicationId com.calculatorplatform.shiftcalendar.qa
   - Embeds the JS bundle (no Metro / no Expo Dev Client runtime dependency)
-  - Forces Yandex demo ad units via EXPO_PUBLIC_APP_VARIANT=qa
-  - Keeps Google Play production ads disabled (store channel + demo units)
+  - Default: Yandex demo ad units (ordinary QA)
+  - Optional -CommercialAds: production R-M-… units for bounded international
+    inventory verification (Phase 9.4). Never touches production RuStore package.
+  - Google UMP inactive (no AdMob APPLICATION_ID, module excluded from linking)
   - Never touches production signing credentials
 
 .EXAMPLE
   .\scripts\build-qa-apk.ps1
   .\scripts\build-qa-apk.ps1 -Store googleplay
+  .\scripts\build-qa-apk.ps1 -Store googleplay -CommercialAds
   .\scripts\build-qa-apk.ps1 -SkipPrebuild
 #>
 [CmdletBinding()]
@@ -28,7 +31,9 @@ param(
 	[int]$InterstitialCooldownMs = -1,
 	[string]$PrivacyRegion = '',
 	# F2 QA only: serve ads after personalization refuse with setUserConsent(false)
-	[switch]$NpaAfterRefuse
+	[switch]$NpaAfterRefuse,
+	# Phase 9.4: real partner units on QA package (commercial inventory probe)
+	[switch]$CommercialAds
 )
 
 Set-StrictMode -Version Latest
@@ -50,7 +55,19 @@ $env:ANDROID_SDK_ROOT = $sdkPath
 $env:APP_VARIANT = 'qa'
 $env:APP_STORE = $Store
 $env:EXPO_PUBLIC_APP_VARIANT = 'qa'
-$env:EXPO_PUBLIC_QA_DEMO_ADS = '1'
+# Phase 9.4: UMP must stay off for release/QA configuration.
+Remove-Item Env:EXPO_PUBLIC_ENABLE_GOOGLE_UMP -ErrorAction SilentlyContinue
+Remove-Item Env:EXPO_PUBLIC_ADMOB_APPLICATION_ID -ErrorAction SilentlyContinue
+Remove-Item Env:EXPO_PUBLIC_UMP_DEBUG_GEOGRAPHY -ErrorAction SilentlyContinue
+
+if ($CommercialAds) {
+	$env:EXPO_PUBLIC_QA_COMMERCIAL_ADS = '1'
+	Remove-Item Env:EXPO_PUBLIC_QA_DEMO_ADS -ErrorAction SilentlyContinue
+} else {
+	$env:EXPO_PUBLIC_QA_DEMO_ADS = '1'
+	Remove-Item Env:EXPO_PUBLIC_QA_COMMERCIAL_ADS -ErrorAction SilentlyContinue
+}
+
 if ($LaunchThreshold -gt 0) {
 	$env:EXPO_PUBLIC_QA_LAUNCH_THRESHOLD = [string]$LaunchThreshold
 } else {
@@ -62,8 +79,6 @@ if ($InterstitialCooldownMs -ge 0) {
 	Remove-Item Env:EXPO_PUBLIC_QA_INTERSTITIAL_COOLDOWN_MS -ErrorAction SilentlyContinue
 }
 if ($PrivacyRegion) {
-	# Embedded into app.config extra.privacyRegion at bundle time so release
-	# APKs honor EEA/UNKNOWN simulation (Metro alone is not reliable here).
 	$env:EXPO_PUBLIC_PRIVACY_REGION = $PrivacyRegion
 } else {
 	Remove-Item Env:EXPO_PUBLIC_PRIVACY_REGION -ErrorAction SilentlyContinue
@@ -81,8 +96,9 @@ $OutDir = Join-Path $Root 'release-artifacts\qa'
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
 $npaLabel = if ($NpaAfterRefuse) { '1' } else { '0' }
-Write-Host "=== Phase 3.3 QA APK build ==="
-Write-Host "Store=$Store  package=$QaPackage  SDK=yandex-mobile-ads@8.7.0  PrivacyRegion=$PrivacyRegion  NpaAfterRefuse=$npaLabel"
+$adsMode = if ($CommercialAds) { 'commercial' } else { 'demo' }
+Write-Host "=== Phase 9.4 QA APK build ==="
+Write-Host "Store=$Store  package=$QaPackage  adsMode=$adsMode  SDK=yandex-mobile-ads@8.7.0  PrivacyRegion=$PrivacyRegion  NpaAfterRefuse=$npaLabel  UMP=off"
 
 if (-not $SkipPrebuild) {
 	Write-Host 'Running expo prebuild --clean (android)...'
@@ -111,24 +127,36 @@ if (-not (Test-Path $apkSrc)) {
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $regionTag = if ($PrivacyRegion) { $PrivacyRegion.ToLowerInvariant() } else { 'default' }
 $npaTag = if ($NpaAfterRefuse) { 'npa1' } else { 'npa0' }
-$apkDest = Join-Path $OutDir "shiftcalendar-qa-$Store-$regionTag-$npaTag-$stamp.apk"
+$adsTag = if ($CommercialAds) { 'commercial' } else { 'demo' }
+$apkDest = Join-Path $OutDir "shiftcalendar-qa-$Store-$adsTag-$regionTag-$npaTag-$stamp.apk"
 Copy-Item -Force $apkSrc $apkDest
 $latest = Join-Path $OutDir "shiftcalendar-qa-$Store-latest.apk"
 Copy-Item -Force $apkSrc $latest
-$variantLatest = Join-Path $OutDir "shiftcalendar-qa-$Store-$regionTag-$npaTag-latest.apk"
+$variantLatest = Join-Path $OutDir "shiftcalendar-qa-$Store-$adsTag-$regionTag-$npaTag-latest.apk"
 Copy-Item -Force $apkSrc $variantLatest
 
 Write-Host "APK: $apkDest"
 Write-Host ("Size: {0:N0} bytes" -f (Get-Item $apkDest).Length)
 
 # Capture dependency evidence (non-sensitive).
-$depOut = Join-Path $OutDir "gradle-deps-$Store-$stamp.txt"
+$depOut = Join-Path $OutDir "gradle-deps-$Store-$adsTag-$stamp.txt"
 Push-Location (Join-Path $Root 'android')
 try {
 	& .\gradlew.bat app:dependencies --configuration releaseRuntimeClasspath --console=plain |
 		Out-File -FilePath $depOut -Encoding utf8
 } finally {
 	Pop-Location
+}
+
+# Prove UMP / AdMob ad-serving SDK are absent. GAID
+# (play-services-ads-identifier) is expected via Yandex and is not AdMob serving.
+$depText = Get-Content -LiteralPath $depOut -Raw -ErrorAction SilentlyContinue
+$hasUmp = $depText -match 'user-messaging-platform'
+$hasAdmobServing = $depText -match 'play-services-ads[^-]' -or $depText -match 'play-services-ads:'
+if ($hasUmp -or $hasAdmobServing) {
+	Write-Warning 'Unexpected Google UMP / AdMob ad-serving dependency in release classpath — review gradle-deps output.'
+} else {
+	Write-Host 'Classpath check: no user-messaging-platform / AdMob ad-serving SDK (GAID identifier-only OK).'
 }
 
 if (-not $SkipInstall) {
@@ -143,7 +171,6 @@ if (-not $SkipInstall) {
 	Write-Host "Installing on device..."
 	& $adb @serialArgs install -r $apkDest
 	if ($LASTEXITCODE -ne 0) { throw 'adb install failed' }
-	# applicationId is .qa while the Activity class stays under the production namespace.
 	& $adb @serialArgs shell am start -n "$QaPackage/com.calculatorplatform.shiftcalendar.MainActivity"
 	Write-Host "Launched $QaPackage"
 }
@@ -151,4 +178,5 @@ if (-not $SkipInstall) {
 Write-Host '=== QA APK READY ==='
 Write-Host "Package: $QaPackage"
 Write-Host "APK:     $latest"
-Write-Host "Store:   $Store (demo ads only; GP production channel still false)"
+Write-Host "Store:   $Store"
+Write-Host "Ads:     $adsMode (UMP off; production RuStore package untouched)"

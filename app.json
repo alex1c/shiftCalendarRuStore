@@ -44,8 +44,7 @@
       "./plugins/withBlockedPermissions",
       "./plugins/withAndroidBackupControls",
       "./plugins/withQaApplicationId",
-      "./plugins/withCoreLibraryDesugaring",
-      "./plugins/withGoogleUmpPlayOnly"
+      "./plugins/withCoreLibraryDesugaring"
     ],
     "extra": {
       "appMetricaApiKey": "e0b1b59c-bed2-4f4f-a8e3-b14603f56a32",
@@ -53,8 +52,7 @@
       "developerName": "ForestMusic",
       "developerSite": "https://forest-music.ru",
       "developerContact": "rustore-alex1c@yandex.ru",
-      "privacyPolicyUrl": "https://alex1c.github.io/shiftCalendarRuStore/privacy.html",
-      "admobApplicationId": ""
+      "privacyPolicyUrl": "https://alex1c.github.io/shiftCalendarRuStore/privacy.html"
     }
   }
 }

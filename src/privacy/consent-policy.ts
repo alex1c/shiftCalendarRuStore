@@ -21,6 +21,7 @@ import {
 	resolveRegionalAdsPolicy,
 	type RegionalAdsPolicyDecision,
 } from './regional-ads-policy'
+import { isGoogleUmpFeatureEnabled } from './ump/ump-feature'
 
 export type ConsentRequirement = {
 	requiresExplicitConsent: boolean
@@ -36,8 +37,8 @@ export type ConsentRequirement = {
 	/** When true, valid disk decisions become active runtime consent. */
 	restoresPersistedConsentOnColdStart: boolean
 	/**
-	 * Google Play uses Google UMP as the primary regional ads consent mechanism.
-	 * First-party UI keeps analytics (+ optional monetization notice) only.
+	 * Google UMP path (Phase 9.3). Inactive by default since Phase 9.4 —
+	 * requires EXPO_PUBLIC_ENABLE_GOOGLE_UMP=1. Preserved for future use.
 	 */
 	usesGoogleUmp: boolean
 	/** Snapshot of the regional engine decision used for UI + gates. */
@@ -93,26 +94,41 @@ export function resolveConsentRequirement (input: {
 		}
 	}
 
-	// Google Play: Google UMP owns regional ads consent (Phase 9.3).
+	// Google Play — UMP only when explicitly re-enabled (Phase 9.4 default: off).
+	if (isGoogleUmpFeatureEnabled()) {
+		return {
+			requiresExplicitConsent: true,
+			reason: 'production_googleplay_ump',
+			isFirstPartyGateOnly: false,
+			blocksGoogleDemandUntilCmp: false,
+			adsPersonalizationSeparable: true,
+			usesGoogleUmp: true,
+			restoresPersistedConsentOnColdStart: true,
+			regional: {
+				...regional,
+				showAdsAvailabilityToggle: false,
+				firstRunShowsAdsOptIn: false,
+				serveAdsWhenPersonalizationDenied: true,
+				adsServingRequiresExplicitGrant: false,
+				personalizationRequiresExplicitGrant: true,
+				notes:
+					`${regional.notes} Phase 9.3 UMP path (opt-in only); ` +
+					`TCF + setUserConsent mapped in ump-policy.`,
+			},
+		}
+	}
+
+	// Default Play: first-party regional engine + Yandex setUserConsent.
+	// Does not initialize UMP or require AdMob APPLICATION_ID.
 	return {
 		requiresExplicitConsent: true,
-		reason: 'production_googleplay_ump',
-		isFirstPartyGateOnly: false,
-		blocksGoogleDemandUntilCmp: false,
-		adsPersonalizationSeparable: true,
-		usesGoogleUmp: true,
+		reason: 'production_googleplay_first_party',
+		isFirstPartyGateOnly: true,
+		blocksGoogleDemandUntilCmp: true,
+		adsPersonalizationSeparable: false,
+		usesGoogleUmp: false,
 		restoresPersistedConsentOnColdStart: true,
-		regional: {
-			...regional,
-			showAdsAvailabilityToggle: false,
-			firstRunShowsAdsOptIn: false,
-			serveAdsWhenPersonalizationDenied: true,
-			adsServingRequiresExplicitGrant: false,
-			personalizationRequiresExplicitGrant: true,
-			notes:
-				`${regional.notes} Phase 9.3: Google UMP primary; ` +
-				`no first-party ads kill switch; TCF + setUserConsent mapped in ump-policy.`,
-		},
+		regional,
 	}
 }
 

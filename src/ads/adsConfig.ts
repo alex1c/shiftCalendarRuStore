@@ -47,10 +47,32 @@ export function isInternalQaBuild (): boolean {
 	return isQaAppIdentity(resolveAuthoritativeAppVariant())
 }
 
+/**
+ * QA commercial inventory verification (Phase 9.4).
+ * QA package only + EXPO_PUBLIC_QA_COMMERCIAL_ADS=1 → real R-M-… units.
+ * Never activates on production identity. Isolated from ordinary demo QA.
+ */
+export function isQaCommercialAdsVerificationEnabled (
+	isDev: boolean = __DEV__,
+): boolean {
+	if (isProductionAppIdentity()) {
+		return false
+	}
+	if (process.env.EXPO_PUBLIC_QA_COMMERCIAL_ADS !== '1') {
+		return false
+	}
+	// Standalone QA APK only — not Metro __DEV__ casual sessions.
+	return isInternalQaBuild() && !isDev
+}
+
 /** Whether this JS runtime should use demo units + SDK debug helpers. */
 export function isAdsTestMode (isDev: boolean = __DEV__): boolean {
 	// Production identity never uses demo units, even if public flags conflict.
 	if (isProductionAppIdentity()) {
+		return false
+	}
+	// Commercial verification QA uses real partner units (bounded owner VPN).
+	if (isQaCommercialAdsVerificationEnabled(isDev)) {
 		return false
 	}
 	return isDev || isInternalQaBuild()

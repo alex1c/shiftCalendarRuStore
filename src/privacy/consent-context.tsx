@@ -56,15 +56,13 @@ import {
 	applyYandexUserConsent,
 	applyYandexUserConsentDenied,
 } from './sdk-consent-bridge'
-import { bootstrapGoogleUmpForPlay } from './ump/ump-bootstrap'
 import type { UmpConsentSnapshot } from './ump/types'
 import {
 	isUmpPrivacyOptionsRequired,
 	resolveUmpAdsDecision,
 } from './ump/ump-policy'
-import {
-	showGoogleUmpPrivacyOptionsForm,
-} from '../../modules/google-ump-consent/src'
+// Note: google-ump-consent is loaded only inside usesGoogleUmp branches via
+// dynamic import so inactive UMP never touches native module / network.
 
 type ConsentContextValue = {
 	ready: boolean
@@ -257,8 +255,11 @@ export function PrivacyConsentProvider ({
 				!storageBroken &&
 				isPersistedConsentValidForRestore(persisted)
 
-			// Phase 9.3 — Google Play: UMP owns regional ads consent.
+			// Phase 9.3 UMP path — only when EXPO_PUBLIC_ENABLE_GOOGLE_UMP=1.
 			if (requirement.usesGoogleUmp) {
+				const { bootstrapGoogleUmpForPlay } = await import(
+					'./ump/ump-bootstrap'
+				)
 				const ump = await bootstrapGoogleUmpForPlay()
 				if (cancelled || !isLocalDataGenerationCurrent(generation)) {
 					return
@@ -470,12 +471,14 @@ export function PrivacyConsentProvider ({
 			return
 		}
 		try {
+			const { showGoogleUmpPrivacyOptionsForm } = await import(
+				'../../modules/google-ump-consent/src'
+			)
 			const next = await showGoogleUmpPrivacyOptionsForm()
 			if (!next) {
 				return
 			}
 			setUmpSnapshot(next)
-			const { resolveUmpAdsDecision } = await import('./ump/ump-policy')
 			const decision = resolveUmpAdsDecision(next)
 			const adsDecision: PurposeDecision = decision.adsAllowed
 				? 'granted'
