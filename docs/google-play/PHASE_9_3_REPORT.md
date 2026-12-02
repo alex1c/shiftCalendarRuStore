@@ -4,7 +4,8 @@
 **Branch:** `feature/google-play-adaptation`  
 **App baseline:** `5c6d296`  
 **DevTools baseline:** `84726ed`  
-**Commit SHA / push:** filled at end of this document after git operations.
+**App commit:** `1f5fe24`  
+**DevTools commit / push:** see §Commit SHA / push below.
 
 ## Verdict
 
@@ -53,7 +54,9 @@ Implementation continued with fallback until these are provided. **Do not invent
 | `tests/privacy/consent.test.ts` | Play UMP overlay; RuStore without UMP; analytics-only pending |
 | `tests/privacy/regional-ads-policy.test.ts` | engine baseline retained; UMP overlay documented |
 | `tests/plugins/google-ump-play-only.test.ts` | no invented AdMob id; store resolution |
-| Full `npm test` / `npm run typecheck` / `npm run lint` | recorded below after run |
+| Full `npm test` | **621 passed** / 87 suites |
+| `npm run typecheck` | **pass** |
+| `npm run lint` | **pass** (0 errors; pre-existing warnings) |
 
 ## OPPO physical QA prep (no routine emulator)
 
@@ -78,4 +81,7 @@ No custom GeoIP, GPS, paid CMP, new product features, release AAB, Codex checkpo
 
 ## Commit SHA / push
 
-_Pending fill after commit + push._
+| Repo | Commit | Push |
+|------|--------|------|
+| `shiftCalendarRuStore` | `1f5fe24` (+ report SHA follow-up if any) | pending below |
+| `forestMusicDevTools` | pending | pending |
