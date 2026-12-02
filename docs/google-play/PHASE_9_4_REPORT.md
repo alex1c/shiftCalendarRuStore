@@ -27,7 +27,7 @@
 | Units | Play `R-M-20020358-7…12` (not demo) |
 | Metro | None (embedded release JS) |
 | Production RuStore package | Untouched |
-| Source SHA | see §Commit (APK built from Phase 9.4 working tree immediately before commit) |
+| Source SHA | `6dcaf1d` (APK assembled from the same tree immediately before this commit) |
 | Artifact | `release-artifacts/qa/shiftcalendar-qa-googleplay-commercial-default-npa0-20261202-184946.apk` (~88 MB) |
 | Classpath | No `user-messaging-platform`; no AdMob ad-serving SDK. `play-services-ads-identifier` (GAID) present via Yandex — expected |
 
@@ -74,8 +74,8 @@ Rules: no ad clicks, no artificial refresh, no automated VPN hopping; natural sh
 
 | Repo | Commit | Push |
 |------|--------|------|
-| App | _(this phase)_ | pending |
-| DevTools | research pointer update | pending |
+| App | `6dcaf1d` (+ report SHA note follow-up if any) | pushed |
+| DevTools | `f8f442f` | pushed |
 
 ## Restrictions honored
 
