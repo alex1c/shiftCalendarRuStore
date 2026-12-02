@@ -107,6 +107,122 @@ export function listAppOwnedAsyncStorageKeys (): string[] {
 	]
 }
 
+const KEY_SCRUB_ATTEMPTS = 3
+
+type PauseHook = (() => Promise<void>) | null
+let pauseBeforeKeyScrubVerify: PauseHook = null
+let removeItemOverrideForTests:
+	| ((key: string) => Promise<void>)
+	| null = null
+
+/** Test hook — inject removeItem failures for fault-injection suites. */
+export function setClearLocalDataRemoveItemForTests (
+	override: ((key: string) => Promise<void>) | null,
+): void {
+	removeItemOverrideForTests = override
+}
+
+/** Test hook — pause after first scrub pass before presence verification. */
+export function setClearLocalDataPauseBeforeKeyVerifyForTests (
+	hook: PauseHook,
+): void {
+	pauseBeforeKeyScrubVerify = hook
+}
+
+export function resetClearLocalDataHooksForTests (): void {
+	removeItemOverrideForTests = null
+	pauseBeforeKeyScrubVerify = null
+}
+
+async function removeOwnedKey (key: string): Promise<void> {
+	if (removeItemOverrideForTests) {
+		await removeItemOverrideForTests(key)
+		return
+	}
+	await AsyncStorage.removeItem(key)
+}
+
+/**
+ * Remove required ancillary keys with per-key retries. Returns incomplete
+ * when any key still has a value after the final attempt.
+ */
+export async function scrubAppOwnedAsyncStorageKeys (
+	keys: string[] = listAppOwnedAsyncStorageKeys(),
+): Promise<{ ok: boolean; clearedConsent: boolean; error?: string }> {
+	const consent = getConsentStorageKeysForTests()
+	let clearedConsent = false
+
+	for (let attempt = 0; attempt < KEY_SCRUB_ATTEMPTS; attempt += 1) {
+		try {
+			await AsyncStorage.multiRemove(keys)
+		} catch {
+			for (const key of keys) {
+				try {
+					await removeOwnedKey(key)
+				} catch {
+					// Retry remaining keys on later attempts.
+				}
+			}
+		}
+
+		if (pauseBeforeKeyScrubVerify) {
+			await pauseBeforeKeyScrubVerify()
+		}
+
+		const remaining: string[] = []
+		for (const key of keys) {
+			try {
+				const value = await AsyncStorage.getItem(key)
+				if (value != null) {
+					remaining.push(key)
+				}
+			} catch {
+				remaining.push(key)
+			}
+		}
+
+		if (remaining.length === 0) {
+			clearedConsent = true
+			return { ok: true, clearedConsent }
+		}
+
+		// Consent documents are required — try the dedicated clearer once.
+		if (
+			remaining.includes(consent.main) ||
+			remaining.includes(consent.denyIntent)
+		) {
+			try {
+				await clearPersistedPrivacyConsent()
+			} catch {
+				// Verified again on the next loop / final failure.
+			}
+		}
+	}
+
+	const stillPresent: string[] = []
+	for (const key of keys) {
+		try {
+			if ((await AsyncStorage.getItem(key)) != null) {
+				stillPresent.push(key)
+			}
+		} catch {
+			stillPresent.push(key)
+		}
+	}
+	clearedConsent =
+		!stillPresent.includes(consent.main) &&
+		!stillPresent.includes(consent.denyIntent)
+
+	if (stillPresent.length > 0) {
+		return {
+			ok: false,
+			clearedConsent,
+			error: `async_storage_keys_remain:${stillPresent.join(',')}`,
+		}
+	}
+	return { ok: true, clearedConsent: true }
+}
+
 /**
  * Disables optional SDKs, drains conflicting writes, resets memory, writes a
  * durable dual-deny, wipes local product data, then clears consent keys so the
@@ -192,19 +308,22 @@ export async function clearAllLocalAppData (): Promise<ClearLocalDataResult> {
 		}
 
 		// 6. Ancillary keys (hints, UI prefs, ads first-launch, consent documents).
+		// Retry individual required keys. Incomplete removal fails the wipe —
+		// never report success while owned personal data keys remain.
 		const extraKeys = listAppOwnedAsyncStorageKeys()
-		try {
-			await AsyncStorage.multiRemove(extraKeys)
-			clearedConsent = true
-		} catch {
-			await clearPersistedPrivacyConsent()
-			try {
-				await AsyncStorage.removeItem(UI_PREFERENCES_STORAGE_KEY)
-			} catch {
-				// Best-effort UI prefs wipe.
+		const keyScrub = await scrubAppOwnedAsyncStorageKeys(extraKeys)
+		if (!keyScrub.ok) {
+			endLocalDataWipe()
+			return {
+				ok: false,
+				clearedConsent: keyScrub.clearedConsent,
+				clearedAppStorage,
+				cancelledNotifications: false,
+				resetMemory,
+				error: keyScrub.error ?? 'async_storage_key_clear_failed',
 			}
-			clearedConsent = true
 		}
+		clearedConsent = true
 
 		// 7. Cancel scheduled OS reminders — adapter result is authoritative.
 		const cancelResult = await cancelShiftReminderNotifications()

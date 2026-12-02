@@ -4,6 +4,6 @@ Use international patterns (2/2, 3/3, 5/2, day–night cycles, and more) or buil
 
 Three Android home-screen widgets show today, upcoming shifts, and the month. Estimate earnings with hourly or fixed rates, unpaid breaks, and night premiums — figures are estimates, not an employer payslip. Track work hours and shift statistics. Set local reminders before the next shift.
 
-Export a month as PDF, PNG, or ICS. Back up and restore locally on this device. Works offline. No account required. Light and dark themes.
+Export a month as PDF or PNG. Share calendar periods of up to 366 days as ICS. Back up and restore locally on this device. Works offline. No account required. Light and dark themes.
 
-Optional analytics and ads may appear depending on the store and your privacy choices. This app does not calculate statutory taxes and is not an employer payroll system.
+This app does not calculate statutory taxes and is not an employer payroll system.

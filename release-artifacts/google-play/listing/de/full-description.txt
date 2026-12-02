@@ -4,6 +4,6 @@ Nutze internationale Muster (2/2, 3/3, 5/2, Tag–Nacht-Zyklen und mehr) oder er
 
 Drei Android-Homescreen-Widgets zeigen heute, anstehende Schichten und den Monat. Schätze den Verdienst mit Stunden- oder Festlohn, unbezahlten Pausen und Nachtzuschlägen — Werte sind Schätzungen, kein Arbeitgeber-Lohnzettel. Verfolge Arbeitsstunden und Schichtstatistik. Lokale Erinnerungen helfen vor der nächsten Schicht.
 
-Exportiere den Monat als PDF, PNG oder ICS. Lokales Backup und Wiederherstellen auf diesem Gerät. Funktioniert offline. Kein Konto nötig. Hell- und Dunkelmodus.
+Exportiere den Monat als PDF oder PNG. Kalenderzeiträume bis 366 Tage als ICS teilen. Lokales Backup und Wiederherstellen auf diesem Gerät. Funktioniert offline. Kein Konto nötig. Hell- und Dunkelmodus.
 
-Je nach Store und Datenschutzeinstellungen können Werbung und optionale Analysen erscheinen. Die App berechnet keine gesetzlichen Steuern und ersetzt keine Gehaltsabrechnung.
+Die App berechnet keine gesetzlichen Steuern und ersetzt keine Gehaltsabrechnung.

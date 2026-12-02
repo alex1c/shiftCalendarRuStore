@@ -1,11 +1,12 @@
 # Yandex Mobile Ads — commercially effective compliant strategy
 
-**Status:** **Option F approved** — F1 landed · F2 OPPO QA accepted · F3 **deferred** · F4 activation **parallel** to store prep.  
-**Date:** 2026-12-01  
-**SDK:** Yandex Mobile Ads **8.7.0**  
-**Production Google Play ads:** **remain disabled** until explicit F4 owner flip.  
-**F3:** free country signal — **investigation + proposal done** (`OPTION_F_F3_COUNTRY_SIGNAL.md`); **not integrated**; not required for Play publish.  
+**Status:** **Option F approved** — F1 landed · F2 OPPO QA accepted · F3 **deferred** · **F4 production channel ON** (see `PHASE_OPTION_F_F4_FINAL_REPORT.md`).
+**Date:** 2026-12-02 (Phase 9.1 doc sync)
+**SDK:** Yandex Mobile Ads **8.7.0**
+**Production Google Play ads:** **`optionalAdsEnabled=true`** after F4. Runtime still requires durable ads purpose + regional `canServeAdsUnderRegionalPolicy`. UNKNOWN / EEA refuse → **SDK init restricted** (no NPA-while-serving product path).
+**F3:** free country signal — **investigation + proposal done** (`OPTION_F_F3_COUNTRY_SIGNAL.md`); **not integrated**; not required for Play publish.
 **Not legal advice.**
+**Phase 9.1:** this document was synchronized with F4 behavior only — monetization policy code was **not** changed in 9.1.
 
 ## Goal
 
@@ -82,10 +83,10 @@ Only if EEA precision needed beyond UNKNOWN+NPA conservatism:
 
 then map RU/TR/most → STANDARD personalization-after-notice; EEA/UK/CH → CONSENT_REQUIRED.
 
-### Phase F4 — Production activation
+### Phase F4 — Production activation (**done**)
 
-Cabinet unit types `-7…-12` (**PASS** owner 2026-12-01) · Data Safety for monetized AAB · owner flip `optionalAdsEnabled=true` · signed AAB.  
-Packet capture optional. Commercial NPA fill not a hard eng stop. See `PHASE_OPTION_F_F4_REPORT.md`.
+Cabinet unit types `-7…-12` (**PASS** owner 2026-12-01) · `optionalAdsEnabled=true` for Google Play and RuStore · UNKNOWN/EEA refuse keep SDK restricted · Data Safety / signed production AAB remain release-track tasks.
+Commercial NPA fill is **not** a lawful basis. See `PHASE_OPTION_F_F4_FINAL_REPORT.md`.
 
 ## Analytics
 
@@ -106,13 +107,13 @@ Remain **independent**. Do not bundle analytics opt-in into monetization notice.
 
 ## Approval checkbox
 
-- [x] Owner approves **Option F** as Shift Calendar implementation strategy  
-- [x] Owner approves same principles for future ForestMusic ad apps  
-- [x] F3 preference: **free country signal, investigation only** (no UMP)  
-- [x] Owner authorizes **F1** code + **F2** preparation  
+- [x] Owner approves **Option F** as Shift Calendar implementation strategy
+- [x] Owner approves same principles for future ForestMusic ad apps
+- [x] F3 preference: **free country signal, investigation only** (no UMP)
+- [x] Owner authorizes **F1** code + **F2** preparation
 
-F1 landed in `regional-ads-policy.ts` (UNKNOWN notice + `setUserConsent(false)` default).  
-F2 OPPO QA accepted (RU + DE): `PHASE_OPTION_F_F2_REPORT.md`.  
-F3 proposal: `PHASE_OPTION_F_F3_REPORT.md` / `OPTION_F_F3_COUNTRY_SIGNAL.md` — **deferred** (Phase 7).  
-Production Play ads stay **off** until F4 owner monetization gate (F3 not required).  
+F1 landed in `regional-ads-policy.ts` (UNKNOWN notice + `setUserConsent(false)` default).
+F2 OPPO QA accepted (RU + DE): `PHASE_OPTION_F_F2_REPORT.md`.
+F3 proposal: `PHASE_OPTION_F_F3_REPORT.md` / `OPTION_F_F3_COUNTRY_SIGNAL.md` — **deferred** (Phase 7).
+Production Play ads channel is **on** after F4; serve still gated by consent + regional policy (F3 not required).
 Phase 7 freezes features and prepares ASO / store assets / signing instructions.

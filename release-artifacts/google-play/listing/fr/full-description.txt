@@ -4,6 +4,6 @@ Utilisez des cycles internationaux (2/2, 3/3, 5/2, jour–nuit et plus) ou crée
 
 Trois widgets Android affichent aujourd’hui, les prochains horaires et le mois. Estimez la rémunération avec un taux horaire ou fixe, des pauses non payées et des majorations de nuit — il s’agit d’une estimation, pas d’un bulletin de paie. Suivez les heures et les statistiques. Rappels locaux avant le prochain service.
 
-Exportez le mois en PDF, PNG ou ICS. Sauvegarde et restauration locales sur cet appareil. Fonctionne hors ligne. Aucun compte requis. Thèmes clair et sombre.
+Exportez le mois en PDF ou PNG. Partagez des périodes allant jusqu’à 366 jours en ICS. Sauvegarde et restauration locales sur cet appareil. Fonctionne hors ligne. Aucun compte requis. Thèmes clair et sombre.
 
-Selon le magasin et vos choix de confidentialité, des publicités et une analytique optionnelle peuvent s’afficher. L’application ne calcule pas les impôts légaux et ne remplace pas la paie officielle.
+L’application ne calcule pas les impôts légaux et ne remplace pas la paie officielle.

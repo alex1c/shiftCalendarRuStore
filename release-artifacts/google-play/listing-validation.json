@@ -21,52 +21,52 @@
     "en": {
       "title": 29,
       "short": 73,
-      "full": 961
+      "full": 917
     },
     "ru": {
       "title": 15,
       "short": 70,
-      "full": 1060
+      "full": 993
     },
     "de": {
       "title": 27,
       "short": 72,
-      "full": 1044
+      "full": 993
     },
     "es": {
       "title": 20,
       "short": 72,
-      "full": 997
+      "full": 951
     },
     "fr": {
       "title": 19,
       "short": 75,
-      "full": 1095
+      "full": 1030
     },
     "pt-BR": {
       "title": 18,
       "short": 77,
-      "full": 943
+      "full": 889
     },
     "it": {
       "title": 16,
       "short": 73,
-      "full": 943
+      "full": 886
     },
     "pl": {
       "title": 23,
       "short": 66,
-      "full": 958
+      "full": 897
     },
     "tr": {
       "title": 15,
       "short": 65,
-      "full": 993
+      "full": 939
     },
     "id": {
       "title": 20,
       "short": 67,
-      "full": 960
+      "full": 918
     }
   },
   "issues": [],

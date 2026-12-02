@@ -4,6 +4,6 @@ Usa schemi internazionali (2/2, 3/3, 5/2, cicli giorno–notte e altri) o crea u
 
 Tre widget Android mostrano oggi, i prossimi turni e il mese. Stima i guadagni con tariffa oraria o fissa, pause non pagate e maggiorazioni notturne — sono stime, non una busta paga. Segui ore e statistiche. Promemoria locali prima del prossimo turno.
 
-Esporta il mese in PDF, PNG o ICS. Backup e ripristino locali su questo dispositivo. Funziona offline. Nessun account richiesto. Temi chiaro e scuro.
+Esporta il mese in PDF o PNG. Condividi periodi fino a 366 giorni in ICS. Backup e ripristino locali su questo dispositivo. Funziona offline. Nessun account richiesto. Temi chiaro e scuro.
 
-In base allo store e alle scelte sulla privacy possono comparire annunci e analytics opzionale. L’app non calcola tasse di legge e non sostituisce lo stipendio ufficiale.
+L’app non calcola tasse di legge e non sostituisce lo stipendio ufficiale.

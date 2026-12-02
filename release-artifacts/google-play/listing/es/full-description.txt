@@ -4,6 +4,6 @@ Usa patrones internacionales (2/2, 3/3, 5/2, ciclos día–noche y más) o crea 
 
 Tres widgets en la pantalla de inicio muestran hoy, los próximos turnos y el mes. Estima ingresos con tarifa por hora o fija, descansos no pagados y plus nocturno — son estimaciones, no una nómina del empleador. Sigue horas trabajadas y estadísticas de turnos. Recordatorios locales antes del siguiente turno.
 
-Exporta el mes en PDF, PNG o ICS. Copia de seguridad y restauración locales en este dispositivo. Funciona sin conexión. No hace falta una cuenta. Temas claro y oscuro.
+Exporta el mes en PDF o PNG. Comparte periodos de hasta 366 días en ICS. Copia de seguridad y restauración locales en este dispositivo. Funciona sin conexión. No hace falta una cuenta. Temas claro y oscuro.
 
-Según la tienda y tus opciones de privacidad, pueden aparecer anuncios y analítica opcional. La app no calcula impuestos legales ni garantiza la nómina.
+La app no calcula impuestos legales ni sustituye la nómina oficial.

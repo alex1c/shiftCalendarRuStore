@@ -4,6 +4,6 @@ Gunakan pola internasional (2/2, 3/3, 5/2, siklus siang–malam, dan lainnya) at
 
 Tiga widget Android menampilkan hari ini, shift berikutnya, dan bulan. Perkirakan penghasilan dengan tarif per jam atau tetap, istirahat tidak dibayar, dan premi malam — ini perkiraan, bukan slip gaji. Lacak jam kerja dan statistik. Pengingat lokal sebelum shift berikutnya.
 
-Ekspor bulan sebagai PDF, PNG, atau ICS. Cadangan dan pulihkan secara lokal di perangkat ini. Berfungsi offline. Tidak perlu akun. Tema terang dan gelap.
+Ekspor bulan sebagai PDF atau PNG. Bagikan periode hingga 366 hari sebagai ICS. Cadangan dan pulihkan secara lokal di perangkat ini. Berfungsi offline. Tidak perlu akun. Tema terang dan gelap.
 
-Tergantung toko dan pilihan privasi, iklan serta analitik opsional dapat muncul. Aplikasi tidak menghitung pajak hukum dan tidak menggantikan penggajian resmi.
+Aplikasi tidak menghitung pajak hukum dan tidak menggantikan penggajian resmi.

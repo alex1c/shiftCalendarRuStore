@@ -4,6 +4,6 @@ Use padrões internacionais (2/2, 3/3, 5/2, ciclos dia–noite e mais) ou crie u
 
 Três widgets na tela inicial mostram hoje, os próximos plantões e o mês. Estime ganhos com valor por hora ou fixo, intervalos não remunerados e adicional noturno — são estimativas, não um holerite. Acompanhe horas e estatísticas. Lembretes locais antes do próximo plantão.
 
-Exporte o mês em PDF, PNG ou ICS. Backup e restauração locais neste dispositivo. Funciona offline. Não é necessária conta. Temas claro e escuro.
+Exporte o mês em PDF ou PNG. Compartilhe períodos de até 366 dias em ICS. Backup e restauração locais neste dispositivo. Funciona offline. Não é necessária conta. Temas claro e escuro.
 
-Dependendo da loja e das opções de privacidade, podem aparecer anúncios e analytics opcional. O app não calcula impostos legais nem substitui a folha de pagamento.
+O app não calcula impostos legais nem substitui a folha de pagamento.

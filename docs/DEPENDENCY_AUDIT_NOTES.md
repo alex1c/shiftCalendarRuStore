@@ -1,55 +1,35 @@
-# Dependency / security classification (Phase 1 remediation)
+# Dependency / security classification (Phase 9.1)
 
-Generated for Codex re-audit. **No mass `npm audit fix`. No Expo/RN/Yandex/AppMetrica upgrades in this change.**
+**No `npm audit fix --force`. No major Expo SDK upgrade.**
+Observed: `npm audit` → **28** advisories (6 low, 11 moderate, 9 high, **2 critical**).
 
-## A. Expo package patch mismatches (7)
+## A. Expo package patch mismatches
 
-From `npx expo-doctor` (SDK 57 expected vs installed):
+Phase 9.1 applied a minimal `npx expo install` alignment:
 
-| Package | Expected | Found |
-|---------|----------|-------|
-| expo | ~57.0.31 | 57.0.24 |
-| expo-dev-client | ~57.0.20 | 57.0.19 |
-| expo-document-picker | ~57.0.3 | 57.0.2 |
-| expo-notifications | ~57.0.23 | 57.0.20 |
-| expo-sharing | ~57.0.24 | 57.0.21 |
-| expo-splash-screen | ~57.0.10 | 57.0.9 |
-| jest-expo | ~57.0.6 | 57.0.5 |
+| Package | Phase 9.1 pin |
+|---------|----------------|
+| expo | ~57.0.31 |
+| expo-dev-client | ~57.0.20 |
+| expo-document-picker | ~57.0.3 |
+| expo-notifications | ~57.0.23 |
+| expo-sharing | ~57.0.24 |
+| expo-splash-screen | ~57.0.10 |
+| jest-expo | ~57.0.6 (devDependency only; duplicate dependency entry removed) |
 
-**Applicability:** toolchain / SDK alignment, not a known production exploit by itself.
-**Minimal safe fix (later release train):** `npx expo install --fix` in a dedicated dependency PR with full regression QA. Deferred here by release policy.
+`expo-doctor` may still report newer patch expectations when the Expo API is reachable; remaining patch drift is **toolchain alignment**, not a confirmed production exploit. Further bumps stay on a dedicated dependency train with full QA.
 
-## B. npm audit summary
+## B. Critical advisories (runtime vs build-tool)
 
-Observed during remediation: **75** advisories (metadata): moderate 14, high 60, critical 1.
-(Codex earlier cited ~52 вЂ” counts drift with lockfile; treat current `npm audit` as source of truth.)
+| Package | Severity | Path | Production Android APK/AAB? | Mitigation |
+|---------|----------|------|------------------------------|------------|
+| `cross-spawn` | critical | eslint / CLI / `@expo/spawn-async` graphs | **No** — Node tooling, not packaged into the release APK | Keep current Expo 57 pin; do not force-audit |
+| `shell-quote` | critical | `react-native` → `react-devtools-core`; RN CLI → `launch-editor` | **No evidence** in store binary path | Tracked as tooling debt; wait for RN/Expo-aligned bump |
 
-Most highs are transitive through **Jest**, **Metro/Expo CLI**, and **react-native** tooling graphs. Fixes often propose major Expo/Jest downgrades/upgrades that are unsafe as a blanket action.
+## C. High — notable
 
-## C. Critical advisory
+Most highs remain transitive through Jest, Metro/Expo CLI, navigation helpers (`query-string`, `decode-uri-component`), and `ws`. Direct production SDKs (`yandex-mobile-ads@8.7.0`, `@appmetrica/react-native-analytics`) were **not** forcibly downgraded.
 
-| Field | Value |
-|-------|-------|
-| Package | `shell-quote@1.10.0` |
-| Advisory | GHSA-pqg4-j6r4-53mv вЂ” `quote()` command injection |
-| Severity | critical |
-| Range | `>=1.8.4 <1.11.0` |
-| Dependency path | `react-native` в†’ `react-devtools-core` в†’ `shell-quote` and `@react-native-community/cli` в†’ `cli-tools` в†’ `launch-editor` в†’ `shell-quote` |
-| Production Android AAB | **Not applicable** вЂ” DevTools / CLI editor helpers are not packaged into the RuStore release AAB runtime |
-| Exploitable in store build? | **No evidence** of inclusion in production app binary path |
-| Minimal safe fix | Prefer RN/Expo-aligned bump that pulls `shell-quote@>=1.11.0`, or a narrowly scoped `overrides` entry **after** CI proof; do not mass-audit-fix |
+## D. Decision
 
-**Status impact:** does **not** keep release BLOCKED for production exploitability. Remains tracked as tooling debt.
-
-## D. High вЂ” direct / notable production-adjacent
-
-| Package | Path / note | Prod Android? | Minimal fix |
-|---------|-------------|---------------|-------------|
-| `react-native` (high, transitive) | Root runtime; advisories mostly CLI/Metro/Jest preset graph | Runtime present; specific CVEs need case-by-case | Stay on Expo 57 pin; upgrade only via Expo SDK train |
-| `@appmetrica/react-native-analytics` (high via `react-native`) | Direct prod SDK | Yes (analytics) | Do not downgrade to 3.x (audit suggestion); wait for AppMetrica+RN-compatible release |
-| `expo` / `@expo/cli` / metro packages (high) | Dev client + build tooling | Mostly build-time; Dev Client is debug | `expo install --fix` in dedicated PR |
-| `jest*` (many highs) | DevDependency only | No | Jest 30 major later; not release-blocking |
-
-## E. Decision
-
-No confirmed **production-exploitable critical** issue in the RuStore AAB path from the critical `shell-quote` finding. Proceed with Codex re-audit of code fixes; schedule dependency train separately.
+No confirmed **production-exploitable critical** finding in the Google Play / RuStore release APK path from the two critical advisories. Unresolved advisories stay documented; Phase 9.1 does not destabilize the release candidate with force upgrades.
