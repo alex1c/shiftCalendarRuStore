@@ -1,0 +1,9 @@
+Pianifica turni diurni, notturni e rotativi sul telefono — per sanità, produzione, sicurezza, trasporti, retail e altri lavori a turni.
+
+Usa schemi internazionali (2/2, 3/3, 5/2, cicli giorno–notte e altri) o crea un orario personalizzato. Modifica un singolo giorno senza rompere il ciclo. Gestisci più profili, confronta due orari e trova i giorni liberi in comune.
+
+Tre widget Android mostrano oggi, i prossimi turni e il mese. Stima i guadagni con tariffa oraria o fissa, pause non pagate e maggiorazioni notturne — sono stime, non una busta paga. Segui ore e statistiche. Promemoria locali prima del prossimo turno.
+
+Esporta il mese in PDF, PNG o ICS. Backup e ripristino locali su questo dispositivo. Funziona offline. Nessun account richiesto. Temi chiaro e scuro.
+
+In base allo store e alle scelte sulla privacy possono comparire annunci e analytics opzionale. L’app non calcola tasse di legge e non sostituisce lo stipendio ufficiale.

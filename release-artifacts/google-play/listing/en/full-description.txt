@@ -1,0 +1,9 @@
+Plan day, night, and rotating shifts on your phone — for healthcare, manufacturing, security, transport, retail, and other shift work.
+
+Use international patterns (2/2, 3/3, 5/2, day–night cycles, and more) or build a custom schedule. Edit a single day without breaking the whole cycle. Keep multiple profiles, compare two schedules, and find common days off.
+
+Three Android home-screen widgets show today, upcoming shifts, and the month. Estimate earnings with hourly or fixed rates, unpaid breaks, and night premiums — figures are estimates, not an employer payslip. Track work hours and shift statistics. Set local reminders before the next shift.
+
+Export a month as PDF, PNG, or ICS. Back up and restore locally on this device. Works offline. No account required. Light and dark themes.
+
+Optional analytics and ads may appear depending on the store and your privacy choices. This app does not calculate statutory taxes and is not an employer payroll system.

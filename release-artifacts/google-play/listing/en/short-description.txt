@@ -1,0 +1,1 @@
+Rotating shift planner with calendar, widgets, compare, and pay estimate.

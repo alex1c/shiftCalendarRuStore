@@ -52,6 +52,7 @@
     "validate:release-config": "node scripts/validate-release-config.cjs",
     "validate:release-config:rustore": "node scripts/validate-release-config.cjs --store=rustore",
     "validate:release-config:googleplay": "node scripts/validate-release-config.cjs --store=googleplay",
+    "validate:play-listing": "python scripts/google-play/validate_listing_metadata.py",
     "config:rustore": "node scripts/print-expo-config.cjs --store=rustore",
     "config:googleplay": "node scripts/print-expo-config.cjs --store=googleplay",
     "config:production:rustore": "node scripts/print-expo-config.cjs --store=rustore --production",

@@ -1,0 +1,1 @@
+Dönüşümlü vardiyalar, widget’lar, karşılaştırma ve ücret tahmini.

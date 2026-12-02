@@ -1,0 +1,9 @@
+Planuj zmiany dzienne, nocne i rotacyjne na telefonie — dla służby zdrowia, produkcji, ochrony, transportu, handlu i innych prac zmianowych.
+
+Korzystaj z międzynarodowych schematów (2/2, 3/3, 5/2, cykle dzień–noc i inne) lub stwórz własny grafik. Edytuj pojedynczy dzień bez psucia całego cyklu. Prowadź kilka profili, porównuj dwa grafiki i znajduj wspólne wolne.
+
+Trzy widżety Androida pokazują dziś, nadchodzące zmiany i miesiąc. Szacuj zarobki stawką godzinową lub stałą, z niepłatnymi przerwami i dodatkami nocnymi — to szacunek, nie pasek wypłaty. Śledź godziny i statystyki. Lokalne przypomnienia przed kolejną zmianą.
+
+Eksportuj miesiąc do PDF, PNG lub ICS. Lokalna kopia zapasowa i przywracanie na tym urządzeniu. Działa offline. Konto nie jest wymagane. Motyw jasny i ciemny.
+
+W zależności od sklepu i ustawień prywatności mogą pojawiać się reklamy i opcjonalna analityka. Aplikacja nie liczy ustawowych podatków i nie zastępuje oficjalnej wypłaty.

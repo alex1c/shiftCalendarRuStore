@@ -1,0 +1,1 @@
+Turnos rotativos, widgets, comparación de horarios y estimación de paga.

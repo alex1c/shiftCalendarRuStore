@@ -1,6 +1,9 @@
-# ASO — Google Play listing candidates (Phase 7)
+# ASO — Google Play listing candidates (Phase 7 draft)
 
-**Status:** Copy-ready candidates for owner Console paste — **not** auto-submitted.  
+**Superseded for paste-ready copy by Phase 8:** see `docs/google-play/aso/` and
+`release-artifacts/google-play/listing/<locale>/`. This file remains as research history.
+
+**Status (Phase 7):** Historical candidates — **not** auto-submitted.  
 **Package:** `com.calculatorplatform.shiftcalendar`  
 **Proposed release:** `1.1.0` (versionCode **4**, owner confirm free)  
 **Limits:** title ≤ 30 · short description ≤ 80 · full description ≤ 4000  
