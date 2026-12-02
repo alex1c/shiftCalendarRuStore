@@ -352,7 +352,12 @@ export const it: MessageCatalog = {
 	'privacy.adsLabel': 'Personalizzazione degli annunci (Yandex)',
 	'privacy.adsHelp':
 		'Consente il trattamento dei dati per annunci più pertinenti dove è richiesto il consenso. Rifiutare la personalizzazione non significa sempre nessuna pubblicità: dipende dalla politica regionale e dalle capacità dell’SDK.',
-	'privacy.analyticsLabel': 'Analisi dell’app (AppMetrica)',
+		'privacy.umpPrivacyOptions': 'Opzioni privacy (annunci)',
+	'privacy.umpAdsManagedHelp':
+		'Il consenso pubblicitario su Google Play e gestito con i moduli Google (UMP). Le analisi restano una scelta separata sotto.',
+	'privacy.umpAdmobIdMissing':
+		'AdMob APPLICATION_ID non e ancora configurato. I moduli UMP non si caricano finche il proprietario non lo aggiunge; gli annunci usano il fallback documentato.',
+'privacy.analyticsLabel': 'Analisi dell’app (AppMetrica)',
 	'privacy.analyticsHelp':
 		'Eventi tecnici sull’uso delle funzioni. Paga, note, nomi dei piani turni e il tuo piano esatto non vengono inviati.',
 	'privacy.acceptAll': 'Consenti entrambi',

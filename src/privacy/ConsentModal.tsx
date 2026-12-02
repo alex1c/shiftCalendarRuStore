@@ -45,9 +45,14 @@ export function ConsentModal () {
 		retryPersist,
 	} = usePrivacyConsent()
 
-	const standardMode = !requirement.regional.adsServingRequiresExplicitGrant
-	const showAdsToggle = requirement.regional.showAdsAvailabilityToggle
-		|| requirement.regional.firstRunShowsAdsOptIn
+	const standardMode =
+		requirement.usesGoogleUmp ||
+		!requirement.regional.adsServingRequiresExplicitGrant
+	// Play UMP replaces first-party ads opt-in / kill switch.
+	const showAdsToggle =
+		!requirement.usesGoogleUmp &&
+		(requirement.regional.showAdsAvailabilityToggle ||
+			requirement.regional.firstRunShowsAdsOptIn)
 
 	// Local drafts — STANDARD starts with analytics off; ads notice is separate.
 	const [adsDraft, setAdsDraft] = useState(false)
@@ -78,7 +83,7 @@ export function ConsentModal () {
 		enabled ? 'granted' : 'denied'
 
 	const handleContinueStandard = () => {
-		// Monetization notice acknowledgment enables ads serving; analytics optional.
+		// STANDARD / Play UMP: analytics optional; ads availability stays granted.
 		void savePurposes({
 			ads: 'granted',
 			analytics: toDecision(analyticsDraft),

@@ -1,0 +1,21 @@
+plugins {
+	id 'com.android.library'
+	id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.googleumpconsent'
+version = '1.0.0'
+
+android {
+	namespace "expo.modules.googleumpconsent"
+	defaultConfig {
+		versionCode 1
+		versionName "1.0.0"
+		minSdkVersion 24
+	}
+}
+
+dependencies {
+	// Standalone User Messaging Platform — no Google Mobile Ads / AdMob ad-serving SDK.
+	implementation "com.google.android.ump:user-messaging-platform:3.2.0"
+}

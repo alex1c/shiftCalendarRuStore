@@ -46,7 +46,9 @@ describe('regional ads policy engine', () => {
 		expect(decision.defaultYandexUserConsent).toBe(true)
 	})
 
-	it('defaults Google Play UNKNOWN to consent-before-SDK (F4 final)', () => {
+	it('defaults Google Play UNKNOWN to consent-before-SDK engine baseline', () => {
+		// Engine baseline remains conservative; consent-policy overlays UMP
+		// (Phase 9.3) so Play production does not use this as the final gate.
 		delete process.env.EXPO_PUBLIC_PRIVACY_REGION
 		const decision = resolveRegionalAdsPolicy({ storeId: 'googleplay' })
 		expect(decision.mode).toBe('UNKNOWN_REGION_RESTRICTED')

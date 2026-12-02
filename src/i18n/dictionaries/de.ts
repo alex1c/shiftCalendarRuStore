@@ -354,7 +354,12 @@ export const de: MessageCatalog = {
 	'privacy.adsLabel': 'Personalisierte Werbung (Yandex)',
 	'privacy.adsHelp':
 		'Erlaubt die Datenverarbeitung für relevantere Werbung, wo eine Einwilligung erforderlich ist. Wenn du Personalisierung ablehnst, bedeutet das nicht immer, dass gar keine Werbung angezeigt wird – das hängt von regionalen Vorgaben und den Möglichkeiten des SDK ab.',
-	'privacy.analyticsLabel': 'App-Analyse (AppMetrica)',
+		'privacy.umpPrivacyOptions': 'Datenschutzoptionen (Werbung)',
+	'privacy.umpAdsManagedHelp':
+		'Die Einwilligung fuer Werbung bei Google Play wird ueber Google-Formulare (UMP) verwaltet. Analysen bleiben eine separate Wahl unten.',
+	'privacy.umpAdmobIdMissing':
+		'AdMob APPLICATION_ID ist noch nicht konfiguriert. UMP-Formulare laden nicht, bis der Eigentuemer sie hinzufuegt; Anzeigen nutzen den dokumentierten Fallback.',
+'privacy.analyticsLabel': 'App-Analyse (AppMetrica)',
 	'privacy.analyticsHelp':
 		'Technische Ereignisse zur Nutzung von Funktionen. Vergütungsdaten, Notizen, Namen von Schichtplänen und dein genauer Schichtplan werden nicht gesendet.',
 	'privacy.acceptAll': 'Beides erlauben',

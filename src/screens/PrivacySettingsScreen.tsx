@@ -41,11 +41,18 @@ export function PrivacySettingsScreen () {
 		withdrawOptional,
 		persistError,
 		retryPersist,
+		umpPrivacyOptionsRequired,
+		openUmpPrivacyOptions,
+		admobApplicationIdConfigured,
 	} = usePrivacyConsent()
 	const [busy, setBusy] = useState(false)
 
-	const showAdsToggle = requirement.regional.showAdsAvailabilityToggle
-	const standardMode = !requirement.regional.adsServingRequiresExplicitGrant
+	const showAdsToggle =
+		!requirement.usesGoogleUmp &&
+		requirement.regional.showAdsAvailabilityToggle
+	const standardMode =
+		requirement.usesGoogleUmp ||
+		!requirement.regional.adsServingRequiresExplicitGrant
 	const adsOn = ads === 'granted'
 	const analyticsOn = analytics === 'granted'
 
@@ -109,6 +116,18 @@ export function PrivacySettingsScreen () {
 					{copy.vendorLimitationNote}
 				</Text>
 
+				{requirement.usesGoogleUmp ? (
+					<Text style={[styles.help, { color: colors.textSecondary }]}>
+						{copy.umpAdsManagedHelp}
+					</Text>
+				) : null}
+
+				{requirement.usesGoogleUmp && !admobApplicationIdConfigured ? (
+					<Text style={[styles.note, { color: colors.danger }]}>
+						{copy.umpAdmobIdMissing}
+					</Text>
+				) : null}
+
 				{showAdsToggle ? (
 					<View style={styles.row}>
 						<View style={styles.rowText}>
@@ -133,6 +152,21 @@ export function PrivacySettingsScreen () {
 					</View>
 				) : null}
 
+				{umpPrivacyOptionsRequired ? (
+					<Pressable
+						disabled={busy}
+						accessibilityRole="button"
+						onPress={() => {
+							void openUmpPrivacyOptions()
+						}}
+						style={styles.linkRow}
+					>
+						<Text style={[styles.link, { color: colors.primary }]}>
+							{copy.umpPrivacyOptions}
+						</Text>
+					</Pressable>
+				) : null}
+
 				{requirement.regional.showAnalyticsToggle ? (
 					<View style={styles.row}>
 						<View style={styles.rowText}>
@@ -148,7 +182,7 @@ export function PrivacySettingsScreen () {
 							value={analyticsOn}
 							onValueChange={(value) => {
 								void persistPair({
-									// STANDARD keeps ads serving acknowledgment.
+									// STANDARD / Play UMP keep ads availability.
 									ads: standardMode
 										? 'granted'
 										: adsOn

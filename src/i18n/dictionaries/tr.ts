@@ -353,7 +353,12 @@ export const tr: MessageCatalog = {
 	'privacy.adsLabel': 'Reklam kişiselleştirme (Yandex)',
 	'privacy.adsHelp':
 		'Onay gerektirilen yerlerde daha alakalı reklamlar için verilerin işlenmesine izin verir. Kişiselleştirmeyi reddetmek her zaman hiç reklam gösterilmeyeceği anlamına gelmez; bu, bölgesel politikaya ve SDK özelliklerine bağlıdır.',
-	'privacy.analyticsLabel': 'Uygulama analizi (AppMetrica)',
+		'privacy.umpPrivacyOptions': 'Gizlilik secenekleri (reklamlar)',
+	'privacy.umpAdsManagedHelp':
+		'Google Playde reklam izni Google formuylariyla (UMP) yonetilir. Analitik asagida ayri bir secim olarak kalir.',
+	'privacy.umpAdmobIdMissing':
+		'AdMob APPLICATION_ID henuz yapilandirilmadi. UMP formlari sahip ekleyene kadar yuklenmez; reklamlar belgelenmis yedek modu kullanir.',
+'privacy.analyticsLabel': 'Uygulama analizi (AppMetrica)',
 	'privacy.analyticsHelp':
 		'Özelliklerin kullanımına dair teknik olaylar. Ücret bilgileri, notlar, program adları ve tam çalışma programınız gönderilmez.',
 	'privacy.acceptAll': 'İkisine de izin ver',

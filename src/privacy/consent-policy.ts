@@ -35,6 +35,11 @@ export type ConsentRequirement = {
 	adsPersonalizationSeparable: boolean
 	/** When true, valid disk decisions become active runtime consent. */
 	restoresPersistedConsentOnColdStart: boolean
+	/**
+	 * Google Play uses Google UMP as the primary regional ads consent mechanism.
+	 * First-party UI keeps analytics (+ optional monetization notice) only.
+	 */
+	usesGoogleUmp: boolean
 	/** Snapshot of the regional engine decision used for UI + gates. */
 	regional: RegionalAdsPolicyDecision
 }
@@ -56,6 +61,7 @@ export function resolveConsentRequirement (input: {
 			isFirstPartyGateOnly: true,
 			blocksGoogleDemandUntilCmp: true,
 			adsPersonalizationSeparable: false,
+			usesGoogleUmp: false,
 			restoresPersistedConsentOnColdStart: true,
 			regional,
 		}
@@ -68,6 +74,7 @@ export function resolveConsentRequirement (input: {
 			isFirstPartyGateOnly: true,
 			blocksGoogleDemandUntilCmp: true,
 			adsPersonalizationSeparable: false,
+			usesGoogleUmp: false,
 			restoresPersistedConsentOnColdStart: true,
 			regional,
 		}
@@ -80,27 +87,32 @@ export function resolveConsentRequirement (input: {
 			isFirstPartyGateOnly: true,
 			blocksGoogleDemandUntilCmp: true,
 			adsPersonalizationSeparable: false,
+			usesGoogleUmp: false,
 			restoresPersistedConsentOnColdStart: true,
 			regional,
 		}
 	}
 
-	// Google Play: STANDARD already returned above.
-	// UNKNOWN and CONSENT_REQUIRED both require explicit ads grant before SDK.
-	const reason =
-		regional.effectiveMode === 'UNKNOWN_REGION_RESTRICTED'
-			? 'production_googleplay_unknown_consent_before_sdk'
-			: 'production_googleplay_consent_required'
-
+	// Google Play: Google UMP owns regional ads consent (Phase 9.3).
 	return {
 		requiresExplicitConsent: true,
-		reason,
-		isFirstPartyGateOnly: true,
-		blocksGoogleDemandUntilCmp: true,
-		adsPersonalizationSeparable:
-			regional.personalizationRequiresExplicitGrant,
+		reason: 'production_googleplay_ump',
+		isFirstPartyGateOnly: false,
+		blocksGoogleDemandUntilCmp: false,
+		adsPersonalizationSeparable: true,
+		usesGoogleUmp: true,
 		restoresPersistedConsentOnColdStart: true,
-		regional,
+		regional: {
+			...regional,
+			showAdsAvailabilityToggle: false,
+			firstRunShowsAdsOptIn: false,
+			serveAdsWhenPersonalizationDenied: true,
+			adsServingRequiresExplicitGrant: false,
+			personalizationRequiresExplicitGrant: true,
+			notes:
+				`${regional.notes} Phase 9.3: Google UMP primary; ` +
+				`no first-party ads kill switch; TCF + setUserConsent mapped in ump-policy.`,
+		},
 	}
 }
 
@@ -115,6 +127,10 @@ export function isConsentPending (
 ): boolean {
 	if (!requirement.requiresExplicitConsent) {
 		return false
+	}
+	if (requirement.usesGoogleUmp) {
+		// Ads consent is owned by UMP; first-party modal only needs analytics.
+		return state.analytics === null
 	}
 	if (!requirement.regional.adsServingRequiresExplicitGrant) {
 		// Monetization notice acknowledgment is stored as ads === 'granted'.
@@ -139,6 +155,10 @@ export function canEnableAds (
 ): boolean {
 	if (!requirement.requiresExplicitConsent) {
 		return true
+	}
+	if (requirement.usesGoogleUmp) {
+		// Persisted ads purpose mirrors last UMP allow; deny never used as kill switch.
+		return ads === 'granted'
 	}
 	return canServeAdsUnderRegionalPolicy(requirement.regional, ads)
 }

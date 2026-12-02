@@ -263,30 +263,33 @@ describe('consent policy', () => {
 		})
 		expect(play.requiresExplicitConsent).toBe(true)
 		expect(play.restoresPersistedConsentOnColdStart).toBe(true)
-		expect(play.isFirstPartyGateOnly).toBe(true)
+		// Phase 9.3: Google UMP owns Play ads consent; first-party is not sole gate.
+		expect(play.usesGoogleUmp).toBe(true)
+		expect(play.isFirstPartyGateOnly).toBe(false)
 		expect(play.regional.effectiveMode).toBe('UNKNOWN_REGION_RESTRICTED')
-		// F4 final: UNKNOWN requires explicit ads grant before SDK init.
-		expect(play.regional.adsServingRequiresExplicitGrant).toBe(true)
-		expect(play.regional.serveAdsWhenPersonalizationDenied).toBe(false)
-		expect(play.reason).toBe(
-			'production_googleplay_unknown_consent_before_sdk',
-		)
+		expect(play.regional.adsServingRequiresExplicitGrant).toBe(false)
+		expect(play.regional.serveAdsWhenPersonalizationDenied).toBe(true)
+		expect(play.regional.firstRunShowsAdsOptIn).toBe(false)
+		expect(play.regional.showAdsAvailabilityToggle).toBe(false)
+		expect(play.reason).toBe('production_googleplay_ump')
 
 		const ru = resolveConsentRequirement({
 			storeId: 'rustore',
 			isProductionRuntime: true,
 		})
 		expect(ru.restoresPersistedConsentOnColdStart).toBe(true)
+		expect(ru.usesGoogleUmp).toBe(false)
 		expect(ru.regional.mode).toBe('STANDARD_AD_SUPPORTED')
 		expect(ru.regional.showAdsAvailabilityToggle).toBe(false)
 		expect(ru.regional.adsServingRequiresExplicitGrant).toBe(false)
 	})
 
-	it('Play UNKNOWN requires ads + analytics answers; refuse blocks ads', () => {
+	it('Play UMP first-party pending depends on analytics only', () => {
 		const req = resolveConsentRequirement({
 			storeId: 'googleplay',
 			isProductionRuntime: true,
 		})
+		expect(req.usesGoogleUmp).toBe(true)
 		expect(
 			isConsentPending({ analytics: null, ads: null }, req),
 		).toBe(true)
@@ -299,13 +302,19 @@ describe('consent policy', () => {
 				req,
 			),
 		).toBe(false)
+		expect(
+			isConsentPending(
+				{ analytics: 'granted', ads: null },
+				req,
+			),
+		).toBe(false)
 		expect(canEnableAds('granted', req)).toBe(true)
 		expect(canEnableAds('denied', req)).toBe(false)
 		expect(canEnableAnalytics('granted', req)).toBe(true)
 		expect(canEnableAnalytics('denied', req)).toBe(false)
 	})
 
-	it('treats unanswered purposes as pending on EEA consent-required Play', () => {
+	it('Play UMP keeps ads overlay even under explicit EEA region', () => {
 		const previous = process.env.EXPO_PUBLIC_PRIVACY_REGION
 		process.env.EXPO_PUBLIC_PRIVACY_REGION = 'EEA'
 		const req = resolveConsentRequirement({
@@ -313,8 +322,9 @@ describe('consent policy', () => {
 			isProductionRuntime: true,
 			explicitRegion: 'EEA',
 		})
-		expect(req.regional.adsServingRequiresExplicitGrant).toBe(true)
-		expect(req.regional.serveAdsWhenPersonalizationDenied).toBe(false)
+		expect(req.usesGoogleUmp).toBe(true)
+		expect(req.regional.adsServingRequiresExplicitGrant).toBe(false)
+		expect(req.regional.serveAdsWhenPersonalizationDenied).toBe(true)
 		expect(
 			isConsentPending({ analytics: null, ads: null }, req),
 		).toBe(true)

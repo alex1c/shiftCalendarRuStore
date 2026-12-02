@@ -84,6 +84,19 @@ export default ({ config }: ConfigContext): ExpoConfig => {
 			qaApplicationId: isQa
 				? 'com.calculatorplatform.shiftcalendar.qa'
 				: undefined,
+			// Owner-supplied AdMob app id for Google UMP (Play only). Never invent.
+			admobApplicationId:
+				process.env.EXPO_PUBLIC_ADMOB_APPLICATION_ID?.trim() ||
+				(typeof (previousExtra as { admobApplicationId?: string })
+					.admobApplicationId === 'string'
+					? (previousExtra as { admobApplicationId?: string })
+							.admobApplicationId?.trim()
+					: undefined) ||
+				undefined,
+			umpDebugGeography:
+				isQa && process.env.EXPO_PUBLIC_UMP_DEBUG_GEOGRAPHY?.trim()
+					? process.env.EXPO_PUBLIC_UMP_DEBUG_GEOGRAPHY.trim()
+					: undefined,
 		},
 	}
 	return next

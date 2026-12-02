@@ -352,6 +352,11 @@ export const en: MessageCatalog = {
 	'privacy.adsLabel': 'Ad personalization (Yandex)',
 	'privacy.adsHelp':
 		'Allows data processing for more relevant ads where consent is required. Declining personalization does not always mean no ads at all — it depends on regional policy and SDK capabilities.',
+	'privacy.umpPrivacyOptions': 'Privacy options (ads)',
+	'privacy.umpAdsManagedHelp':
+		'Advertising consent on Google Play is managed with Google’s privacy forms (UMP). Analytics stays a separate choice below.',
+	'privacy.umpAdmobIdMissing':
+		'AdMob APPLICATION_ID is not configured yet. UMP forms cannot load until the owner adds it; ads use the documented fallback.',
 	'privacy.analyticsLabel': 'App analytics (AppMetrica)',
 	'privacy.analyticsHelp':
 		'Technical events about feature usage. Pay data, notes, schedule names and your exact schedule are not sent.',

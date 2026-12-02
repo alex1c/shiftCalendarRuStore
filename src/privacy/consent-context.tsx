@@ -56,6 +56,15 @@ import {
 	applyYandexUserConsent,
 	applyYandexUserConsentDenied,
 } from './sdk-consent-bridge'
+import { bootstrapGoogleUmpForPlay } from './ump/ump-bootstrap'
+import type { UmpConsentSnapshot } from './ump/types'
+import {
+	isUmpPrivacyOptionsRequired,
+	resolveUmpAdsDecision,
+} from './ump/ump-policy'
+import {
+	showGoogleUmpPrivacyOptionsForm,
+} from '../../modules/google-ump-consent/src'
 
 type ConsentContextValue = {
 	ready: boolean
@@ -69,6 +78,10 @@ type ConsentContextValue = {
 	persistError: string | null
 	pendingRetry: { analytics: PurposeDecision; ads: PurposeDecision } | null
 	updatedAtIso: string | null
+	/** Play + UMP: privacy options entry point required by Google form. */
+	umpPrivacyOptionsRequired: boolean
+	umpSnapshot: UmpConsentSnapshot | null
+	admobApplicationIdConfigured: boolean
 	savePurposes: (input: {
 		analytics: PurposeDecision
 		ads: PurposeDecision
@@ -77,6 +90,7 @@ type ConsentContextValue = {
 	acceptAll: () => Promise<void>
 	declineOptional: () => Promise<void>
 	withdrawOptional: () => Promise<void>
+	openUmpPrivacyOptions: () => Promise<void>
 }
 
 const ConsentContext = createContext<ConsentContextValue | null>(null)
@@ -124,6 +138,21 @@ function applyYandexConsentForState (
 	}
 }
 
+/**
+ * Re-apply setUserConsent from the last UMP/TCF snapshot.
+ * Analytics persist must never invent personalization grants.
+ */
+function applyYandexConsentFromUmpSnapshot (
+	snapshot: UmpConsentSnapshot | null,
+): void {
+	const decision = resolveUmpAdsDecision(snapshot)
+	if (decision.yandexUserConsent) {
+		applyYandexUserConsent('granted')
+	} else {
+		applyYandexUserConsentDenied()
+	}
+}
+
 function failClosedOptionalSdks (): void {
 	applyYandexLocationConsentDenied()
 	applyYandexUserConsentDenied()
@@ -151,6 +180,11 @@ export function PrivacyConsentProvider ({
 	const [updatedAtIso, setUpdatedAtIso] = useState<string | null>(null)
 	const [analyticsAllowed, setAnalyticsAllowed] = useState(false)
 	const [adsAllowed, setAdsAllowed] = useState(false)
+	const [umpSnapshot, setUmpSnapshot] = useState<UmpConsentSnapshot | null>(
+		null,
+	)
+	const [admobApplicationIdConfigured, setAdmobApplicationIdConfigured] =
+		useState(false)
 	const saveGeneration = useRef(0)
 
 	const requirement = useMemo(
@@ -161,6 +195,8 @@ export function PrivacyConsentProvider ({
 			}),
 		[],
 	)
+
+	const umpPrivacyOptionsRequired = isUmpPrivacyOptionsRequired(umpSnapshot)
 
 	useEffect(() => {
 		return subscribeOptionalSdkPermissions((next) => {
@@ -199,8 +235,6 @@ export function PrivacyConsentProvider ({
 				return
 			}
 			if (!isLocalDataGenerationCurrent(generation)) {
-				// Wipe invalidated this read — stay pending/fail-closed and ready
-				// so the consent gate remains usable without restarting the app.
 				setAnalytics(null)
 				setAds(null)
 				setPersistError(null)
@@ -223,6 +257,40 @@ export function PrivacyConsentProvider ({
 				!storageBroken &&
 				isPersistedConsentValidForRestore(persisted)
 
+			// Phase 9.3 — Google Play: UMP owns regional ads consent.
+			if (requirement.usesGoogleUmp) {
+				const ump = await bootstrapGoogleUmpForPlay()
+				if (cancelled || !isLocalDataGenerationCurrent(generation)) {
+					return
+				}
+				setUmpSnapshot(ump.snapshot)
+				setAdmobApplicationIdConfigured(ump.admobApplicationIdConfigured)
+
+				const analyticsDecision: PurposeDecision | null = canRestore
+					? (persisted.analytics as PurposeDecision)
+					: null
+				const adsDecision: PurposeDecision = ump.decision.adsAllowed
+					? 'granted'
+					: 'denied'
+
+				setAnalytics(analyticsDecision)
+				setAds(adsDecision)
+				applyYandexLocationConsentDenied()
+				if (ump.decision.yandexUserConsent) {
+					applyYandexUserConsent('granted')
+				} else {
+					applyYandexUserConsentDenied()
+				}
+				applyOptionalSdkPermissionsSync({
+					analyticsAllowed:
+						analyticsDecision != null &&
+						canEnableAnalytics(analyticsDecision, requirement),
+					adsAllowed: ump.decision.adsAllowed,
+				})
+				setReady(true)
+				return
+			}
+
 			if (canRestore) {
 				const analyticsDecision = persisted.analytics as PurposeDecision
 				const adsDecision = persisted.ads as PurposeDecision
@@ -238,7 +306,6 @@ export function PrivacyConsentProvider ({
 					adsAllowed: canEnableAds(adsDecision, requirement),
 				})
 			} else if (!requirement.requiresExplicitConsent) {
-				// Development: optional SDKs follow store flags without a modal.
 				setAnalytics('granted')
 				setAds('granted')
 				applyYandexLocationConsentDenied()
@@ -248,7 +315,6 @@ export function PrivacyConsentProvider ({
 					adsAllowed: true,
 				})
 			} else {
-				// Pending / outdated / corrupt — null is never permission.
 				setAnalytics(null)
 				setAds(null)
 				failClosedOptionalSdks()
@@ -262,6 +328,7 @@ export function PrivacyConsentProvider ({
 	}, [
 		requirement.requiresExplicitConsent,
 		requirement.restoresPersistedConsentOnColdStart,
+		requirement.usesGoogleUmp,
 	])
 
 	const savePurposes = useCallback(
@@ -281,7 +348,10 @@ export function PrivacyConsentProvider ({
 				requirement,
 			})
 			applyYandexLocationConsentDenied()
-			if (previousAds === 'granted' && input.ads === 'granted') {
+			if (requirement.usesGoogleUmp) {
+				// UMP/TCF owns personalization; analytics writes must not remap it.
+				applyYandexConsentFromUmpSnapshot(umpSnapshot)
+			} else if (previousAds === 'granted' && input.ads === 'granted') {
 				// Keep prior personalization / STANDARD ack until persist confirms.
 				applyYandexConsentForState(requirement, 'granted')
 			} else if (input.ads !== 'granted') {
@@ -324,13 +394,19 @@ export function PrivacyConsentProvider ({
 				setUpdatedAtIso(saved.updatedAtIso)
 				setPendingRetry(null)
 				applyYandexLocationConsentDenied()
-				applyYandexConsentForState(requirement, saved.ads)
+				if (requirement.usesGoogleUmp) {
+					applyYandexConsentFromUmpSnapshot(umpSnapshot)
+				} else {
+					applyYandexConsentForState(requirement, saved.ads)
+				}
 				applyOptionalSdkPermissionsSync({
 					analyticsAllowed: canEnableAnalytics(
 						saved.analytics,
 						requirement,
 					),
-					adsAllowed: canEnableAds(saved.ads, requirement),
+					adsAllowed: requirement.usesGoogleUmp
+						? resolveUmpAdsDecision(umpSnapshot).adsAllowed
+						: canEnableAds(saved.ads, requirement),
 				})
 			} catch {
 				if (generation !== saveGeneration.current) {
@@ -344,7 +420,7 @@ export function PrivacyConsentProvider ({
 				setPendingRetry(input)
 			}
 		},
-		[analytics, ads, requirement],
+		[analytics, ads, requirement, umpSnapshot],
 	)
 
 	const retryPersist = useCallback(async () => {
@@ -359,21 +435,66 @@ export function PrivacyConsentProvider ({
 	}, [savePurposes])
 
 	const declineOptional = useCallback(async () => {
-		if (!requirement.regional.adsServingRequiresExplicitGrant) {
-			// STANDARD: decline analytics only; keep monetization acknowledgment.
+		if (
+			requirement.usesGoogleUmp ||
+			!requirement.regional.adsServingRequiresExplicitGrant
+		) {
+			// Play UMP / STANDARD: decline analytics only; keep ads availability.
 			await savePurposes({ analytics: 'denied', ads: 'granted' })
 			return
 		}
 		await savePurposes({ analytics: 'denied', ads: 'denied' })
-	}, [savePurposes, requirement.regional.adsServingRequiresExplicitGrant])
+	}, [
+		savePurposes,
+		requirement.usesGoogleUmp,
+		requirement.regional.adsServingRequiresExplicitGrant,
+	])
 
 	const withdrawOptional = useCallback(async () => {
-		if (!requirement.regional.adsServingRequiresExplicitGrant) {
+		if (
+			requirement.usesGoogleUmp ||
+			!requirement.regional.adsServingRequiresExplicitGrant
+		) {
 			await savePurposes({ analytics: 'denied', ads: 'granted' })
 			return
 		}
 		await savePurposes({ analytics: 'denied', ads: 'denied' })
-	}, [savePurposes, requirement.regional.adsServingRequiresExplicitGrant])
+	}, [
+		savePurposes,
+		requirement.usesGoogleUmp,
+		requirement.regional.adsServingRequiresExplicitGrant,
+	])
+
+	const openUmpPrivacyOptions = useCallback(async () => {
+		if (!requirement.usesGoogleUmp) {
+			return
+		}
+		try {
+			const next = await showGoogleUmpPrivacyOptionsForm()
+			if (!next) {
+				return
+			}
+			setUmpSnapshot(next)
+			const { resolveUmpAdsDecision } = await import('./ump/ump-policy')
+			const decision = resolveUmpAdsDecision(next)
+			const adsDecision: PurposeDecision = decision.adsAllowed
+				? 'granted'
+				: 'denied'
+			setAds(adsDecision)
+			applyYandexLocationConsentDenied()
+			if (decision.yandexUserConsent) {
+				applyYandexUserConsent('granted')
+			} else {
+				applyYandexUserConsentDenied()
+			}
+			applyOptionalSdkPermissionsSync({
+				analyticsAllowed,
+				adsAllowed: decision.adsAllowed,
+			})
+		} catch {
+			// Keep prior UMP / ads gates; privacy form failure is non-fatal.
+		}
+	}, [requirement.usesGoogleUmp, analyticsAllowed])
 
 	const pending = isConsentPending({ analytics, ads }, requirement)
 
@@ -390,11 +511,15 @@ export function PrivacyConsentProvider ({
 			persistError,
 			pendingRetry,
 			updatedAtIso,
+			umpPrivacyOptionsRequired,
+			umpSnapshot,
+			admobApplicationIdConfigured,
 			savePurposes,
 			retryPersist,
 			acceptAll,
 			declineOptional,
 			withdrawOptional,
+			openUmpPrivacyOptions,
 		}),
 		[
 			ready,
@@ -408,11 +533,15 @@ export function PrivacyConsentProvider ({
 			persistError,
 			pendingRetry,
 			updatedAtIso,
+			umpPrivacyOptionsRequired,
+			umpSnapshot,
+			admobApplicationIdConfigured,
 			savePurposes,
 			retryPersist,
 			acceptAll,
 			declineOptional,
 			withdrawOptional,
+			openUmpPrivacyOptions,
 		],
 	)
 

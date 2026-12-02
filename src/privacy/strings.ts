@@ -37,6 +37,9 @@ export type PrivacyUiStrings = {
 	retry: string
 	vendorLimitationNote: string
 	essentialWorksWithoutOptional: string
+	umpPrivacyOptions: string
+	umpAdsManagedHelp: string
+	umpAdmobIdMissing: string
 }
 
 export function getPrivacyUiStrings (
@@ -69,5 +72,8 @@ export function getPrivacyUiStrings (
 		retry: t('common.retry'),
 		vendorLimitationNote: t('privacy.vendorNote'),
 		essentialWorksWithoutOptional: t('privacy.essentialWorks'),
+		umpPrivacyOptions: t('privacy.umpPrivacyOptions'),
+		umpAdsManagedHelp: t('privacy.umpAdsManagedHelp'),
+		umpAdmobIdMissing: t('privacy.umpAdmobIdMissing'),
 	}
 }

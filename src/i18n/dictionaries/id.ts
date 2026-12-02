@@ -354,7 +354,12 @@ export const id: MessageCatalog = {
 	'privacy.adsLabel': 'Personalisasi iklan (Yandex)',
 	'privacy.adsHelp':
 		'Mengizinkan pemrosesan data untuk iklan yang lebih relevan di tempat yang mensyaratkan persetujuan. Menolak personalisasi tidak selalu berarti tanpa iklan sama sekali — tergantung kebijakan regional dan kemampuan SDK.',
-	'privacy.analyticsLabel': 'Analitik aplikasi (AppMetrica)',
+		'privacy.umpPrivacyOptions': 'Opsi privasi (iklan)',
+	'privacy.umpAdsManagedHelp':
+		'Persetujuan iklan di Google Play dikelola dengan formulir Google (UMP). Analitik tetap pilihan terpisah di bawah.',
+	'privacy.umpAdmobIdMissing':
+		'AdMob APPLICATION_ID belum dikonfigurasi. Formulir UMP tidak dimuat sampai pemilik menambahkannya; iklan memakai mode cadangan yang didokumentasikan.',
+'privacy.analyticsLabel': 'Analitik aplikasi (AppMetrica)',
 	'privacy.analyticsHelp':
 		'Peristiwa teknis tentang penggunaan fitur. Data bayaran, catatan, nama jadwal, dan jadwal persis Anda tidak dikirim.',
 	'privacy.acceptAll': 'Izinkan keduanya',

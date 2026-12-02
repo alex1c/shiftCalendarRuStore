@@ -21,8 +21,9 @@ export const CONSENT_SCHEMA_VERSION = 1
  * Independent of schema version.
  *
  * v2 — Phase 3.2 revenue-first regional advertising policy / monetization notice.
+ * v3 — Phase 9.3 Google UMP on Play; availability-first; ads kill-switch removed.
  */
-export const CONSENT_POLICY_VERSION = 2
+export const CONSENT_POLICY_VERSION = 3
 
 export type PersistedPrivacyConsent = {
 	schemaVersion: number

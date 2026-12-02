@@ -355,7 +355,12 @@ export const pl: MessageCatalog = {
 	'privacy.adsLabel': 'Personalizacja reklam (Yandex)',
 	'privacy.adsHelp':
 		'Zezwala na przetwarzanie danych w celu wyświetlania trafniejszych reklam tam, gdzie wymagana jest zgoda. Rezygnacja z personalizacji nie zawsze oznacza brak jakichkolwiek reklam – zależy to od polityki regionalnej i możliwości SDK.',
-	'privacy.analyticsLabel': 'Analityka aplikacji (AppMetrica)',
+		'privacy.umpPrivacyOptions': 'Opcje prywatnosci (reklamy)',
+	'privacy.umpAdsManagedHelp':
+		'Zgoda na reklamy w Google Play jest zarzadzana formularzami Google (UMP). Analityka pozostaje osobnym wyborem ponizej.',
+	'privacy.umpAdmobIdMissing':
+		'AdMob APPLICATION_ID nie jest jeszcze skonfigurowany. Formularze UMP nie zaladuja sie, dopoki wlasciciel go nie doda; reklamy uzywaja udokumentowanego trybu awaryjnego.',
+'privacy.analyticsLabel': 'Analityka aplikacji (AppMetrica)',
 	'privacy.analyticsHelp':
 		'Techniczne zdarzenia dotyczące korzystania z funkcji. Dane o wynagrodzeniu, notatki, nazwy grafików i dokładny grafik nie są wysyłane.',
 	'privacy.acceptAll': 'Zezwól na oba',

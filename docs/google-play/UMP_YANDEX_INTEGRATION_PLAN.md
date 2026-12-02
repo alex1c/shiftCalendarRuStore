@@ -1,10 +1,12 @@
 # Google UMP + Yandex Mobile Ads — minimal integration plan
 
-**Status:** Investigation complete; **no production code** until this plan is approved.  
+**Status:** **Implemented in Phase 9.3** (code + tests + DevTools playbook). Owner AdMob APPLICATION_ID / Privacy & messaging still required for live Google forms.  
 **Date:** 2026-12-02  
 **Owner decision:** Prefer Google User Messaging Platform for regional consent instead of custom country-detection.  
 **Aligns with:** [`ADS_AVAILABILITY_FIRST_POLICY_PLAN.md`](./ADS_AVAILABILITY_FIRST_POLICY_PLAN.md), ForestMusic [`ADS_MONETIZATION_POLICY.md`](../../../forestMusicDevTools/playbooks/ADS_MONETIZATION_POLICY.md)  
-**Reusable DevTools playbook:** `forestMusicDevTools/playbooks/GOOGLE_UMP_YANDEX.md`
+**Reusable DevTools playbook:** `forestMusicDevTools/playbooks/GOOGLE_UMP_YANDEX.md`  
+**Owner guide (RU):** [`ADMOB_UMP_OWNER_GUIDE_RU.md`](./ADMOB_UMP_OWNER_GUIDE_RU.md)  
+**Report:** [`PHASE_9_3_REPORT.md`](./PHASE_9_3_REPORT.md)
 
 Official sources reviewed:
 
