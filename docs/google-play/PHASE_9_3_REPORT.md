@@ -4,8 +4,8 @@
 **Branch:** `feature/google-play-adaptation`  
 **App baseline:** `5c6d296`  
 **DevTools baseline:** `84726ed`  
-**App commit:** `1f5fe24`  
-**DevTools commit / push:** see §Commit SHA / push below.
+**App HEAD (report):** `47e6477` (implementation `1f5fe24`)  
+**DevTools:** `9c2c565`
 
 ## Verdict
 
@@ -83,5 +83,5 @@ No custom GeoIP, GPS, paid CMP, new product features, release AAB, Codex checkpo
 
 | Repo | Commit | Push |
 |------|--------|------|
-| `shiftCalendarRuStore` | `1f5fe24` (+ report SHA follow-up if any) | pending below |
-| `forestMusicDevTools` | pending | pending |
+| `shiftCalendarRuStore` | impl `1f5fe24`; HEAD includes this report | pushed with HEAD |
+| `forestMusicDevTools` | `9c2c565` (v1.3.0) | pushed with HEAD |
