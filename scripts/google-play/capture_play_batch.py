@@ -350,7 +350,30 @@ def select_primary_profile(d: u2.Device, labels: dict[str, str], primary: str) -
 	dismiss_tips(d, labels)
 
 
+def dismiss_blockers(d: u2.Device) -> None:
+	"""Close QA interstitials and system ANR dialogs before a frame.
+
+	Banner creatives stay on screen; compose crops them. A fullscreen
+	interstitial (Download / Скачать) is not store-listing UI.
+	"""
+	for _ in range(3):
+		if d(text='Подождать').exists(timeout=0.2) or d(text='Wait').exists(timeout=0.2):
+			if d(text='Подождать').exists(timeout=0.2):
+				d(text='Подождать').click()
+			else:
+				d(text='Wait').click()
+			time.sleep(0.8)
+			continue
+		# Fullscreen demo interstitial, not the bottom banner.
+		if d(text='Скачать').exists(timeout=0.2) or d(text='Download').exists(timeout=0.3):
+			d.press('back')
+			time.sleep(0.8)
+			continue
+		break
+
+
 def shot(d: u2.Device, path: Path) -> None:
+	dismiss_blockers(d)
 	path.parent.mkdir(parents=True, exist_ok=True)
 	d.screenshot(str(path))
 	print(f'  captured {path}')
@@ -413,7 +436,20 @@ def capture_compare(
 	time.sleep(0.4)
 	d.swipe(540, 1450, 540, 750, 0.2)
 	time.sleep(0.3)
+	dismiss_blockers(d)
+	pkg = (d.app_current() or {}).get('package')
+	if pkg != PKG or d(text='Войти').exists(timeout=0.2):
+		# A store sign-in sheet is not listing UI. Return and reopen once.
+		d.press('back')
+		time.sleep(0.4)
+		open_app(d)
+		click_bottom_tab(d, labels['tabs.more'])
+		click_text(d, labels['more.compare'], timeout=3.0)
+		time.sleep(1.0)
+		dismiss_blockers(d)
 	shot(d, out)
+	if d(text='Войти').exists(timeout=0.2):
+		raise RuntimeError('compare frame still shows a store sign-in sheet')
 
 
 def capture_widgets(d: u2.Device, out: Path) -> None:
@@ -488,6 +524,9 @@ def capture_patterns(d: u2.Device, labels: dict[str, str], out: Path) -> None:
 	if not d(text=labels['more.mySchedule']).exists(timeout=1.0):
 		d.swipe(540, 1400, 540, 900, 0.2)
 		time.sleep(0.4)
+	dismiss_blockers(d)
+	d.swipe(540, 1400, 540, 700, 0.2)
+	time.sleep(0.4)
 	if not click_text(d, labels['more.mySchedule'], timeout=3.0):
 		# Sibling row chevron: try known EN/RU alternates.
 		for alt in (
@@ -555,6 +594,65 @@ def ensure_widgets_once(d: u2.Device) -> None:
 	subprocess.check_call(['python', 'scripts/google-play/place_widgets.py', '--serial', serial])
 
 
+CURRENCY_MARKERS = {
+	'RUB': '₽',
+	'USD': '$',
+	'EUR': '€',
+	'BRL': 'R$',
+	'PLN': 'zł',
+	'TRY': '₺',
+	'IDR': 'Rp',
+}
+
+
+def apply_play_fixture(d: u2.Device, locale: str, serial: str) -> None:
+	"""Reset QA data via deep link and require a logcat proof line."""
+	import subprocess
+	d.app_stop(PKG)
+	time.sleep(0.5)
+	subprocess.run(
+		['adb', '-s', serial, 'logcat', '-c'],
+		check=False,
+	)
+	url = f'shiftcalendarqa://play-fixture?locale={locale}'
+	d.shell(
+		f'am start -W -a android.intent.action.VIEW -d "{url}" {PKG}',
+	)
+	deadline = time.time() + 40
+	proof = ''
+	while time.time() < deadline:
+		out = subprocess.check_output(
+			['adb', '-s', serial, 'logcat', '-d', '-s', 'ReactNativeJS:I'],
+			text=True,
+			encoding='utf-8',
+			errors='ignore',
+		)
+		for line in out.splitlines():
+			if 'PLAY_FIXTURE_OK' in line and f'"locale":"{locale}"' in line:
+				proof = line
+				break
+		if proof:
+			break
+		time.sleep(0.8)
+	if not proof:
+		raise RuntimeError(f'Fixture proof missing for {locale}')
+	print(f'  fixture {proof.strip()[-180:]}')
+
+
+def assert_visible(d: u2.Device, token: str, what: str) -> None:
+	xml = d.dump_hierarchy()
+	if token not in xml:
+		raise RuntimeError(f'{what} missing expected text {token!r}')
+
+
+def assert_salary_currency(d: u2.Device, currency: str) -> None:
+	dismiss_blockers(d)
+	marker = CURRENCY_MARKERS[currency]
+	xml = d.dump_hierarchy()
+	if marker not in xml:
+		raise RuntimeError(f'Salary screen missing currency marker {marker} ({currency})')
+
+
 def capture_locale(
 	d: u2.Device,
 	locale: str,
@@ -564,13 +662,13 @@ def capture_locale(
 	raw_root: Path,
 	slots: list[str],
 	skip_locale_setup: bool = False,
+	serial: str = SERIAL_DEFAULT,
 ) -> None:
 	print(f'\n=== locale {locale} ===')
 	if not skip_locale_setup:
-		set_language(d, all_labels, fixture['languageLabel'])
-		# After language switch, use target-locale labels for remaining steps.
-		rename_profiles(d, labels, fixture['primary'], fixture['secondary'])
-		set_currency_and_rate(d, labels, fixture['currency'], fixture['hourlyRate'])
+		# Deterministic QA fixture — fail closed if currency/profile proof is absent.
+		apply_play_fixture(d, locale, serial)
+		time.sleep(1.5)
 
 	out_dir = raw_root / locale
 	out_dir.mkdir(parents=True, exist_ok=True)
@@ -578,13 +676,19 @@ def capture_locale(
 	secondary = fixture['secondary']
 
 	handlers = {
-		'01-calendar': lambda: capture_calendar(d, labels, out_dir / '01-calendar.png', primary),
+		'01-calendar': lambda: (
+			capture_calendar(d, labels, out_dir / '01-calendar.png', primary),
+			assert_visible(d, primary, 'calendar profile'),
+		),
 		'02-today': lambda: capture_today(d, labels, out_dir / '02-today.png'),
 		'03-compare': lambda: capture_compare(
 			d, labels, out_dir / '03-compare.png', primary, secondary,
 		),
 		'04-widgets': lambda: capture_widgets(d, out_dir / '04-widgets.png'),
-		'05-salary': lambda: capture_salary(d, labels, out_dir / '05-salary.png'),
+		'05-salary': lambda: (
+			capture_salary(d, labels, out_dir / '05-salary.png'),
+			assert_salary_currency(d, fixture['currency']),
+		),
 		'06-statistics': lambda: capture_statistics(d, labels, out_dir / '06-statistics.png'),
 		'07-patterns': lambda: capture_patterns(d, labels, out_dir / '07-patterns.png'),
 		'08-export': lambda: capture_export(d, labels, out_dir / '08-export.png'),
@@ -656,6 +760,7 @@ def main() -> int:
 				args.raw_root,
 				slots,
 				skip_locale_setup=args.skip_locale_setup,
+				serial=args.serial,
 			)
 		except Exception as exc:  # noqa: BLE001 — continue remaining locales
 			msg = f'{locale} setup/capture aborted: {exc}'

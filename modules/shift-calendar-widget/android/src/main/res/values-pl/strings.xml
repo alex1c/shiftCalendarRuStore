@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="widget_small_label">Zmiana — Dziś</string>
+	<string name="widget_small_description">Dzisiejsza zmiana, godziny i jutro</string>
+	<string name="widget_compact_label">Zmiana — Najbliższe dni</string>
+	<string name="widget_compact_description">Bieżąca zmiana i kilka kolejnych dni</string>
+	<string name="widget_monthly_label">Zmiana — Miesiąc</string>
+	<string name="widget_monthly_description">Siatka miesiąca z kolorami zmian</string>
+	<string name="widget_setup_fallback">Otwórz aplikację, aby skonfigurować grafik</string>
+	<string name="widget_expired_fallback">Otwórz aplikację, aby odświeżyć widżet</string>
+	<string name="widget_config_title">Wybierz grafik</string>
+	<string name="widget_config_active">Aktywny grafik</string>
+</resources>

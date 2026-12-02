@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="widget_small_label">Turno — Hoy</string>
+	<string name="widget_small_description">Turno de hoy, horas y mañana</string>
+	<string name="widget_compact_label">Turno — Próximos días</string>
+	<string name="widget_compact_description">Turno actual y los próximos días</string>
+	<string name="widget_monthly_label">Turno — Mes</string>
+	<string name="widget_monthly_description">Calendario mensual con colores de turno</string>
+	<string name="widget_setup_fallback">Abre la app para configurar tu horario</string>
+	<string name="widget_expired_fallback">Abre la app para actualizar el widget</string>
+	<string name="widget_config_title">Elegir horario</string>
+	<string name="widget_config_active">Horario activo</string>
+</resources>

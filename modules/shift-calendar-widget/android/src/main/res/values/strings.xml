@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-	<!-- Picker labels — English fallback; app language is applied via snapshot copy. -->
+	<!-- English fallback. Translated copies live in values-* and follow the in-app locale via LocaleManager. On-widget schedule text comes from the snapshot. -->
 	<string name="widget_small_label">Shift — Today</string>
 	<string name="widget_small_description">Today\'s shift, hours, and tomorrow</string>
 	<string name="widget_compact_label">Shift — Upcoming</string>

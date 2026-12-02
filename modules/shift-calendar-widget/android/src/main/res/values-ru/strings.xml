@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="widget_small_label">Смена — сегодня</string>
+	<string name="widget_small_description">Сегодняшняя смена, часы и завтра</string>
+	<string name="widget_compact_label">Смена — ближайшие дни</string>
+	<string name="widget_compact_description">Текущая смена и несколько следующих дней</string>
+	<string name="widget_monthly_label">Смена — месяц</string>
+	<string name="widget_monthly_description">Сетка месяца с цветами смен</string>
+	<string name="widget_setup_fallback">Откройте приложение, чтобы настроить график</string>
+	<string name="widget_expired_fallback">Откройте приложение, чтобы обновить виджет</string>
+	<string name="widget_config_title">Выберите график</string>
+	<string name="widget_config_active">Активный график</string>
+</resources>

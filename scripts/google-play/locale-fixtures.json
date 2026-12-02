@@ -27,49 +27,49 @@
 			"primary": "Yo",
 			"secondary": "Ana",
 			"currency": "EUR",
-			"hourlyRate": "18"
+			"hourlyRate": "15"
 		},
 		"fr": {
 			"languageLabel": "Français",
 			"primary": "Moi",
 			"secondary": "Anna",
 			"currency": "EUR",
-			"hourlyRate": "19"
+			"hourlyRate": "18"
 		},
 		"pt-BR": {
 			"languageLabel": "Português (Brasil)",
 			"primary": "Eu",
 			"secondary": "Ana",
 			"currency": "BRL",
-			"hourlyRate": "95"
+			"hourlyRate": "25"
 		},
 		"it": {
 			"languageLabel": "Italiano",
 			"primary": "Io",
 			"secondary": "Anna",
 			"currency": "EUR",
-			"hourlyRate": "17"
+			"hourlyRate": "16"
 		},
 		"pl": {
 			"languageLabel": "Polski",
 			"primary": "Ja",
 			"secondary": "Anna",
 			"currency": "PLN",
-			"hourlyRate": "85"
+			"hourlyRate": "35"
 		},
 		"tr": {
 			"languageLabel": "Türkçe",
 			"primary": "Ben",
 			"secondary": "Anna",
 			"currency": "TRY",
-			"hourlyRate": "650"
+			"hourlyRate": "200"
 		},
 		"id": {
 			"languageLabel": "Bahasa Indonesia",
 			"primary": "Saya",
 			"secondary": "Anna",
 			"currency": "IDR",
-			"hourlyRate": "350000"
+			"hourlyRate": "35000"
 		}
 	}
 }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="widget_small_label">Vardiya — Bugün</string>
+	<string name="widget_small_description">Bugünkü vardiya, saatler ve yarın</string>
+	<string name="widget_compact_label">Vardiya — Sonraki günler</string>
+	<string name="widget_compact_description">Geçerli vardiya ve sonraki birkaç gün</string>
+	<string name="widget_monthly_label">Vardiya — Ay</string>
+	<string name="widget_monthly_description">Vardiya renkleriyle ay ızgarası</string>
+	<string name="widget_setup_fallback">Vardiyanızı ayarlamak için uygulamayı açın</string>
+	<string name="widget_expired_fallback">Widget’ı yenilemek için uygulamayı açın</string>
+	<string name="widget_config_title">Program seçin</string>
+	<string name="widget_config_active">Etkin program</string>
+</resources>

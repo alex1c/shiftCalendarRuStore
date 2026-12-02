@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T20:50:24.352647+00:00",
+  "generated_at": "2026-12-02T10:09:09.486294+00:00",
   "requirements_verified_on": "2026-12-01",
   "official_sources": [
     "https://support.google.com/googleplay/android-developer/answer/9866151",
@@ -31,7 +31,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 301.9,
+        "size_kb": 379.98,
         "issues": []
       },
       "02-today": {
@@ -40,7 +40,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 188.89,
+        "size_kb": 200.17,
         "issues": []
       },
       "03-compare": {
@@ -49,7 +49,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 333.73,
+        "size_kb": 342.07,
         "issues": []
       },
       "04-widgets": {
@@ -58,7 +58,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 427.16,
+        "size_kb": 422.28,
         "issues": []
       },
       "05-salary": {
@@ -67,7 +67,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 361.54,
+        "size_kb": 339.23,
         "issues": []
       },
       "06-statistics": {
@@ -76,7 +76,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 205.55,
+        "size_kb": 209.17,
         "issues": []
       },
       "07-patterns": {
@@ -85,7 +85,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 162.33,
+        "size_kb": 162.34,
         "issues": []
       },
       "08-export": {
@@ -94,7 +94,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 203.62,
+        "size_kb": 203.61,
         "issues": []
       }
     },
@@ -105,7 +105,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 379.69,
+        "size_kb": 380.44,
         "issues": []
       },
       "02-today": {
@@ -114,7 +114,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 175.84,
+        "size_kb": 173.74,
         "issues": []
       },
       "03-compare": {
@@ -123,7 +123,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 322.63,
+        "size_kb": 324.19,
         "issues": []
       },
       "04-widgets": {
@@ -132,7 +132,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 408.86,
+        "size_kb": 406.32,
         "issues": []
       },
       "05-salary": {
@@ -141,7 +141,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 317.12,
+        "size_kb": 309.78,
         "issues": []
       },
       "06-statistics": {
@@ -150,7 +150,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 205.54,
+        "size_kb": 207.04,
         "issues": []
       },
       "07-patterns": {
@@ -179,7 +179,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 367.88,
+        "size_kb": 368.96,
         "issues": []
       },
       "02-today": {
@@ -188,7 +188,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 193.24,
+        "size_kb": 193.46,
         "issues": []
       },
       "03-compare": {
@@ -197,7 +197,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 313.93,
+        "size_kb": 323.08,
         "issues": []
       },
       "04-widgets": {
@@ -206,7 +206,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 392.38,
+        "size_kb": 401.02,
         "issues": []
       },
       "05-salary": {
@@ -215,7 +215,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 351.35,
+        "size_kb": 354.33,
         "issues": []
       },
       "06-statistics": {
@@ -224,7 +224,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 232.14,
+        "size_kb": 232.75,
         "issues": []
       },
       "07-patterns": {
@@ -233,7 +233,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 168.45,
+        "size_kb": 168.46,
         "issues": []
       },
       "08-export": {
@@ -242,7 +242,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 181.41,
+        "size_kb": 181.42,
         "issues": []
       }
     },
@@ -253,7 +253,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 283.52,
+        "size_kb": 370.51,
         "issues": []
       },
       "02-today": {
@@ -262,7 +262,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 186.41,
+        "size_kb": 181.78,
         "issues": []
       },
       "03-compare": {
@@ -271,7 +271,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 315.93,
+        "size_kb": 325.63,
         "issues": []
       },
       "04-widgets": {
@@ -280,7 +280,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 396.84,
+        "size_kb": 403.33,
         "issues": []
       },
       "05-salary": {
@@ -289,7 +289,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 362.63,
+        "size_kb": 355.43,
         "issues": []
       },
       "06-statistics": {
@@ -298,7 +298,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 225.22,
+        "size_kb": 224.74,
         "issues": []
       },
       "07-patterns": {
@@ -307,7 +307,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 154.69,
+        "size_kb": 154.19,
         "issues": []
       },
       "08-export": {
@@ -316,7 +316,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 185.49,
+        "size_kb": 185.5,
         "issues": []
       }
     },
@@ -327,7 +327,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 386.41,
+        "size_kb": 386.11,
         "issues": []
       },
       "02-today": {
@@ -336,7 +336,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 204.95,
+        "size_kb": 205.44,
         "issues": []
       },
       "03-compare": {
@@ -345,7 +345,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 322.81,
+        "size_kb": 336.91,
         "issues": []
       },
       "04-widgets": {
@@ -354,7 +354,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 415.01,
+        "size_kb": 413.05,
         "issues": []
       },
       "05-salary": {
@@ -363,7 +363,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 376.05,
+        "size_kb": 367.71,
         "issues": []
       },
       "06-statistics": {
@@ -372,7 +372,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 232.17,
+        "size_kb": 230.89,
         "issues": []
       },
       "07-patterns": {
@@ -381,7 +381,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 164.88,
+        "size_kb": 164.89,
         "issues": []
       },
       "08-export": {
@@ -390,7 +390,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 183.3,
+        "size_kb": 183.29,
         "issues": []
       }
     },
@@ -401,7 +401,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 378.46,
+        "size_kb": 379.88,
         "issues": []
       },
       "02-today": {
@@ -410,7 +410,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 180.0,
+        "size_kb": 181.51,
         "issues": []
       },
       "03-compare": {
@@ -419,7 +419,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 317.77,
+        "size_kb": 322.53,
         "issues": []
       },
       "04-widgets": {
@@ -428,7 +428,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 413.31,
+        "size_kb": 415.28,
         "issues": []
       },
       "05-salary": {
@@ -437,7 +437,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 377.67,
+        "size_kb": 357.26,
         "issues": []
       },
       "06-statistics": {
@@ -446,7 +446,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 220.88,
+        "size_kb": 221.41,
         "issues": []
       },
       "07-patterns": {
@@ -455,7 +455,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 155.39,
+        "size_kb": 155.22,
         "issues": []
       },
       "08-export": {
@@ -475,7 +475,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 294.94,
+        "size_kb": 377.04,
         "issues": []
       },
       "02-today": {
@@ -484,7 +484,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 192.13,
+        "size_kb": 184.58,
         "issues": []
       },
       "03-compare": {
@@ -493,7 +493,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 320.28,
+        "size_kb": 330.04,
         "issues": []
       },
       "04-widgets": {
@@ -502,7 +502,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 420.12,
+        "size_kb": 416.53,
         "issues": []
       },
       "05-salary": {
@@ -511,7 +511,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 343.28,
+        "size_kb": 334.76,
         "issues": []
       },
       "06-statistics": {
@@ -520,7 +520,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 212.31,
+        "size_kb": 211.61,
         "issues": []
       },
       "07-patterns": {
@@ -529,7 +529,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 145.76,
+        "size_kb": 145.77,
         "issues": []
       },
       "08-export": {
@@ -549,7 +549,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 385.1,
+        "size_kb": 383.98,
         "issues": []
       },
       "02-today": {
@@ -558,7 +558,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 201.71,
+        "size_kb": 198.47,
         "issues": []
       },
       "03-compare": {
@@ -567,7 +567,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 337.73,
+        "size_kb": 344.16,
         "issues": []
       },
       "04-widgets": {
@@ -576,7 +576,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 426.52,
+        "size_kb": 423.84,
         "issues": []
       },
       "05-salary": {
@@ -585,7 +585,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 401.84,
+        "size_kb": 390.86,
         "issues": []
       },
       "06-statistics": {
@@ -594,7 +594,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 226.81,
+        "size_kb": 225.66,
         "issues": []
       },
       "07-patterns": {
@@ -603,7 +603,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 158.0,
+        "size_kb": 158.01,
         "issues": []
       },
       "08-export": {
@@ -623,7 +623,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 392.24,
+        "size_kb": 390.43,
         "issues": []
       },
       "02-today": {
@@ -632,7 +632,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 193.21,
+        "size_kb": 191.15,
         "issues": []
       },
       "03-compare": {
@@ -641,7 +641,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 335.56,
+        "size_kb": 340.66,
         "issues": []
       },
       "04-widgets": {
@@ -650,7 +650,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 432.72,
+        "size_kb": 426.12,
         "issues": []
       },
       "05-salary": {
@@ -659,7 +659,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 320.95,
+        "size_kb": 325.04,
         "issues": []
       },
       "06-statistics": {
@@ -668,7 +668,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 230.61,
+        "size_kb": 232.4,
         "issues": []
       },
       "07-patterns": {
@@ -697,7 +697,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 379.26,
+        "size_kb": 379.42,
         "issues": []
       },
       "02-today": {
@@ -706,7 +706,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 198.8,
+        "size_kb": 188.24,
         "issues": []
       },
       "03-compare": {
@@ -715,7 +715,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 325.44,
+        "size_kb": 329.26,
         "issues": []
       },
       "04-widgets": {
@@ -724,7 +724,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 415.75,
+        "size_kb": 415.48,
         "issues": []
       },
       "05-salary": {
@@ -733,7 +733,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 354.1,
+        "size_kb": 351.21,
         "issues": []
       },
       "06-statistics": {
@@ -742,7 +742,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 217.72,
+        "size_kb": 219.22,
         "issues": []
       },
       "07-patterns": {
@@ -751,7 +751,7 @@
         "width": 1080,
         "height": 1920,
         "mode": "RGB",
-        "size_kb": 161.51,
+        "size_kb": 161.52,
         "issues": []
       },
       "08-export": {

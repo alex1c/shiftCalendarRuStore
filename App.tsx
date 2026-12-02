@@ -16,6 +16,7 @@ import {
 	ConsentModal,
 	PrivacyConsentProvider,
 } from '@/src/privacy'
+import { QaPlayFixtureBridge } from '@/src/qa/QaPlayFixtureBridge'
 import { ThemeProvider } from '@/src/theme'
 
 export default function App () {
@@ -32,6 +33,7 @@ export default function App () {
 						<AdsProvider>
 							<AnalyticsProvider>
 								<AppBootstrapProvider>
+									<QaPlayFixtureBridge />
 									<AdsLifecycleBridge />
 									<RootNavigator />
 									{/* No ads on consent surface — modal overlays navigation. */}

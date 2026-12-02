@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="widget_small_label">Plantão — Hoje</string>
+	<string name="widget_small_description">Plantão de hoje, horas e amanhã</string>
+	<string name="widget_compact_label">Plantão — Próximos dias</string>
+	<string name="widget_compact_description">Plantão atual e os próximos dias</string>
+	<string name="widget_monthly_label">Plantão — Mês</string>
+	<string name="widget_monthly_description">Grade do mês com cores de plantão</string>
+	<string name="widget_setup_fallback">Abra o app para configurar sua escala</string>
+	<string name="widget_expired_fallback">Abra o app para atualizar o widget</string>
+	<string name="widget_config_title">Escolher escala</string>
+	<string name="widget_config_active">Escala ativa</string>
+</resources>

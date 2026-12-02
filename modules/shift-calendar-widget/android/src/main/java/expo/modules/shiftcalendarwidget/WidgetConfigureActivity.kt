@@ -2,11 +2,14 @@ package expo.modules.shiftcalendarwidget
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
+import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import android.widget.ArrayAdapter
 import android.widget.ListView
 import org.json.JSONObject
+import java.util.Locale
 
 /**
  * Compact profile picker. Configuration is optional — skipping keeps the
@@ -30,11 +33,13 @@ class WidgetConfigureActivity : Activity() {
 		}
 
 		val snapshot = WidgetSnapshotStore.readSnapshot(this)
+		// Configuration UI follows the snapshot locale, not the system language.
+		val ui = contextForSnapshotLocale(this, snapshot)
 		val profiles = snapshot?.optJSONArray("profiles")
 		val labels = ArrayList<String>()
 		val ids = ArrayList<String?>()
 
-		labels.add(getString(R.string.widget_config_active))
+		labels.add(ui.getString(R.string.widget_config_active))
 		ids.add(null)
 
 		if (profiles != null) {
@@ -63,6 +68,21 @@ class WidgetConfigureActivity : Activity() {
 			finish()
 		}
 		setContentView(list)
-		title = getString(R.string.widget_config_title)
+		title = ui.getString(R.string.widget_config_title)
+	}
+
+	/**
+	 * Load translated widget resources for the app-selected locale stored
+	 * in the snapshot. User-authored profile names are taken from JSON
+	 * and are not passed through translation.
+	 */
+	private fun contextForSnapshotLocale(base: Context, snapshot: JSONObject?): Context {
+		val tag = snapshot?.optString("locale", "") ?: ""
+		if (tag.isBlank()) {
+			return base
+		}
+		val config = Configuration(base.resources.configuration)
+		config.setLocale(Locale.forLanguageTag(tag))
+		return base.createConfigurationContext(config)
 	}
 }

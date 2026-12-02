@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="widget_small_label">Shift — Aujourd’hui</string>
+	<string name="widget_small_description">Shift du jour, heures et demain</string>
+	<string name="widget_compact_label">Shift — Jours à venir</string>
+	<string name="widget_compact_description">Shift en cours et les prochains jours</string>
+	<string name="widget_monthly_label">Shift — Mois</string>
+	<string name="widget_monthly_description">Grille du mois avec les couleurs de shift</string>
+	<string name="widget_setup_fallback">Ouvrez l’application pour configurer votre planning</string>
+	<string name="widget_expired_fallback">Ouvrez l’application pour actualiser le widget</string>
+	<string name="widget_config_title">Choisir un planning</string>
+	<string name="widget_config_active">Planning actif</string>
+</resources>
