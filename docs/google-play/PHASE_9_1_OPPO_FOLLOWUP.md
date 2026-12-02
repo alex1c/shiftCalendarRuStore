@@ -3,7 +3,8 @@
 **Date:** 2026-12-02  
 **Device:** OPPO CPH2687RU (`6af40c5`)  
 **Constraint:** No uninstall, no data clear, no overwrite of production RuStore package.  
-**Ads policy:** Investigation only — **no monetization code changes** in this note.
+**Ads policy:** Investigation only in Phase 9.1 — **no monetization code changes** in that note.  
+**Owner update (2026-12-02):** Availability-first commercial policy approved. It supersedes universal consent-before-ads / UNKNOWN-as-EEA precaution. See [`ADS_AVAILABILITY_FIRST_POLICY_PLAN.md`](./ADS_AVAILABILITY_FIRST_POLICY_PLAN.md). Production code still unchanged until that plan’s implementation phase is authorized.
 
 ---
 
@@ -107,12 +108,10 @@ Owner goals: maximize lawful ads; analytics refuse ≠ ads off; personalization 
 | **D — Explicit RU STANDARD for Play (owner-approved)** | `EXPO_PUBLIC_PRIVACY_REGION=RU` or equivalent for RU distribution | STANDARD: monetization notice, no ads-off toggle, `setUserConsent(true)` after ack | Must not be used as fake jurisdiction for EEA users; F3/GeoIP still out of scope |
 | **E — Status quo F4** | Keep UNKNOWN refuse → no SDK init | Conservative compliance | Monetization loss when users flip the mislabeled “personalization” switch |
 
-**Recommendation for next owner decision (not implemented):**  
-1) Ship **Option A** immediately so UI matches behavior.  
-2) Decide separately whether to pursue **B+C** only after written confirmation that refuse + `setUserConsent(false)` + continued `initialize`/requests is acceptable for the intended markets — demo fill remains insufficient proof.
+**Owner decision (2026-12-02):** Availability-first policy approved (supersedes Options A–E as the standing commercial rule). Technical matrix, Yandex constraints, and minimum implementation changes are in [`ADS_AVAILABILITY_FIRST_POLICY_PLAN.md`](./ADS_AVAILABILITY_FIRST_POLICY_PLAN.md). ForestMusic-wide rules: `forestMusicDevTools/playbooks/ADS_MONETIZATION_POLICY.md`.
 
 ---
 
 ## 4. Phase 9.1 boundary
 
-P1 wipe/backup/desugar remediations stay unchanged. This follow-up does **not** alter advertising policy code, consent gates, or store `optionalAdsEnabled`.
+P1 wipe/backup/desugar remediations stay unchanged. This follow-up and the availability-first **plan** do **not** alter advertising policy code, consent gates, or store `optionalAdsEnabled` until an implementation phase is authorized after plan review.

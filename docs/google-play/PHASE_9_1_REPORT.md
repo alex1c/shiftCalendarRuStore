@@ -146,8 +146,9 @@ No duplicate playbooks created.
 | QA APK build + OPPO install | **Done** — reuse installed APK; **no rebuild** without new source |
 | ForestMusicDevTools lessons | **Done** (`d212dc2`) |
 | PHASE_9_1_REPORT + OPPO follow-up | **Done** |
-| Ads consent matrix investigation | **Done** (findings only; **no policy change**) |
-| Ads UI relabel / NPA options A–E | **Owner decision pending** — not implemented |
+| Ads consent matrix investigation | **Done** (findings only) |
+| Availability-first policy plan (docs) | **Done** — `ADS_AVAILABILITY_FIRST_POLICY_PLAN.md`; DevTools `ADS_MONETIZATION_POLICY.md` |
+| Ads implementation (split purposes / UNKNOWN serve) | **Not started** — awaits plan review |
 | Owner manual checklist on OPPO | **Owner pending** |
 
 Installed QA identity unchanged: `com.calculatorplatform.shiftcalendar.qa` 1.1.0 /4; APK SHA-256 `C1A85947EBA41B2D2ECC86960C6B4655934EDBAF72305565B88DCAF4EFAEC6A4`.
@@ -157,12 +158,13 @@ Installed QA identity unchanged: `com.calculatorplatform.shiftcalendar.qa` 1.1.0
 See `docs/google-play/PHASE_9_1_OPPO_FOLLOWUP.md`:
 
 - Console-like app = leftover **DEBUGGABLE** Expo Dev Client on `com.calculatorplatform.shiftcalendar` **1.0.1** (DevLauncher), not the QA 1.1.0 package.
-- Ads vanishing when both privacy switches are off = **policy gate** on the mislabeled personalization = ads-purpose toggle (UNKNOWN Play); analytics is independent. **No ads policy code change** in 9.1.
+- Ads vanishing when both privacy switches are off = **policy gate** on the mislabeled personalization = ads-purpose toggle (UNKNOWN Play); analytics is independent.
+- Owner later approved **availability-first** commercial policy; plan only (no app code yet): `ADS_AVAILABILITY_FIRST_POLICY_PLAN.md`.
 
 ## Remaining release blockers
 
 - API 24/25 **runtime** widget verification still open (**NOT VERIFIED**).
-- Ads UI honesty / monetization options A–E await owner decision.
+- Availability-first **implementation** (after plan review) still open.
 - Owner completion of OPPO manual checklist.
 - Production / closed-test **AAB** not built this phase.
 - Play Console: app create, Data Safety, content rating, privacy URLs, tester enrollment, asset upload.
