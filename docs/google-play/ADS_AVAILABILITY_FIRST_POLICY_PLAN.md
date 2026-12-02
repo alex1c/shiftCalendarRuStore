@@ -73,25 +73,18 @@ Bump `CONSENT_POLICY_VERSION` on implementation so users re-see accurate control
 
 ---
 
-## 4. Jurisdiction signals (free, privacy-minimizing)
+## 4. Jurisdiction / consent requirement signals
 
-Ordered resolution for a **later** implementation phase. Do **not** use UI language / locale as jurisdiction proof.
+**Owner update (2026-12-02):** Prefer **Google UMP** on Play instead of a custom country-detection service. See [`UMP_YANDEX_INTEGRATION_PLAN.md`](./UMP_YANDEX_INTEGRATION_PLAN.md) and DevTools `GOOGLE_UMP_YANDEX.md`.
 
-| Priority | Signal | Role | Limits |
-|----------|--------|------|--------|
-| 1 | Explicit override (`EXPO_PUBLIC_PRIVACY_REGION` / QA embed) | Owner/QA force | Already exists |
-| 2 | Distribution channel (`APP_STORE=rustore` → RU) | Store heuristic | Not legal domicile proof |
-| 3 | Google Play account / storefront country (e.g. Play Billing `getBillingConfigAsync`) | Prefer for Play builds; free; no GPS | Reflects Play distribution / account more than “current GPS jurisdiction” |
-| 4 | Optional SIM / network ISO (`TelephonyManager`) | **Upgrade only** into regulated mode for known EEA/UK/CH(/BR) codes | Weak; false negatives/positives; never from language |
-| 5 | Fallback UNKNOWN | Availability-first per matrix | Some regulated users may be missed until signal improves |
+| Priority | Signal | Role |
+|----------|--------|------|
+| 1 | Explicit QA override (`EXPO_PUBLIC_PRIVACY_REGION` / UMP debug geography) | Test only |
+| 2 | Distribution channel (`APP_STORE=rustore` → RU STANDARD, **no UMP**) | RuStore preserved |
+| 3 | **Google UMP** `requestConsentInfoUpdate` → `NOT_REQUIRED` / `REQUIRED` / `OBTAINED` / `UNKNOWN` | Primary Play regulated-consent detector |
+| 4 | Fallback if UMP unavailable | Availability-first per UMP plan §6 — no custom GeoIP |
 
-**Install vs current vs Play country:**
-
-- Play storefront country ≈ account / distribution country at billing config time.
-- SIM / network ISO ≈ current network identity.
-- Neither is civil domicile. Prefer Play storefront for Play builds; RuStore heuristic for RuStore; UNKNOWN when missing or conflicting.
-
-Out of scope: GPS, paid GeoIP (F3), paid CMP.
+Do **not** use UI language / locale as jurisdiction proof. Out of scope: GPS, paid GeoIP (F3), paid third-party CMP.
 
 ---
 
@@ -105,7 +98,7 @@ No edits to production sources in this documentation phase.
 | `src/privacy/regional-ads-policy.ts` | UNKNOWN/EEA: `showAdsAvailabilityToggle: false`; enable serve when personalization denied; stop mapping UNKNOWN to EEA-equivalent block |
 | `consent-policy.ts` / `consent-context.tsx` / `AdsProvider.tsx` | `adsAllowed` from availability; `setUserConsent` from personalization only; analytics untouched |
 | `ConsentModal.tsx` / `PrivacySettingsScreen.tsx` / i18n | Remove kill-switch UX; show personalization only when required; fix misleading “personalization” copy that disables all ads |
-| New jurisdiction helper + tests | Signal order above; extend `tests/privacy/regional-ads-policy.test.ts` and consent tests |
+| Google UMP (Play) + tests | Prefer UMP over custom jurisdiction helper; see `UMP_YANDEX_INTEGRATION_PLAN.md` |
 | Docs after ship | Sync `YANDEX_ADS_IMPLEMENTATION_STRATEGY.md`; write implementation phase report |
 
 **Out of scope until implementation approval:** production code, QA APK rebuild, emulator, Codex, AAB, publication.

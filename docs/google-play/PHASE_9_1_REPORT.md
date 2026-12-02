@@ -148,7 +148,8 @@ No duplicate playbooks created.
 | PHASE_9_1_REPORT + OPPO follow-up | **Done** |
 | Ads consent matrix investigation | **Done** (findings only) |
 | Availability-first policy plan (docs) | **Done** — `ADS_AVAILABILITY_FIRST_POLICY_PLAN.md`; DevTools `ADS_MONETIZATION_POLICY.md` |
-| Ads implementation (split purposes / UNKNOWN serve) | **Not started** — awaits plan review |
+| Google UMP + Yandex plan (docs) | **Done** — `UMP_YANDEX_INTEGRATION_PLAN.md`; DevTools `GOOGLE_UMP_YANDEX.md` |
+| Ads / UMP implementation | **Not started** — awaits plan review |
 | Owner manual checklist on OPPO | **Owner pending** |
 
 Installed QA identity unchanged: `com.calculatorplatform.shiftcalendar.qa` 1.1.0 /4; APK SHA-256 `C1A85947EBA41B2D2ECC86960C6B4655934EDBAF72305565B88DCAF4EFAEC6A4`.
