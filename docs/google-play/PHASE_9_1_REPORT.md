@@ -130,6 +130,13 @@ No duplicate playbooks created.
 | Branch | `feature/google-play-adaptation` |
 | Remote | `origin/feature/google-play-adaptation` (synced) |
 
+## OPPO follow-up (post-install)
+
+See `docs/google-play/PHASE_9_1_OPPO_FOLLOWUP.md`:
+
+- Console-like app = leftover **DEBUGGABLE** Expo Dev Client on `com.calculatorplatform.shiftcalendar` **1.0.1** (DevLauncher), not the QA 1.1.0 package.
+- Ads vanishing when both privacy switches are off = **policy gate** on the mislabeled “personalization” = ads-purpose toggle (UNKNOWN Play); analytics is independent. **No ads policy code change** in 9.1.
+
 ## Remaining release blockers
 
 - API 24/25 **runtime** widget verification still open.
