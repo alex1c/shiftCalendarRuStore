@@ -65,7 +65,28 @@ tmp-*/
 
 # Local Expo module build outputs (never commit)
 modules/*/android/build/
+modules/*/android/.cxx/
+modules/*/android/.gradle/
 
-# Phase 7.1 ephemeral device dumps
+# Phase 7 ephemeral device dumps and capture probes
 release-artifacts/google-play/raw/_capture/
+release-artifacts/google-play/raw/_emu/
+scripts/google-play/__pycache__/
+scripts/google-play/_probe_*.py
+scripts/google-play/_place_more_widgets.py
+
+# Local build / capture logs and checksum sidecars (keep final screenshots tracked)
+tmp-*.log
+gradle-error.txt
+release-artifacts/checksums/
+release-artifacts/*.aab.sha256
+release-artifacts/qa/
+release-artifacts/screenshots/
+
+# Optional local evidence dumps that are not part of the release pack
+docs/google-play/evidence/phase-4.1/
+docs/google-play/evidence/phase-4.4-*
+docs/google-play/evidence/phase-5.1-*
+docs/google-play/evidence/phase-5.2*
+docs/google-play/evidence/phase-5.13-qa-build.log
 
