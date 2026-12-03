@@ -6,7 +6,9 @@
 
 ## Final SHA
 
-Recorded after push in this file’s tip commit (see git log). Implementation remains Phase 9.6; this phase is documentation + QA + narrowly scoped privacy/Console alignment.
+**`b9bcca668503d2d0cf80eebec61c723619865853`** (Phase 9.7 docs/QA tip on `feature/google-play-adaptation`).  
+Implementation remains Phase 9.6 `553a8ee`; this phase is documentation + QA + narrowly scoped privacy/Console alignment.  
+**Landing:** `9ce82e4031d71c21247646071bcf55caf9b0799f` · deploy run `47155964221` **success**.
 
 ## Changed files (app repo)
 
