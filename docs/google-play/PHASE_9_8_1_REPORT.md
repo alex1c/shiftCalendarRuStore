@@ -1,6 +1,8 @@
 # Phase 9.8.1 — Two local regression fixes
 
 **Branch:** `feature/google-play-adaptation`
+**Implementation SHA:** `47d0da1376dcea63be2f5c794daa88c2ea353d66`
+
 **Baseline HEAD:** `292491c5c419ce046914dc05f7c42b6449edad35`
 **Scope:** Only stale AdsProvider init generation + transactional prepare-store-native. No reopen of 9.8 P1 consent / Billing / banner impression closures.
 
