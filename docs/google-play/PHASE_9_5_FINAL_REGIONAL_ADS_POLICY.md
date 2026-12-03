@@ -35,6 +35,29 @@
 
 Physical device checks (OPPO QA APK): cold start, offline notice path, refuse personalization with demo ads still requesting, privacy withdrawal, VPN mismatch documented as account-country limitation.
 
+## Owner physical OPPO QA (default Play Country build)
+
+**Device:** OPPO CPH2687RU · **Package:** `com.calculatorplatform.shiftcalendar.qa` · **Ads:** demo · **Date:** 2026-12-03
+
+| Observation | Result |
+|-------------|--------|
+| Advertising always displayed | **Pass** — owner confirmed |
+| No advertising / personalization kill switch in current regional mode | **Pass** — owner confirmed |
+| Only analytics toggle available | **Pass** — owner confirmed |
+| Owner accepts this behavior | **Accepted** |
+
+### Resolved regional policy on device (no `countryCode` logged)
+
+Inferred from UI gates only (compliant — do not read/log Play Billing `countryCode`):
+
+| Signal | Inference |
+|--------|-----------|
+| No personalization toggle in Privacy | Not `CONSENT_REQUIRED` / not US opt-out / not `AVAILABILITY_FIRST` |
+| Monetization + analytics-only controls | Matches **`STANDARD_AD_SUPPORTED`** |
+| Ads always on after notice | Matches STANDARD `defaultYandexUserConsent: true` |
+
+**Verdict:** device resolved a **known unrestricted Play Country path → STANDARD**, **not** `UNKNOWN` / `AVAILABILITY_FIRST`. (Account-country heuristic; not GPS jurisdiction proof.)
+
 ## QA APK identity (Google Play demo)
 
 | Field | Value |
@@ -54,9 +77,39 @@ Physical device checks (OPPO QA APK): cold start, offline notice path, refuse pe
 - **SDK docs:** Yandex sample Decline → `setUserConsent(false)`; privacy policy lists non-personalized ads under legitimate interest — **not** “stop all requests.”
 - **Physical refuse path on DE override:** use `.\scripts\build-qa-apk.ps1 -Store googleplay -PrivacyRegion EEA` for owner UI walkthrough (not required for this build’s RU Play Country STANDARD path).
 
+## Forced EEA demo QA (OPPO follow-up)
+
+**Build:** `shiftcalendar-qa-googleplay-demo-eea-npa0-20261203-131815.apk`  
+**SHA-256:** `FE7C662D4A30160A31B0223F76D6F634D678927B5DDACB04AB9DF877FA311C42`  
+**Force:** `EXPO_PUBLIC_PRIVACY_REGION=EEA` → `CONSENT_REQUIRED`  
+**Ads:** demo only · **Device:** OPPO CPH2687RU · **RuStore production:** preserved (`pm path` still present)
+
+| Check | Result |
+|-------|--------|
+| Required consent dialog on first launch | **Pass** — personalization + analytics toggles; save / accept-all / decline |
+| Consent acceptance | **Pass** — modal dismissed; onboarding → calendar; demo banner `WebView` present |
+| Consent refusal | **Pass** — decline optional; personalization+analytics remain off; demo banner still present |
+| Consent withdrawal | **Pass** — Privacy → withdraw; both switches `checked=false`; banner still present |
+| Honest Yandex consent signals | **Pass (behavioral)** — accept keeps personalization on; refuse/withdraw leave personalization off while ads continue (no `countryCode` logged) |
+| Ads independent of analytics | **Pass** — refuse/withdraw analytics off; ads WebView remains |
+| No global advertising kill switch | **Pass** — Privacy shows personalization + analytics only |
+| Persistence across cold starts | **Pass** — after accept and after refuse/withdraw; no first-run modal replay |
+| `countryCode` not persisted/transmitted | **Pass (design + UI)** — release QA non-debuggable (`run-as` blocked); no country in UI; module contract memory-only |
+
+Evidence dir: `release-artifacts/qa/eea-qa/` (uiautomator XML + screenshots).
+
 ## Release readiness
 
 - **Not** production AAB / not store publish.
 - RuStore production package untouched.
 - **Implementation SHA:** `2c6c48d829570b31c768d85e0bc06abee72676dc`
-- Ready for owner physical QA review before any Play closed testing with commercial units.
+- Owner accepted default STANDARD (known Play Country) behavior.
+- Forced-EEA consent/refuse/withdraw/ads-availability path verified on OPPO with demo ads.
+
+### Remaining release blockers (before Play closed test / AAB)
+
+1. Owner sign-off on forced-EEA physical evidence (optional walkthrough of screenshots).  
+2. Data Safety / privacy policy wording aligned with personalization vs availability-first.  
+3. Residual Play-review risk: BillingClient without IAP (documented).  
+4. Commercial fill / VPN international probe still separate (not this QA).  
+5. No Codex audit / production AAB yet (by owner request).
