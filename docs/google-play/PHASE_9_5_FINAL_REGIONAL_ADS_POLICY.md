@@ -58,5 +58,5 @@ Physical device checks (OPPO QA APK): cold start, offline notice path, refuse pe
 
 - **Not** production AAB / not store publish.
 - RuStore production package untouched.
-- Implementation SHA recorded at commit time below.
+- **Implementation SHA:** `2c6c48d829570b31c768d85e0bc06abee72676dc`
 - Ready for owner physical QA review before any Play closed testing with commercial units.
