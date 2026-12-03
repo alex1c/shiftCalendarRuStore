@@ -166,7 +166,7 @@ describe('ads interstitial policy', () => {
 })
 
 describe('launch counter', () => {
-	it('picks thresholds in [10, 15]', () => {
+	it('picks thresholds in [LAUNCH_THRESHOLD_MIN, LAUNCH_THRESHOLD_MAX]', () => {
 		for (let i = 0; i < 40; i += 1) {
 			const value = pickLaunchThreshold(() => i / 40)
 			expect(value).toBeGreaterThanOrEqual(LAUNCH_THRESHOLD_MIN)

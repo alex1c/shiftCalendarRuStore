@@ -21,6 +21,11 @@ export type BannerFocusSession = {
 	markLoadStarted: () => boolean
 	markLoadSucceeded: () => void
 	markLoadFailed: () => void
+	/**
+	 * Bounded timer retry while still focused (Yandex-limited).
+	 * Bumps requestKey and re-opens exactly one load attempt.
+	 */
+	prepareTimedRetry: () => BannerFocusPlan | null
 	dispose: () => void
 	canStartLoad: () => boolean
 	getRequestKey: () => number
@@ -122,6 +127,21 @@ export function createBannerFocusSession (): BannerFocusSession {
 			}
 			failed = true
 			needsLoad = false
+		},
+
+		prepareTimedRetry (): BannerFocusPlan | null {
+			if (disposed || !focused) {
+				return null
+			}
+			failed = false
+			needsLoad = true
+			loadStartedThisFocus = false
+			requestKey += 1
+			return {
+				shouldStartLoad: true,
+				requestKey,
+				retriedAfterBlur: false,
+			}
 		},
 
 		dispose (): void {

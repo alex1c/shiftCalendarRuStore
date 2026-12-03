@@ -62,11 +62,13 @@
   "engines": {
     "node": "^20.19.4 || ^22.13.0 || ^24.3.0 || >=25.0.0"
   },
+  "overrides": {
+    "decode-uri-component": "0.5.1"
+  },
   "expo": {
     "autolinking": {
       "exclude": [
-        "google-ump-consent",
-        "play-billing-country"
+        "google-ump-consent"
       ]
     }
   }

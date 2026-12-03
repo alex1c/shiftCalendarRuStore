@@ -12,6 +12,16 @@ import {
 	resolveAuthoritativeAppVariant,
 } from '@/src/config/app-identity'
 
+import {
+	INTERSTITIAL_GLOBAL_COOLDOWN_MS,
+	INTERSTITIAL_MAX_PER_SESSION,
+} from './adsMonetizationParams'
+
+export {
+	INTERSTITIAL_GLOBAL_COOLDOWN_MS,
+	INTERSTITIAL_MAX_PER_SESSION,
+} from './adsMonetizationParams'
+
 export type InterstitialTrigger =
 	| 'schedule_share_return'
 	| 'launch_threshold'
@@ -57,16 +67,11 @@ export type InterstitialDecision =
 	| { allowed: true }
 	| { allowed: false; reason: string }
 
-/** Minimum wall-clock cooldown between any two interstitials. */
-export const INTERSTITIAL_GLOBAL_COOLDOWN_MS = 120_000
-
-/** Maximum interstitial impressions per JS process session. */
-export const INTERSTITIAL_MAX_PER_SESSION = 3
-
 /**
  * Effective cooldown. Internal QA APKs may lower via
  * EXPO_PUBLIC_QA_INTERSTITIAL_COOLDOWN_MS (compile-time only).
  * Production builds ignore the QA override.
+ * Baseline: adsMonetizationParams.INTERSTITIAL_GLOBAL_COOLDOWN_MS (Phase 9.6).
  */
 export function getInterstitialGlobalCooldownMs (): number {
 	const variant = resolveAuthoritativeAppVariant()

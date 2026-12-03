@@ -6,6 +6,9 @@
  * session state (not the stale snapshot from request start). Impression /
  * cooldown fields are merged into that current state so newer lifecycle
  * flags (protected, keyboard, background, share) are never overwritten.
+ *
+ * Analytics follow real SDK lifecycle events. `show()` alone must never
+ * report impression or dismissal (yandex-mobile-ads InterstitialAd).
  */
 
 import { getActiveStoreId } from '@/src/config/active-store'
@@ -20,6 +23,10 @@ import {
 	type AdsSessionState,
 	type InterstitialTrigger,
 } from './adsSessionPolicy'
+import {
+	presentInterstitialWithLifecycle,
+	type InterstitialAdLike,
+} from './interstitialLifecycle'
 import { loadYandexAds } from './yandexAdsNative'
 
 export type ShowInterstitialResult =
@@ -39,6 +46,11 @@ function normalizeErrorCategory (error: unknown): string {
 			return 'timeout'
 		}
 		return 'sdk_error'
+	}
+	if (error && typeof error === 'object' && 'description' in error) {
+		return normalizeErrorCategory(
+			new Error(String((error as { description?: unknown }).description)),
+		)
 	}
 	return 'unknown'
 }
@@ -71,6 +83,21 @@ function resolveLiveState (
 	return getCurrentState ? getCurrentState() : fallback
 }
 
+function trackInterstitialFailed (
+	store: string,
+	trigger: InterstitialTrigger,
+	error: unknown,
+): void {
+	const category = normalizeErrorCategory(error)
+	trackEvent(ANALYTICS_EVENTS.interstitialFailed, {
+		store,
+		format: 'interstitial',
+		trigger,
+		error_category: category,
+		outcome: category,
+	})
+}
+
 /**
  * Attempt to show one interstitial when policy allows.
  * Returns an updated session state (caller must merge/store it carefully).
@@ -81,7 +108,10 @@ export async function tryShowInterstitial (
 	options: {
 		isDev?: boolean
 		now?: number
-		/** Injected for unit tests — skip native when provided. */
+		/**
+		 * Injected for unit tests — models a full successful presentation
+		 * (shown → impressed → dismissed) unless it throws.
+		 */
 		showNative?: (unitId: string) => Promise<void>
 		/**
 		 * Invoked after async load completes and before the pre-show
@@ -167,7 +197,7 @@ export async function tryShowInterstitial (
 		}
 	}
 
-	trackEvent(ANALYTICS_EVENTS.adRequest, {
+	trackEvent(ANALYTICS_EVENTS.interstitialRequested, {
 		store,
 		format: 'interstitial',
 		trigger,
@@ -178,6 +208,12 @@ export async function tryShowInterstitial (
 		if (options.showNative) {
 			// Simulate async load gap, then re-check live eligibility.
 			await Promise.resolve()
+			trackEvent(ANALYTICS_EVENTS.interstitialLoaded, {
+				store,
+				format: 'interstitial',
+				trigger,
+				outcome: 'loaded',
+			})
 			if (options.onAfterLoad) {
 				await options.onAfterLoad()
 			}
@@ -218,6 +254,25 @@ export async function tryShowInterstitial (
 				}
 			}
 			await options.showNative(unitId)
+			// Injected path models a completed successful presentation.
+			trackEvent(ANALYTICS_EVENTS.interstitialShown, {
+				store,
+				format: 'interstitial',
+				trigger,
+				outcome: 'shown',
+			})
+			trackEvent(ANALYTICS_EVENTS.interstitialImpression, {
+				store,
+				format: 'interstitial',
+				trigger,
+				outcome: 'impressed',
+			})
+			trackEvent(ANALYTICS_EVENTS.interstitialDismissed, {
+				store,
+				format: 'interstitial',
+				trigger,
+				outcome: 'dismissed',
+			})
 		} else {
 			const sdk = loadYandexAds()
 			if (!sdk) {
@@ -234,8 +289,10 @@ export async function tryShowInterstitial (
 				}
 			}
 			const loader = await sdk.InterstitialAdLoader.create()
-			const ad = await loader.loadAd({ adUnitId: unitId })
-			trackEvent(ANALYTICS_EVENTS.adLoaded, {
+			const ad = (await loader.loadAd({
+				adUnitId: unitId,
+			})) as InterstitialAdLike
+			trackEvent(ANALYTICS_EVENTS.interstitialLoaded, {
 				store,
 				format: 'interstitial',
 				trigger,
@@ -281,20 +338,52 @@ export async function tryShowInterstitial (
 							: liveBeforeShow,
 				}
 			}
-			await ad.show()
+
+			const lifecycle = await presentInterstitialWithLifecycle(ad, {
+				onShown: () => {
+					trackEvent(ANALYTICS_EVENTS.interstitialShown, {
+						store,
+						format: 'interstitial',
+						trigger,
+						outcome: 'shown',
+					})
+				},
+				onImpression: () => {
+					trackEvent(ANALYTICS_EVENTS.interstitialImpression, {
+						store,
+						format: 'interstitial',
+						trigger,
+						outcome: 'impressed',
+					})
+				},
+				onDismissed: () => {
+					trackEvent(ANALYTICS_EVENTS.interstitialDismissed, {
+						store,
+						format: 'interstitial',
+						trigger,
+						outcome: 'dismissed',
+					})
+				},
+				onFailedToShow: (error) => {
+					trackInterstitialFailed(store, trigger, error)
+				},
+			})
+
+			if (lifecycle.kind === 'failed_to_show') {
+				const live = resolveLiveState(state, options.getCurrentState)
+				return {
+					result: { shown: false, reason: 'failed_to_show' },
+					state:
+						trigger === 'launch_threshold'
+							? mergeInterstitialOutcome(
+								live,
+								consumeLaunchOpportunity(live),
+							)
+							: live,
+				}
+			}
 		}
-		trackEvent(ANALYTICS_EVENTS.adImpression, {
-			store,
-			format: 'interstitial',
-			trigger,
-			outcome: 'shown',
-		})
-		trackEvent(ANALYTICS_EVENTS.interstitialDismissed, {
-			store,
-			format: 'interstitial',
-			trigger,
-			outcome: 'dismissed',
-		})
+
 		const liveAfter = resolveLiveState(state, options.getCurrentState)
 		const shown = markInterstitialShown(liveAfter, now)
 		return {
@@ -302,18 +391,7 @@ export async function tryShowInterstitial (
 			state: mergeInterstitialOutcome(liveAfter, shown),
 		}
 	} catch (error) {
-		const category = normalizeErrorCategory(error)
-		trackEvent(
-			category === 'no_fill'
-				? ANALYTICS_EVENTS.adNoFill
-				: ANALYTICS_EVENTS.adError,
-			{
-				store,
-				format: 'interstitial',
-				trigger,
-				outcome: category,
-			},
-		)
+		trackInterstitialFailed(store, trigger, error)
 		const live = resolveLiveState(state, options.getCurrentState)
 		return {
 			result: { shown: false, reason: 'load_or_show_failed' },

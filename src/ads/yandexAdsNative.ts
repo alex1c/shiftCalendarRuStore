@@ -20,6 +20,7 @@ export type YandexAdsBridge = {
 		adRequest: { adUnitId: string }
 		onAdLoaded?: () => void
 		onAdFailedToLoad?: (event: unknown) => void
+		onAdImpression?: (event?: unknown) => void
 		onAdClicked?: () => void
 		onAdClose?: () => void
 		style?: object
@@ -31,6 +32,10 @@ export type YandexAdsBridge = {
 		create: () => Promise<{
 			loadAd: (params: { adUnitId: string }) => Promise<{
 				show: () => Promise<void>
+				onAdShown?: (() => void) | null
+				onAdImpression?: ((impressionData?: unknown) => void) | null
+				onAdDismissed?: (() => void) | null
+				onAdFailedToShow?: ((error?: unknown) => void) | null
 			}>
 		}>
 	}

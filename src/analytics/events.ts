@@ -26,6 +26,17 @@ export const ANALYTICS_EVENTS = {
 	adError: 'ad_error',
 	interstitialSkipped: 'interstitial_skipped',
 	interstitialDismissed: 'interstitial_dismissed',
+	/** Phase 9.6 lifecycle names (stable for measurement dashboards). */
+	interstitialRequested: 'interstitial_requested',
+	interstitialLoaded: 'interstitial_loaded',
+	interstitialShown: 'interstitial_shown',
+	interstitialImpression: 'interstitial_impression',
+	interstitialFailed: 'interstitial_failed',
+	bannerRequested: 'banner_requested',
+	bannerLoaded: 'banner_loaded',
+	bannerLoadFailed: 'banner_load_failed',
+	bannerImpression: 'banner_impression',
+	bannerRetry: 'banner_retry',
 } as const
 
 export type AnalyticsEventName =
@@ -46,6 +57,8 @@ export const ALLOWED_ANALYTICS_PROPERTY_KEYS = [
 	'placement',
 	'trigger',
 	'outcome',
+	'retry_attempt',
+	'error_category',
 ] as const
 
 /** Keys that must never leave the device via analytics (defense in depth). */

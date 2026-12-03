@@ -26,7 +26,7 @@ param(
 	[switch]$SkipPrebuild,
 	[switch]$SkipInstall,
 	[string]$DeviceSerial = '',
-	# 0 = omit QA override (production 10–15 / 120s policy remains in bundle)
+	# 0 = omit QA override (production 6–10 / 90s Phase 9.6 policy remains in bundle)
 	[int]$LaunchThreshold = 0,
 	[int]$InterstitialCooldownMs = -1,
 	[string]$PrivacyRegion = '',

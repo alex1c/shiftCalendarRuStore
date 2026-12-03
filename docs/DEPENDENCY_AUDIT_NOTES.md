@@ -30,6 +30,18 @@ Phase 9.1 applied a minimal `npx expo install` alignment:
 
 Most highs remain transitive through Jest, Metro/Expo CLI, navigation helpers (`query-string`, `decode-uri-component`), and `ws`. Direct production SDKs (`yandex-mobile-ads@8.7.0`, `@appmetrica/react-native-analytics`) were **not** forcibly downgraded.
 
+## C.1 Phase 9.6 — `query-string@7.1.3` / `decode-uri-component`
+
+| Item | Detail |
+|------|--------|
+| Installed | `query-string@7.1.3` via `@react-navigation/native` → `@react-navigation/core` |
+| Nested vuln | `decode-uri-component@0.2.2` (pre-remediation) |
+| Advisories | [GHSA-vcc3-ghjq-m6fr](https://github.com/advisories/GHSA-vcc3-ghjq-m6fr) (moderate, `<=0.4.2`); [GHSA-qr28-fpjm-wq7f](https://github.com/advisories/GHSA-qr28-fpjm-wq7f) (high, `<=0.5.0`) — DoS via malformed percent-encoding |
+| Fixed floor | `decode-uri-component@0.5.1` (latest as of Phase 9.6) |
+| Remediation | npm `overrides.decode-uri-component=0.5.1` — **not** `npm audit fix --force`, **not** React Navigation major bump |
+| Runtime reachability | Navigation deep-link / state parse path only; not a network-facing server parser. Residual risk: pathological deep-link URLs could still stress the parser before override; after override both advisories are out of range. |
+| Production APK | Transitive JS still ships inside the RN bundle via React Navigation — override is the minimal compatible fix |
+
 ## D. Decision
 
-No confirmed **production-exploitable critical** finding in the Google Play / RuStore release APK path from the two critical advisories. Unresolved advisories stay documented; Phase 9.1 does not destabilize the release candidate with force upgrades.
+No confirmed **production-exploitable critical** finding in the Google Play / RuStore release APK path from the two critical advisories. Unresolved advisories stay documented; Phase 9.1 does not destabilize the release candidate with force upgrades. Phase 9.6 applies a surgical `decode-uri-component` override only.

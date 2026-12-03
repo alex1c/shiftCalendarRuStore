@@ -3,7 +3,9 @@
  *
  * Counts meaningful JS cold starts only (module flag). Does not count
  * Fast Refresh re-renders, navigation, or AppState resume.
- * Next threshold is randomly chosen in [10, 15] (injectable RNG).
+ * Next threshold is randomly chosen in
+ * [LAUNCH_THRESHOLD_MIN, LAUNCH_THRESHOLD_MAX] (injectable RNG).
+ * Phase 9.6: bounds 6–10 (see adsMonetizationParams).
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -14,11 +16,18 @@ import {
 	resolveAuthoritativeAppVariant,
 } from '@/src/config/app-identity'
 
+import {
+	LAUNCH_THRESHOLD_MAX,
+	LAUNCH_THRESHOLD_MIN,
+} from './adsMonetizationParams'
+
+export {
+	LAUNCH_THRESHOLD_MAX,
+	LAUNCH_THRESHOLD_MIN,
+} from './adsMonetizationParams'
+
 export const ADS_LAUNCH_COUNTER_STORAGE_KEY =
 	'@shiftcalendar/ads-launch-counter-v1'
-
-export const LAUNCH_THRESHOLD_MIN = 10
-export const LAUNCH_THRESHOLD_MAX = 15
 
 export const ADS_LAUNCH_COUNTER_SCHEMA_VERSION = 1
 
