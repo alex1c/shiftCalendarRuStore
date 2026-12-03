@@ -82,6 +82,18 @@ release-artifacts/checksums/
 release-artifacts/*.aab.sha256
 release-artifacts/qa/
 release-artifacts/screenshots/
+release-artifacts/google-play/*.aab
+release-artifacts/google-play/*.apks
+release-artifacts/google-play/*.apk
+release-artifacts/google-play/bundletool*.jar
+release-artifacts/google-play/universal-apk/
+release-artifacts/google-play/universal-apk-upload/
+release-artifacts/google-play/native-libs-check/
+release-artifacts/google-play/index.android.bundle
+release-artifacts/google-play/aab-manifest.xml
+release-artifacts/google-play/embedded-app.config.json
+release-artifacts/google-play/elf-16kb-check.txt
+release-artifacts/google-play/release-deps.txt
 .store-native-prepared
 .store-native-pkg-backup
 

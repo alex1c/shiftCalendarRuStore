@@ -312,12 +312,23 @@ const autolinkExclude = Array.isArray(pkg.expo?.autolinking?.exclude)
 if (!autolinkExclude.includes('google-ump-consent')) {
 	fail('package.json must exclude google-ump-consent from Expo autolinking')
 }
-// Tracked default must be RuStore-safe (Billing excluded). Google Play builds
-// temporarily include Billing via prepare-store-native.cjs then restore.
-if (!autolinkExclude.includes('play-billing-country')) {
+// Tracked default is RuStore-safe (Billing excluded). During an active
+// prepare-store-native Google Play window (.store-native-prepared), Billing
+// must be autolinked instead.
+const playPrepared = exists('.store-native-prepared')
+if (storeId === 'googleplay' && playPrepared) {
+	if (autolinkExclude.includes('play-billing-country')) {
+		fail(
+			'Prepared Google Play build still excludes play-billing-country — prepare-store-native did not include Billing',
+		)
+	}
+	ok('Prepared Google Play autolinking includes play-billing-country')
+} else if (!autolinkExclude.includes('play-billing-country')) {
 	fail(
 		'package.json tracked default must exclude play-billing-country (RuStore-safe). Use prepare-store-native.cjs --store=googleplay before Play prebuild.',
 	)
+} else {
+	ok('Tracked / RuStore-safe autolinking excludes play-billing-country')
 }
 ok('Google Play ads channel enabled + native init/location/backup/maven plugins present')
 
