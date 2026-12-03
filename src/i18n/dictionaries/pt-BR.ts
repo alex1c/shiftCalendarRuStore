@@ -352,8 +352,8 @@ export const ptBR: MessageCatalog = {
 		'O app é gratuito graças aos anúncios exibidos.',
 	'privacy.adsLabel': 'Personalização de anúncios (Yandex)',
 	'privacy.adsHelp':
-		'Permite o tratamento de dados para anúncios mais relevantes onde o consentimento é exigido. Recusar a personalização nem sempre significa ficar sem anúncios: depende da política regional e dos recursos do SDK.',
-		'privacy.umpPrivacyOptions': 'Opcoes de privacidade (anuncios)',
+		'Permite o tratamento de dados pessoais para anúncios mais relevantes onde o consentimento é exigido. Recusar a personalização não desliga todos os anúncios: o app ainda pode exibi-los com tratamento restrito se o SDK permitir. A analítica continua sendo uma escolha separada.',
+	'privacy.umpPrivacyOptions': 'Opcoes de privacidade (anuncios)',
 	'privacy.umpAdsManagedHelp':
 		'O consentimento de anuncios no Google Play e gerenciado pelos formularios do Google (UMP). A analise permanece uma escolha separada abaixo.',
 	'privacy.umpAdmobIdMissing':

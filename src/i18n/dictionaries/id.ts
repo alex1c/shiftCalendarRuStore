@@ -353,8 +353,8 @@ export const id: MessageCatalog = {
 		'Aplikasi ini gratis berkat iklan yang ditampilkan.',
 	'privacy.adsLabel': 'Personalisasi iklan (Yandex)',
 	'privacy.adsHelp':
-		'Mengizinkan pemrosesan data untuk iklan yang lebih relevan di tempat yang mensyaratkan persetujuan. Menolak personalisasi tidak selalu berarti tanpa iklan sama sekali — tergantung kebijakan regional dan kemampuan SDK.',
-		'privacy.umpPrivacyOptions': 'Opsi privasi (iklan)',
+		'Mengizinkan pemrosesan data pribadi untuk iklan yang lebih relevan di tempat yang mensyaratkan persetujuan. Menolak personalisasi bukan saklar untuk mematikan semua iklan — aplikasi tetap dapat menampilkan iklan dengan pemrosesan terbatas jika SDK mengizinkan. Analitik tetap pilihan terpisah.',
+	'privacy.umpPrivacyOptions': 'Opsi privasi (iklan)',
 	'privacy.umpAdsManagedHelp':
 		'Persetujuan iklan di Google Play dikelola dengan formulir Google (UMP). Analitik tetap pilihan terpisah di bawah.',
 	'privacy.umpAdmobIdMissing':

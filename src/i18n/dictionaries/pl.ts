@@ -354,8 +354,8 @@ export const pl: MessageCatalog = {
 		'Aplikacja jest bezpłatna dzięki wyświetlanym reklamom.',
 	'privacy.adsLabel': 'Personalizacja reklam (Yandex)',
 	'privacy.adsHelp':
-		'Zezwala na przetwarzanie danych w celu wyświetlania trafniejszych reklam tam, gdzie wymagana jest zgoda. Rezygnacja z personalizacji nie zawsze oznacza brak jakichkolwiek reklam – zależy to od polityki regionalnej i możliwości SDK.',
-		'privacy.umpPrivacyOptions': 'Opcje prywatnosci (reklamy)',
+		'Zezwala na przetwarzanie danych osobowych w celu wyświetlania trafniejszych reklam tam, gdzie wymagana jest zgoda. Odmowa personalizacji nie wyłącza wszystkich reklam — aplikacja może nadal je pokazywać przy ograniczonym przetwarzaniu, jeśli SDK na to pozwala. Analityka pozostaje osobnym wyborem.',
+	'privacy.umpPrivacyOptions': 'Opcje prywatnosci (reklamy)',
 	'privacy.umpAdsManagedHelp':
 		'Zgoda na reklamy w Google Play jest zarzadzana formularzami Google (UMP). Analityka pozostaje osobnym wyborem ponizej.',
 	'privacy.umpAdmobIdMissing':

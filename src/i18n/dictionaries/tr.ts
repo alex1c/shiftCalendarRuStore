@@ -352,8 +352,8 @@ export const tr: MessageCatalog = {
 		'Uygulama, gösterilen reklamlar sayesinde ücretsizdir.',
 	'privacy.adsLabel': 'Reklam kişiselleştirme (Yandex)',
 	'privacy.adsHelp':
-		'Onay gerektirilen yerlerde daha alakalı reklamlar için verilerin işlenmesine izin verir. Kişiselleştirmeyi reddetmek her zaman hiç reklam gösterilmeyeceği anlamına gelmez; bu, bölgesel politikaya ve SDK özelliklerine bağlıdır.',
-		'privacy.umpPrivacyOptions': 'Gizlilik secenekleri (reklamlar)',
+		'Onay gereken yerlerde daha alakalı reklamlar için kişisel verilerin işlenmesine izin verir. Kişiselleştirmeyi reddetmek tüm reklamları kapatan bir düğme değildir — SDK izin verdiği sürece uygulama kısıtlı işlemeyle reklam göstermeye devam edebilir. Analitik ayrı bir seçimdir.',
+	'privacy.umpPrivacyOptions': 'Gizlilik secenekleri (reklamlar)',
 	'privacy.umpAdsManagedHelp':
 		'Google Playde reklam izni Google formuylariyla (UMP) yonetilir. Analitik asagida ayri bir secim olarak kalir.',
 	'privacy.umpAdmobIdMissing':

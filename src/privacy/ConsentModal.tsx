@@ -48,11 +48,12 @@ export function ConsentModal () {
 	const standardMode =
 		requirement.usesGoogleUmp ||
 		!requirement.regional.adsServingRequiresExplicitGrant
-	// Play UMP replaces first-party ads opt-in / kill switch.
-	const showAdsToggle =
+	// Personalization opt-in only — never a global ads kill switch (Phase 9.5).
+	const showPersonalizationToggle =
 		!requirement.usesGoogleUmp &&
-		(requirement.regional.showAdsAvailabilityToggle ||
-			requirement.regional.firstRunShowsAdsOptIn)
+		(requirement.regional.showPersonalizationControl ||
+			requirement.regional.firstRunShowsAdsOptIn) &&
+		requirement.regional.firstRunShowsAdsOptIn
 
 	// Local drafts — STANDARD starts with analytics off; ads notice is separate.
 	const [adsDraft, setAdsDraft] = useState(false)
@@ -83,9 +84,14 @@ export function ConsentModal () {
 		enabled ? 'granted' : 'denied'
 
 	const handleContinueStandard = () => {
-		// STANDARD / Play UMP: analytics optional; ads availability stays granted.
+		// STANDARD / US opt-out: notice ack → ads purpose granted (+ default consent).
+		// AVAILABILITY_FIRST (UNKNOWN): notice ack with personalization denied so
+		// setUserConsent(false) until the user grants personalization in settings.
+		const availabilityFirstDefaultDeny =
+			requirement.regional.personalizationRequiresExplicitGrant &&
+			!requirement.regional.firstRunShowsAdsOptIn
 		void savePurposes({
-			ads: 'granted',
+			ads: availabilityFirstDefaultDeny ? 'denied' : 'granted',
 			analytics: toDecision(analyticsDraft),
 		})
 	}
@@ -142,7 +148,7 @@ export function ConsentModal () {
 							{copy.essentialWorksWithoutOptional}
 						</Text>
 
-						{showAdsToggle ? (
+						{showPersonalizationToggle ? (
 							<View style={styles.row}>
 								<View style={styles.rowText}>
 									<Text style={[styles.label, { color: colors.textPrimary }]}>

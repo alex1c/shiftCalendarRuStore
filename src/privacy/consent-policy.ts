@@ -49,10 +49,13 @@ export function resolveConsentRequirement (input: {
 	storeId: StoreId
 	isProductionRuntime: boolean
 	explicitRegion?: string | null
+	/** Ephemeral Play Billing country — never persisted by this layer. */
+	playCountryCode?: string | null
 }): ConsentRequirement {
 	const regional = resolveRegionalAdsPolicy({
 		storeId: input.storeId,
 		explicitRegion: input.explicitRegion,
+		playCountryCode: input.playCountryCode,
 	})
 
 	if (!input.isProductionRuntime) {
@@ -149,9 +152,11 @@ export function isConsentPending (
 		return state.analytics === null
 	}
 	if (!requirement.regional.adsServingRequiresExplicitGrant) {
-		// Monetization notice acknowledgment is stored as ads === 'granted'.
+		// Monetization notice (or availability-first) — any recorded ads
+		// purpose clears pending (granted notice ack OR denied = no personalization).
 		return state.ads === null
 	}
+	// CONSENT_REQUIRED: personalization + analytics must be decided.
 	return state.analytics === null || state.ads === null
 }
 
@@ -177,6 +182,18 @@ export function canEnableAds (
 		return ads === 'granted'
 	}
 	return canServeAdsUnderRegionalPolicy(requirement.regional, ads)
+}
+
+/**
+ * Phase 9.5: advertising availability after a durable decision.
+ * Personalization refuse must not act as a global ads kill switch when policy
+ * allows serve-after-refuse.
+ */
+export function isAdsAvailabilityGranted (
+	ads: PurposeDecision | null,
+	requirement: ConsentRequirement,
+): boolean {
+	return canEnableAds(ads, requirement)
 }
 
 export function snapshotFromPurposes (

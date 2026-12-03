@@ -351,7 +351,7 @@ export const en: MessageCatalog = {
 		'The app is free thanks to the ads it shows.',
 	'privacy.adsLabel': 'Ad personalization (Yandex)',
 	'privacy.adsHelp':
-		'Allows data processing for more relevant ads where consent is required. Declining personalization does not always mean no ads at all — it depends on regional policy and SDK capabilities.',
+		'Allows personal data processing for more relevant ads where consent is required. Declining personalization is not a switch to disable all ads — the app may still show ads with restricted processing where the ad SDK permits. Analytics stays a separate choice.',
 	'privacy.umpPrivacyOptions': 'Privacy options (ads)',
 	'privacy.umpAdsManagedHelp':
 		'Advertising consent on Google Play is managed with Google’s privacy forms (UMP). Analytics stays a separate choice below.',

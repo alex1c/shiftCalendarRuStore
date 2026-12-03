@@ -47,9 +47,11 @@ export function PrivacySettingsScreen () {
 	} = usePrivacyConsent()
 	const [busy, setBusy] = useState(false)
 
-	const showAdsToggle =
+	// Phase 9.5: personalization control only — never a global ads kill switch.
+	const showPersonalizationToggle =
 		!requirement.usesGoogleUmp &&
-		requirement.regional.showAdsAvailabilityToggle
+		(requirement.regional.showPersonalizationControl ||
+			requirement.regional.showAdsAvailabilityToggle)
 	const standardMode =
 		requirement.usesGoogleUmp ||
 		!requirement.regional.adsServingRequiresExplicitGrant
@@ -128,7 +130,7 @@ export function PrivacySettingsScreen () {
 					</Text>
 				) : null}
 
-				{showAdsToggle ? (
+				{showPersonalizationToggle ? (
 					<View style={styles.row}>
 						<View style={styles.rowText}>
 							<Text style={[styles.label, { color: colors.textPrimary }]}>
@@ -182,12 +184,16 @@ export function PrivacySettingsScreen () {
 							value={analyticsOn}
 							onValueChange={(value) => {
 								void persistPair({
-									// STANDARD / Play UMP keep ads availability.
-									ads: standardMode
-										? 'granted'
-										: adsOn
+									// Analytics is independent. Preserve personalization /
+									// notice-ack purpose; do not invent a kill switch.
+									ads:
+										ads === 'granted'
 											? 'granted'
-											: 'denied',
+											: ads === 'denied'
+												? 'denied'
+												: standardMode
+													? 'granted'
+													: 'denied',
 									analytics: value ? 'granted' : 'denied',
 								})
 							}}
@@ -221,7 +227,7 @@ export function PrivacySettingsScreen () {
 					</Text>
 				</Pressable>
 
-				{!standardMode ? (
+				{showPersonalizationToggle || !standardMode ? (
 					<Pressable
 						disabled={busy}
 						onPress={() => {

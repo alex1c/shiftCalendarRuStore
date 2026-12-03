@@ -97,8 +97,12 @@ New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
 $npaLabel = if ($NpaAfterRefuse) { '1' } else { '0' }
 $adsMode = if ($CommercialAds) { 'commercial' } else { 'demo' }
-Write-Host "=== Phase 9.4 QA APK build ==="
-Write-Host "Store=$Store  package=$QaPackage  adsMode=$adsMode  SDK=yandex-mobile-ads@8.7.0  PrivacyRegion=$PrivacyRegion  NpaAfterRefuse=$npaLabel  UMP=off"
+Write-Host "=== Phase 9.5 QA APK build ==="
+Write-Host "Store=$Store  package=$QaPackage  adsMode=$adsMode  SDK=yandex-mobile-ads@8.7.0  PrivacyRegion=$PrivacyRegion  NpaAfterRefuse=$npaLabel  UMP=off  PlayBillingCountry=$(if ($Store -eq 'googleplay') { 'on' } else { 'off' })"
+
+# Play Billing country module: Google Play only (excluded on RuStore).
+node (Join-Path $Root 'scripts\set-play-billing-autolink.cjs') "--store=$Store"
+if ($LASTEXITCODE -ne 0) { throw 'set-play-billing-autolink failed' }
 
 if (-not $SkipPrebuild) {
 	Write-Host 'Running expo prebuild --clean (android)...'
@@ -150,13 +154,24 @@ try {
 
 # Prove UMP / AdMob ad-serving SDK are absent. GAID
 # (play-services-ads-identifier) is expected via Yandex and is not AdMob serving.
+# Play Billing Library is expected on googleplay QA only.
 $depText = Get-Content -LiteralPath $depOut -Raw -ErrorAction SilentlyContinue
 $hasUmp = $depText -match 'user-messaging-platform'
 $hasAdmobServing = $depText -match 'play-services-ads[^-]' -or $depText -match 'play-services-ads:'
+$hasBilling = $depText -match 'com\.android\.billingclient:billing'
 if ($hasUmp -or $hasAdmobServing) {
 	Write-Warning 'Unexpected Google UMP / AdMob ad-serving dependency in release classpath — review gradle-deps output.'
 } else {
 	Write-Host 'Classpath check: no user-messaging-platform / AdMob ad-serving SDK (GAID identifier-only OK).'
+}
+if ($Store -eq 'googleplay') {
+	if ($hasBilling) {
+		Write-Host 'Classpath check: Play Billing Library present (Play Country gating).'
+	} else {
+		Write-Warning 'Expected Play Billing Library on googleplay QA — review gradle-deps output.'
+	}
+} elseif ($hasBilling) {
+	Write-Warning 'Play Billing Library unexpectedly present on RuStore QA — should be excluded.'
 }
 
 if (-not $SkipInstall) {

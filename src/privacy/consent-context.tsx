@@ -49,6 +49,10 @@ import {
 	subscribeOptionalSdkPermissions,
 } from './optional-sdk-sync'
 import {
+	mayUsePlayBillingCountry,
+	rememberPlayCountryCodeInSession,
+} from './play-country'
+import {
 	resolveYandexUserConsentForPolicy,
 } from './regional-ads-policy'
 import {
@@ -112,12 +116,20 @@ function gatesWithoutNewGrants (input: {
 	const analyticsAllowed =
 		input.analytics === 'granted' &&
 		input.previousAnalytics === 'granted'
-	// STANDARD keeps ads serving once previously acknowledged; new ack waits
-	// for durable persist (same persist-before-grant rule as CONSENT_REQUIRED).
+	const nextAdsAllowed = canEnableAds(input.ads, input.requirement)
+	const previousAdsAllowed = canEnableAds(
+		input.previousAds,
+		input.requirement,
+	)
+	// Persist-before-grant: new advertising availability waits for disk.
+	// Phase 9.5: personalization refuse may still keep adsAllowed true —
+	// do not require ads === 'granted' when serve-after-refuse applies.
 	const adsAllowed =
-		canEnableAds(input.ads, input.requirement) &&
-		input.previousAds === 'granted' &&
-		input.ads === 'granted'
+		nextAdsAllowed &&
+		(previousAdsAllowed ||
+			(input.previousAds != null &&
+				input.requirement.regional.serveAdsWhenPersonalizationDenied &&
+				input.ads === 'denied'))
 	return { analyticsAllowed, adsAllowed }
 }
 
@@ -184,14 +196,15 @@ export function PrivacyConsentProvider ({
 	const [admobApplicationIdConfigured, setAdmobApplicationIdConfigured] =
 		useState(false)
 	const saveGeneration = useRef(0)
+	const storeId = getActiveStoreId()
 
-	const requirement = useMemo(
-		() =>
-			resolveConsentRequirement({
-				storeId: getActiveStoreId(),
-				isProductionRuntime: isProductionRuntime(),
-			}),
-		[],
+	const [requirement, setRequirement] = useState<ConsentRequirement>(() =>
+		resolveConsentRequirement({
+			storeId,
+			isProductionRuntime: isProductionRuntime(),
+			explicitRegion: null,
+			playCountryCode: null,
+		}),
 	)
 
 	const umpPrivacyOptionsRequired = isUmpPrivacyOptionsRequired(umpSnapshot)
@@ -226,6 +239,31 @@ export function PrivacyConsentProvider ({
 			applyYandexLocationConsentDenied()
 			applyYandexUserConsentDenied()
 
+			// Phase 9.5: ephemeral Play Country for consent UI gating only.
+			// Never persist / log / transmit / use for ads targeting.
+			let playCountryCode: string | null = null
+			if (mayUsePlayBillingCountry(storeId)) {
+				try {
+					const { fetchPlayCountryCode } = await import(
+						'../../modules/play-billing-country/src'
+					)
+					playCountryCode = await fetchPlayCountryCode()
+				} catch {
+					playCountryCode = null
+				}
+			}
+			if (cancelled) {
+				return
+			}
+			rememberPlayCountryCodeInSession(playCountryCode)
+
+			const nextRequirement = resolveConsentRequirement({
+				storeId,
+				isProductionRuntime: isProductionRuntime(),
+				playCountryCode,
+			})
+			setRequirement(nextRequirement)
+
 			const generation = getLocalDataClearGeneration()
 			const persisted = await readPersistedPrivacyConsent()
 			// Stale restore after wipe must never re-enable SDK permissions.
@@ -251,12 +289,12 @@ export function PrivacyConsentProvider ({
 			setUpdatedAtIso(persisted.updatedAtIso)
 
 			const canRestore =
-				requirement.restoresPersistedConsentOnColdStart &&
+				nextRequirement.restoresPersistedConsentOnColdStart &&
 				!storageBroken &&
 				isPersistedConsentValidForRestore(persisted)
 
 			// Phase 9.3 UMP path — only when EXPO_PUBLIC_ENABLE_GOOGLE_UMP=1.
-			if (requirement.usesGoogleUmp) {
+			if (nextRequirement.usesGoogleUmp) {
 				const { bootstrapGoogleUmpForPlay } = await import(
 					'./ump/ump-bootstrap'
 				)
@@ -285,7 +323,10 @@ export function PrivacyConsentProvider ({
 				applyOptionalSdkPermissionsSync({
 					analyticsAllowed:
 						analyticsDecision != null &&
-						canEnableAnalytics(analyticsDecision, requirement),
+						canEnableAnalytics(
+							analyticsDecision,
+							nextRequirement,
+						),
 					adsAllowed: ump.decision.adsAllowed,
 				})
 				setReady(true)
@@ -298,15 +339,15 @@ export function PrivacyConsentProvider ({
 				setAnalytics(analyticsDecision)
 				setAds(adsDecision)
 				applyYandexLocationConsentDenied()
-				applyYandexConsentForState(requirement, adsDecision)
+				applyYandexConsentForState(nextRequirement, adsDecision)
 				applyOptionalSdkPermissionsSync({
 					analyticsAllowed: canEnableAnalytics(
 						analyticsDecision,
-						requirement,
+						nextRequirement,
 					),
-					adsAllowed: canEnableAds(adsDecision, requirement),
+					adsAllowed: canEnableAds(adsDecision, nextRequirement),
 				})
-			} else if (!requirement.requiresExplicitConsent) {
+			} else if (!nextRequirement.requiresExplicitConsent) {
 				setAnalytics('granted')
 				setAds('granted')
 				applyYandexLocationConsentDenied()
@@ -326,11 +367,7 @@ export function PrivacyConsentProvider ({
 		return () => {
 			cancelled = true
 		}
-	}, [
-		requirement.requiresExplicitConsent,
-		requirement.restoresPersistedConsentOnColdStart,
-		requirement.usesGoogleUmp,
-	])
+	}, [storeId])
 
 	const savePurposes = useCallback(
 		async (input: { analytics: PurposeDecision; ads: PurposeDecision }) => {
@@ -436,34 +473,44 @@ export function PrivacyConsentProvider ({
 	}, [savePurposes])
 
 	const declineOptional = useCallback(async () => {
-		if (
-			requirement.usesGoogleUmp ||
-			!requirement.regional.adsServingRequiresExplicitGrant
-		) {
-			// Play UMP / STANDARD: decline analytics only; keep ads availability.
+		if (requirement.usesGoogleUmp) {
 			await savePurposes({ analytics: 'denied', ads: 'granted' })
 			return
 		}
+		if (!requirement.regional.personalizationRequiresExplicitGrant) {
+			// STANDARD / US opt-out: decline analytics only; keep notice / default.
+			await savePurposes({ analytics: 'denied', ads: 'granted' })
+			return
+		}
+		// CONSENT_REQUIRED / AVAILABILITY_FIRST: refuse personalization;
+		// ads may still serve under serveAdsWhenPersonalizationDenied.
 		await savePurposes({ analytics: 'denied', ads: 'denied' })
 	}, [
 		savePurposes,
 		requirement.usesGoogleUmp,
-		requirement.regional.adsServingRequiresExplicitGrant,
+		requirement.regional.personalizationRequiresExplicitGrant,
 	])
 
 	const withdrawOptional = useCallback(async () => {
-		if (
-			requirement.usesGoogleUmp ||
-			!requirement.regional.adsServingRequiresExplicitGrant
-		) {
+		if (requirement.usesGoogleUmp) {
 			await savePurposes({ analytics: 'denied', ads: 'granted' })
 			return
 		}
+		if (
+			!requirement.regional.personalizationRequiresExplicitGrant &&
+			!requirement.regional.showPersonalizationControl
+		) {
+			// STANDARD: no separable personalization control — keep notice ack.
+			await savePurposes({ analytics: 'denied', ads: 'granted' })
+			return
+		}
+		// Withdraw personalization (+ analytics). Not an ads kill switch.
 		await savePurposes({ analytics: 'denied', ads: 'denied' })
 	}, [
 		savePurposes,
 		requirement.usesGoogleUmp,
-		requirement.regional.adsServingRequiresExplicitGrant,
+		requirement.regional.personalizationRequiresExplicitGrant,
+		requirement.regional.showPersonalizationControl,
 	])
 
 	const openUmpPrivacyOptions = useCallback(async () => {

@@ -353,8 +353,8 @@ export const de: MessageCatalog = {
 		'Die App ist dank der angezeigten Werbung kostenlos.',
 	'privacy.adsLabel': 'Personalisierte Werbung (Yandex)',
 	'privacy.adsHelp':
-		'Erlaubt die Datenverarbeitung für relevantere Werbung, wo eine Einwilligung erforderlich ist. Wenn du Personalisierung ablehnst, bedeutet das nicht immer, dass gar keine Werbung angezeigt wird – das hängt von regionalen Vorgaben und den Möglichkeiten des SDK ab.',
-		'privacy.umpPrivacyOptions': 'Datenschutzoptionen (Werbung)',
+		'Erlaubt die Verarbeitung personenbezogener Daten für relevantere Werbung, wo eine Einwilligung erforderlich ist. Personalisierung abzulehnen ist kein Schalter zum Abschalten aller Werbung — die App kann weiterhin Anzeigen mit eingeschränkter Verarbeitung zeigen, soweit das SDK das zulässt. Analysen bleiben eine separate Wahl.',
+	'privacy.umpPrivacyOptions': 'Datenschutzoptionen (Werbung)',
 	'privacy.umpAdsManagedHelp':
 		'Die Einwilligung fuer Werbung bei Google Play wird ueber Google-Formulare (UMP) verwaltet. Analysen bleiben eine separate Wahl unten.',
 	'privacy.umpAdmobIdMissing':
