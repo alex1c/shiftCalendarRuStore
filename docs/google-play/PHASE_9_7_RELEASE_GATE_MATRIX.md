@@ -2,9 +2,11 @@
 
 **Branch HEAD (docs tip):** see `PHASE_9_7_REPORT.md`  
 **Feature freeze:** Phase 9.5 + 9.6 accepted; no architecture redesign in 9.7.  
-**Legend:** `PASS` · `FAIL` · `NOT VERIFIED` · `OWNER ACTION` · `EXTERNAL RISK`
+**Legend:** `PASS` · `FAIL` · `NOT VERIFIED` · `OWNER ACTION` · `EXTERNAL RISK`  
+**Policy:** ForestMusicDevTools [PLATFORM_COMPLIANCE_AND_BUSINESS_FIRST.md](../../../forestMusicDevTools/playbooks/PLATFORM_COMPLIANCE_AND_BUSINESS_FIRST.md) (v1.5.6) — binding MUST/SHALL only; **EXTERNAL RISK ≠ automatic release blocker**; do not invent restrictions.
 
-Do **not** silently convert unverified checks into PASS.
+Do **not** silently convert unverified checks into PASS.  
+Do **not** promote recommendations or AI “safer” opinions into FAIL without an official source URL + exact requirement.
 
 ## A. Product / monetization (code + device)
 
@@ -31,11 +33,11 @@ Do **not** silently convert unverified checks into PASS.
 | app-ads.txt Yandex DIRECT | **PASS** | `yandex.com, 330008077, DIRECT` + yango |
 | Data Safety draft aligned to 9.5/9.6 | **OWNER ACTION** | Owner pastes Console after reading `DATA_SAFETY_DRAFT.md` + vendor guides |
 | Advertising ID declaration | **OWNER ACTION** | Propose **Yes** (Yandex / ads-identifier); confirm Console wording |
-| Play Billing without purchases | **EXTERNAL RISK** | Library present for ephemeral `countryCode` only — disclose honestly |
-| Certified CMP required for Yandex-only | **PASS** (current scope) | No AdMob demand; first-party gate documented |
-| Personalization refuse ≠ consent-free SDK | **PASS** (documented) | Privacy §7 updated; residual EXTERNAL RISK on vendor processing |
-| Play country ≠ physical jurisdiction | **PASS** (documented) | Privacy §9; residual EXTERNAL RISK if regulators disagree |
-| Packet capture of SDK traffic | **NOT VERIFIED** | Historical NOT PASS; optional |
+| Play Billing without purchases | **EXTERNAL RISK** (owner escalate; not FAIL) | Library for ephemeral `countryCode` only; disclosed; no confirmed Play MUST against this use |
+| Certified CMP for Yandex-only | **PASS** (current scope) | No AdMob demand; inventing CMP would be speculative restriction |
+| Personalization refuse vs vendor processing | **EXTERNAL RISK** residual + **PASS** disclosure | Privacy §7 honest; do not claim consent-free; not a confirmed Play FAIL |
+| Play country ≠ physical jurisdiction | **PASS** disclosure | Privacy §9; residual EXTERNAL RISK only |
+| Packet capture of SDK traffic | **NOT VERIFIED** / optional | Non-binding; not a publication blocker under business-first policy |
 
 ## C. Build / store identity
 
@@ -65,10 +67,13 @@ Do **not** silently convert unverified checks into PASS.
 | ESLint (0 errors) | Run in Phase 9.7 report |
 | Both store release validators | Run in Phase 9.7 report |
 
-## Confirmed blockers before publication
+## Confirmed publication blockers (FAIL / mandatory pre-upload)
 
 1. **OWNER ACTION** — production signing + Play App Signing + RuStore key continuity.  
-2. **NOT VERIFIED** — signed production AAB (deferred).  
-3. **OWNER ACTION** — Console Data Safety / AAID / Ads=Yes paste.  
-4. **OWNER ACTION** — final independent Codex checkpoint (not started).  
-5. **EXTERNAL RISK** — residual vendor / jurisdiction / CMP-applicability disagreements (documented, not redesigned).
+2. **NOT VERIFIED** — signed production AAB identity (mandatory before upload; deferred intentionally in 9.7).  
+3. **OWNER ACTION** — Console Data Safety / AAID / Ads=Yes paste (truthful declarations required).  
+4. **OWNER ACTION** — independent Codex checkpoint per ForestMusic release practice (governance; not a speculative ads cut).
+
+## External risks (escalated — **not** automatic blockers)
+
+Residual vendor / jurisdiction / CMP-applicability / Billing-without-IAP items in `EXTERNAL_COMPLIANCE_RISKS_9_7.md`. Owner may accept and proceed once mandatory blockers above clear. No architecture redesign; no invented kill switch or paid CMP.

@@ -53,11 +53,14 @@ Highlights: cold start PASS; demo banners PASS; privacy/analytics independence P
 4. Console Data Safety / AAID / Ads=Yes paste (**OWNER ACTION**)  
 5. Independent Codex checkpoint (**not started**)
 
-## Remaining external risks
+## Remaining external risks (not automatic blockers)
 
-See `EXTERNAL_COMPLIANCE_RISKS_9_7.md` (Billing-without-IAP, country≠jurisdiction, ads-after-refuse, CMP applicability, UNKNOWN fallback, vendor telemetry, packet capture).
+See `EXTERNAL_COMPLIANCE_RISKS_9_7.md`. Under ForestMusicDevTools **v1.5.6**
+[`PLATFORM_COMPLIANCE_AND_BUSINESS_FIRST`](../../../forestMusicDevTools/playbooks/PLATFORM_COMPLIANCE_AND_BUSINESS_FIRST.md):
+unresolved EXTERNAL RISK items escalate to the owner and do **not** alone block
+release. No speculative monetization/CMP/geography cuts were added in 9.7.
 
 ## Readiness for Codex checkpoint
 
-**Ready for documentation/compliance Codex review** after live privacy deploy succeeds.  
-**Not ready for publication** until blockers above clear. No AAB, no main merge, no store publish in this phase.
+**Ready for documentation/compliance Codex review** (cite binding sources only for policy Critical/High).  
+**Not ready for publication** until confirmed blockers above clear. No AAB, no main merge, no store publish in this phase.
