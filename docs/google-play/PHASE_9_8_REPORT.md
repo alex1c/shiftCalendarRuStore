@@ -1,9 +1,9 @@
 # Phase 9.8 — Final confirmed release blocker remediation
 
-**Branch:** `feature/google-play-adaptation`  
-**Audited baseline (NOT READY):** `5914bcf48c4183f97953f24e83d66a8c5ed1c24a`  
-**Final SHA:** `f6d4460cbea8ec58a73df8db1dc3c751a784f4b9`  
-**Policy:** ForestMusicDevTools v1.5.6+ business-first; feature freeze; no AAB / main merge / publication  
+**Branch:** `feature/google-play-adaptation`
+**Audited baseline (NOT READY):** `5914bcf48c4183f97953f24e83d66a8c5ed1c24a`
+**Final SHA:** `f6d4460cbea8ec58a73df8db1dc3c751a784f4b9`
+**Policy:** ForestMusicDevTools v1.5.6+ business-first; feature freeze; no AAB / main merge / publication
 **DevTools:** v1.5.7 `d775189be82b588c7ee7987a9b6580361f10c832`
 
 ## Summary

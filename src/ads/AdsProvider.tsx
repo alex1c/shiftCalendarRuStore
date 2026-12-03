@@ -222,20 +222,19 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 					sdk.MobileAds.enableDebugErrorIndicator(true)
 				}
 				await sdk.MobileAds.initialize()
+				// Stale / cancelled generations must not mutate availability or
+				// re-push consent (Phase 9.8.1 — obsolete A after newer B).
+				if (cancelled || generation !== initGeneration.current) {
+					return
+				}
 				const live = getOptionalSdkPermissions()
 				const stillAllowed =
-					generation === initGeneration.current &&
-					!cancelled &&
 					live.adsAllowed &&
 					getOptionalSdkSyncGeneration() >= syncGenerationAtStart &&
 					areStoreAdsChannelEnabled()
 				// Re-apply personalization after await — refuse must win races.
 				applyAuthoritativeYandexUserConsent(live)
-				if (stillAllowed) {
-					setSdkAvailable(true)
-				} else {
-					setSdkAvailable(false)
-				}
+				setSdkAvailable(stillAllowed)
 			} catch {
 				if (!cancelled && generation === initGeneration.current) {
 					setSdkAvailable(false)
