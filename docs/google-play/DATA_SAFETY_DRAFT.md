@@ -1,43 +1,58 @@
-# Google Play Data Safety — DRAFT (not Console-final)
+# Google Play Data Safety — DRAFT (Phase 9.7 freeze)
 
 **Package:** `com.calculatorplatform.shiftcalendar`  
-**Status:** Draft for owner review — verify against AppMetrica + Yandex Ads guides for **exact shipped versions** before Console submission.  
-**SDK pins to declare against:** Yandex Mobile Ads **8.7.0**; AppMetrica analytics **8.5.1** (via `@appmetrica/react-native-analytics`).  
-**References:** [AppMetrica Data Safety](https://yandex.com/support/appmetrica-io/en/data-security/google-data-safety), [Yandex Ads App Privacy](https://ads.yandex.com/helpcenter/en/dev/android/app-privacy-android)  
-**Phase 6.2:** Privacy live at `https://forest-music.ru/privacy/shiftcalendar/`. Google-certified CMP is **not** required for **current** Yandex-only demand; first-party consent gate remains. If Google publisher demand for personalized ads in EEA/UK/CH is added later, revisit CMP. See `MONETIZATION_LAUNCH_DECISION.md` and `PLAY_CONSOLE_OWNER_ANSWERS_RU.md`.
+**Status:** Draft for owner Console paste — not auto-submitted.  
+**SDK pins:** Yandex Mobile Ads **8.7.0**; AppMetrica via `@appmetrica/react-native-analytics` **^4.2.0** (verify native analytics version on vendor pages before submit).  
+**Privacy URLs:** EN `https://forest-music.ru/privacy/shiftcalendar/` · RU `…/ru.html` (updated **2026-12-03** for Phase 9.5/9.6).  
+**References:** [AppMetrica Data Safety](https://yandex.com/support/appmetrica-io/en/data-security/google-data-safety), [Yandex Ads App Privacy](https://ads.yandex.com/helpcenter/en/dev/android/app-privacy-android)
 
-## Proposed high-level answers
+## High-level answers
 
 | Question | Draft answer | Notes |
 |----------|--------------|-------|
-| Collects/shares required data types? | **Yes** when optional SDKs run after consent | Local-only schedules are not “collected” solely for being on device |
+| Collects/shares data? | **Yes** when optional AppMetrica runs and/or Yandex Ads SDK runs | Local schedules alone are not developer “collection” |
 | Encrypted in transit? | **Yes** for HTTPS SDK traffic — VERIFY vendors | |
-| User data deletion request? | **Yes** via email `rustore-alex1c@yandex.ru` | Local wipe ≠ vendor wipe |
+| User deletion request? | **Yes** — email `rustore-alex1c@yandex.ru` + in-app local clear | Local wipe ≠ vendor wipe |
 | Account deletion URL | N/A (no accounts) | |
-| Independent security review? | No | Unless obtained later |
+| Independent security review? | No | |
 
-## Categories (external transfers only)
+## Categories (off-device)
 
-| Category | Collected/Shared | Condition |
-|----------|------------------|-----------|
-| App activity (allowlisted events) | Yes → AppMetrica | Analytics purpose granted |
-| Device or other IDs | Likely Yes → SDKs | Purpose granted — VERIFY |
-| Advertising ID | Likely Yes → Yandex Ads | Ads purpose granted — VERIFY |
-| Approximate location | **Do not assert Yes/No yet** | No app location APIs; IP residual VERIFY with vendors |
-| Personal info (names, salary, notes, schedules) | **No off-device via app telemetry** | Allowlist + denylist |
-| Photos / contacts / financial | No | |
+| Category | Draft | Condition / honesty |
+|----------|-------|---------------------|
+| App activity | Yes → AppMetrica | Analytics purpose granted; allowlisted events only |
+| Device or other IDs | Likely Yes → SDKs | VERIFY vendor Data Safety for pinned versions |
+| Advertising ID | Yes → Yandex Ads (and possibly analytics) | When platform allows; declare Advertising ID usage |
+| Approximate location | **Owner VERIFY** | No app GPS/Wi‑Fi/cell APIs; IP residual possible at vendor |
+| Personal info / salary / notes / schedules | **No** via app telemetry | Allowlist + denylist; Share exports are user-initiated |
+| Photos / contacts / financial accounts | No | |
 
 ## Ads declaration
 
-App contains ads (Yandex). Google Play ads declaration: **Yes** for the monetized AAB.  
-Cabinet units `-7…-12`: **owner PASS** (2026-12-01).  
-Play channel: **`optionalAdsEnabled=true`** (F4 final). SDK init still blocked for UNKNOWN/EEA when ads purpose is denied/pending.
+**Contains ads:** **Yes** for monetized Play AAB (`optionalAdsEnabled=true`).  
+Demand: **Yandex-only**. No AdMob ad-serving. No active UMP.
 
-## Consent
+## Consent / processing (Phase 9.5 — do not overclaim)
 
-Independent purposes: Advertising (Yandex), Application analytics (AppMetrica). First-party durable gate; **not** a Google-certified / IAB TCF CMP.  
-UNKNOWN and EEA require explicit ads grant before `MobileAds.initialize`. Refuse does **not** open a `setUserConsent(false)` serve path (demo/false ≠ consent-free processing proof).
+| Topic | Actual behavior |
+|-------|-----------------|
+| Analytics | Independent durable toggle; ads continue if analytics denied |
+| Personalization | Regional first-party control where mode requires it; maps to `setUserConsent` |
+| Ads availability | No voluntary global ads kill switch |
+| After personalization refuse | Ads may still request with `setUserConsent(false)`; **not** claimed consent-free |
+| Play Billing `countryCode` | Ephemeral, Play-only, consent-UI gating; **not** persisted; **not** analytics; **not** physical jurisdiction |
+| UNKNOWN | Availability-first; not treated as EEA solely as precaution |
+| Certified CMP | Not required solely for Yandex-only demand; revisit if Google publisher demand added |
 
-Google’s certified-CMP requirement applies when using **Google publisher products** for personalized ads in EEA/UK/CH — **not** solely because the app is listed on Google Play. No AdMob demand today.
+## Phase 9.6 analytics events (when AppMetrica allowed)
 
-Privacy URL publication is **done** (Phase 6.2). Packet capture remains **NOT PASS** (optional).
+Allowlisted lifecycle names may include: `banner_requested`, `banner_loaded`, `banner_load_failed`, `banner_impression`, `banner_retry`, `interstitial_requested`, `interstitial_loaded`, `interstitial_shown`, `interstitial_impression`, `interstitial_dismissed`, `interstitial_failed` (+ existing coarse product events).  
+Properties: store / format / placement / trigger / outcome / retry_attempt / error_category only.  
+**Never:** schedule bodies, salary, notes, profile names, `countryCode`.
+
+## Owner must still VERIFY before Console submit
+
+1. Vendor Data Safety pages for exact shipped native versions (IDs / AAID / approximate location).  
+2. Final Ads + Advertising ID form answers.  
+3. Live privacy URLs after Landing deploy.  
+4. Do not paste outdated F4 text that claimed “refuse → no SDK init” for EEA/UNKNOWN — superseded by Phase 9.5.

@@ -2,10 +2,12 @@
 
 **Статус:** черновик для владельца (не финальная подача).  
 **Пакет:** `com.calculatorplatform.shiftcalendar`  
-**Дата подготовки:** 2026-12-01  
-**SDK для сверки:** Yandex Mobile Ads **8.7.0**; AppMetrica analytics **8.5.1**  
-**Спрос рекламы:** только Yandex (AdMob serving отсутствует)  
-**Канал GP ads:** `optionalAdsEnabled=true` (F4 final monetized; UNKNOWN/EEA refuse без init SDK; кабинет `-7…-12` — **PASS**)
+**Дата подготовки:** 2026-12-01 · **Phase 9.7 freeze update:** 2026-12-03  
+**Актуальные инструкции:** [`PLAY_CONSOLE_OWNER_INSTRUCTIONS_RU.md`](./PLAY_CONSOLE_OWNER_INSTRUCTIONS_RU.md) · Data Safety: [`DATA_SAFETY_DRAFT.md`](./DATA_SAFETY_DRAFT.md)  
+**SDK для сверки:** Yandex Mobile Ads **8.7.0**; AppMetrica analytics **8.5.1** (сверить native pin)  
+**Спрос рекламы:** только Yandex (AdMob serving отсутствует; UMP не активен)  
+**Канал GP ads:** `optionalAdsEnabled=true`  
+**Важно (9.5):** отказ от **персонализации** ≠ остановка рекламных запросов; UNKNOWN/EEA — availability-first / CONSENT_REQUIRED serve path. Устаревшие фразы ниже про «refuse → нет init» **не использовать** при submit.
 
 Официальные опоры:
 - [AppMetrica Data Safety](https://yandex.com/support/appmetrica-io/en/data-security/google-data-safety)

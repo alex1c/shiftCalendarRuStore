@@ -3,6 +3,7 @@
 **Статус:** опубликовано на ForestMusicLanding (дата вступления в силу: 1 декабря 2026).  
 **Канонический URL:** https://forest-music.ru/privacy/shiftcalendar/ru.html  
 **EN:** https://forest-music.ru/privacy/shiftcalendar/  
+**Дата (Landing):** 3 декабря 2026 (фаза 9.7 — персонализация ≠ kill-switch рекламы; Play `countryCode` только для UI)  
 **Разработчик:** ForestMusic · Контакт: rustore-alex1c@yandex.ru  
 **Пакет:** `com.calculatorplatform.shiftcalendar`
 
