@@ -1,7 +1,9 @@
 # Phase 9.6 — Advertising revenue optimization and final release hardening
 
 **Branch:** `feature/google-play-adaptation`  
+**Implementation SHA:** `553a8ee2c963012cec5691bce068774039fe8c55`  
 **Qwen audit baseline:** `d1156b46723c4351401fc27eb9cae51b58ae3b82`  
+**DevTools:** `3755bb4e2aaa4f1636e9c80076f59b65e73b9451` (v1.5.5)  
 **Phase 9.5 preserved:** regional privacy (no UMP / AdMob / paid CMP / GeoIP / location / country persistence / ads kill switch).
 
 ## Summary
