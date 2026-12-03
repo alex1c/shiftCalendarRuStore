@@ -59,6 +59,7 @@ describe('P1-1 production identity vs conflicting QA flags', () => {
 		applyOptionalSdkPermissionsSync({
 			adsAllowed: true,
 			analyticsAllowed: true,
+			yandexUserConsent: false,
 		})
 	})
 

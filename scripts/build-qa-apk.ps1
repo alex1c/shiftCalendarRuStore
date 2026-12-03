@@ -90,6 +90,8 @@ if ($NpaAfterRefuse) {
 }
 # Keep production AppMetrica key out of noisy QA — empty disables custom events path.
 $env:EXPO_PUBLIC_APPMETRICA_API_KEY = ''
+# QA-only: log MobileAds.setUserConsent boolean (never enabled for production identity).
+$env:EXPO_PUBLIC_QA_CONSENT_DIAG = '1'
 
 $QaPackage = 'com.calculatorplatform.shiftcalendar.qa'
 $OutDir = Join-Path $Root 'release-artifacts\qa'
@@ -100,10 +102,11 @@ $adsMode = if ($CommercialAds) { 'commercial' } else { 'demo' }
 Write-Host "=== Phase 9.5 QA APK build ==="
 Write-Host "Store=$Store  package=$QaPackage  adsMode=$adsMode  SDK=yandex-mobile-ads@8.7.0  PrivacyRegion=$PrivacyRegion  NpaAfterRefuse=$npaLabel  UMP=off  PlayBillingCountry=$(if ($Store -eq 'googleplay') { 'on' } else { 'off' })"
 
-# Play Billing country module: Google Play only (excluded on RuStore).
-node (Join-Path $Root 'scripts\set-play-billing-autolink.cjs') "--store=$Store"
-if ($LASTEXITCODE -ne 0) { throw 'set-play-billing-autolink failed' }
+# Play Billing country module: Google Play only (tracked default excludes it).
+node (Join-Path $Root 'scripts\prepare-store-native.cjs') "--store=$Store"
+if ($LASTEXITCODE -ne 0) { throw 'prepare-store-native failed' }
 
+try {
 if (-not $SkipPrebuild) {
 	Write-Host 'Running expo prebuild --clean (android)...'
 	npx expo prebuild --platform android --clean --no-install
@@ -195,3 +198,11 @@ Write-Host "Package: $QaPackage"
 Write-Host "APK:     $latest"
 Write-Host "Store:   $Store"
 Write-Host "Ads:     $adsMode (UMP off; production RuStore package untouched)"
+}
+finally {
+	# Restore tracked RuStore-safe autolinking excludes (no dirty package.json).
+	node (Join-Path $Root 'scripts\prepare-store-native.cjs') --restore-default
+	if ($LASTEXITCODE -ne 0) {
+		Write-Warning 'prepare-store-native --restore-default failed — check package.json expo.autolinking.exclude'
+	}
+}

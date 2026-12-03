@@ -58,6 +58,7 @@ describe('ads interstitial policy', () => {
 		applyOptionalSdkPermissionsSync({
 			adsAllowed: true,
 			analyticsAllowed: true,
+			yandexUserConsent: false,
 		})
 	})
 
@@ -201,6 +202,7 @@ describe('ads config façade', () => {
 		applyOptionalSdkPermissionsSync({
 			adsAllowed: true,
 			analyticsAllowed: true,
+			yandexUserConsent: false,
 		})
 		expect(resolveBannerUnitId('calendar', false)).toBe('R-M-20020358-7')
 		expect(resolveInterstitialUnitId(false, 'schedule_share_return')).toBe(

@@ -1,11 +1,11 @@
 # Phase 9.7 — Final release readiness gate matrix
 
-**Branch HEAD (docs tip):** see `PHASE_9_7_REPORT.md`  
-**Feature freeze:** Phase 9.5 + 9.6 accepted; no architecture redesign in 9.7.  
-**Legend:** `PASS` · `FAIL` · `NOT VERIFIED` · `OWNER ACTION` · `EXTERNAL RISK`  
+**Branch HEAD (docs tip):** see `PHASE_9_7_REPORT.md`
+**Feature freeze:** Phase 9.5 + 9.6 accepted; no architecture redesign in 9.7.
+**Legend:** `PASS` · `FAIL` · `NOT VERIFIED` · `OWNER ACTION` · `EXTERNAL RISK`
 **Policy:** ForestMusicDevTools [PLATFORM_COMPLIANCE_AND_BUSINESS_FIRST.md](../../../forestMusicDevTools/playbooks/PLATFORM_COMPLIANCE_AND_BUSINESS_FIRST.md) (v1.5.6) — binding MUST/SHALL only; **EXTERNAL RISK ≠ automatic release blocker**; do not invent restrictions.
 
-Do **not** silently convert unverified checks into PASS.  
+Do **not** silently convert unverified checks into PASS.
 Do **not** promote recommendations or AI “safer” opinions into FAIL without an official source URL + exact requirement.
 
 ## A. Product / monetization (code + device)
@@ -69,9 +69,9 @@ Do **not** promote recommendations or AI “safer” opinions into FAIL without 
 
 ## Confirmed publication blockers (FAIL / mandatory pre-upload)
 
-1. **OWNER ACTION** — production signing + Play App Signing + RuStore key continuity.  
-2. **NOT VERIFIED** — signed production AAB identity (mandatory before upload; deferred intentionally in 9.7).  
-3. **OWNER ACTION** — Console Data Safety / AAID / Ads=Yes paste (truthful declarations required).  
+1. **OWNER ACTION** — production signing + Play App Signing + RuStore key continuity.
+2. **NOT VERIFIED** — signed production AAB identity (mandatory before upload; deferred intentionally in 9.7).
+3. **OWNER ACTION** — Console Data Safety / AAID / Ads=Yes paste (truthful declarations required).
 4. **OWNER ACTION** — independent Codex checkpoint per ForestMusic release practice (governance; not a speculative ads cut).
 
 ## External risks (escalated — **not** automatic blockers)

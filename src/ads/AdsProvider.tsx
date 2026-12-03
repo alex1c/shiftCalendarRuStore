@@ -1,7 +1,10 @@
 /**
  * Ads React context — session policy, SDK init, protected flows, interstitial.
- * Initializes Yandex only after store channel + consent ads purpose allow it.
- * Generation guards ignore stale initialize() completions after withdrawal.
+ * Initializes Yandex only after store channel + advertising availability allow it.
+ *
+ * Phase 9.8: MobileAds.setUserConsent follows authoritative personalization
+ * (yandexUserConsent), never adsAllowed. Official GDPR:
+ * https://ads.yandex.com/helpcenter/en/dev/android/gdpr
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -25,6 +28,7 @@ import {
 	getOptionalSdkPermissions,
 	getOptionalSdkSyncGeneration,
 	subscribeOptionalSdkPermissions,
+	type OptionalSdkPermissions,
 } from '@/src/privacy/optional-sdk-sync'
 
 import { ADS_FIRST_LAUNCH_STORAGE_KEY } from './adsStorageKeys'
@@ -84,6 +88,19 @@ type AdsProviderProps = {
 	children: ReactNode
 }
 
+/**
+ * Apply the authoritative personalization signal (not ads availability).
+ * Force re-push so async init races cannot leave a stale granted value.
+ */
+function applyAuthoritativeYandexUserConsent (
+	permissions: OptionalSdkPermissions = getOptionalSdkPermissions(),
+): void {
+	applyYandexUserConsent(
+		permissions.yandexUserConsent ? 'granted' : 'denied',
+		{ force: true },
+	)
+}
+
 export function AdsProvider ({ children }: AdsProviderProps) {
 	const [session, setSession] = useState<AdsSessionState>(() =>
 		createAdsSessionState({ isFirstLaunchSession: true }),
@@ -92,6 +109,9 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 	const [sdkAvailable, setSdkAvailable] = useState(false)
 	const [adsAllowed, setAdsAllowed] = useState(
 		() => getOptionalSdkPermissions().adsAllowed,
+	)
+	const [yandexUserConsent, setYandexUserConsent] = useState(
+		() => getOptionalSdkPermissions().yandexUserConsent,
 	)
 	const sessionRef = useRef(session)
 	const showingRef = useRef(false)
@@ -104,10 +124,12 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 	useEffect(() => {
 		return subscribeOptionalSdkPermissions((next) => {
 			setAdsAllowed(next.adsAllowed)
+			setYandexUserConsent(next.yandexUserConsent)
+			// Personalization signal always tracks sync — independent of adsAllowed.
+			applyAuthoritativeYandexUserConsent(next)
 			if (!next.adsAllowed) {
 				initGeneration.current += 1
 				setSdkAvailable(false)
-				applyYandexUserConsent('denied')
 				setSession((current) => consumeLaunchOpportunity(current))
 			}
 		})
@@ -172,18 +194,18 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 
 		void (async () => {
 			applyYandexLocationConsentDenied()
+			// Always push personalization before any request / initialize.
+			applyAuthoritativeYandexUserConsent()
 
 			const channelEnabled = areStoreAdsChannelEnabled()
-			if (!channelEnabled || !adsAllowed) {
-				applyYandexUserConsent('denied')
+			const permissions = getOptionalSdkPermissions()
+			if (!channelEnabled || !permissions.adsAllowed) {
 				if (!cancelled && generation === initGeneration.current) {
 					setSdkAvailable(false)
 					setReady(true)
 				}
 				return
 			}
-
-			applyYandexUserConsent('granted')
 
 			const sdk = loadYandexAds()
 			if (!sdk) {
@@ -200,21 +222,24 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 					sdk.MobileAds.enableDebugErrorIndicator(true)
 				}
 				await sdk.MobileAds.initialize()
+				const live = getOptionalSdkPermissions()
 				const stillAllowed =
 					generation === initGeneration.current &&
 					!cancelled &&
-					getOptionalSdkPermissions().adsAllowed &&
+					live.adsAllowed &&
 					getOptionalSdkSyncGeneration() >= syncGenerationAtStart &&
 					areStoreAdsChannelEnabled()
+				// Re-apply personalization after await — refuse must win races.
+				applyAuthoritativeYandexUserConsent(live)
 				if (stillAllowed) {
 					setSdkAvailable(true)
 				} else {
 					setSdkAvailable(false)
-					applyYandexUserConsent('denied')
 				}
 			} catch {
 				if (!cancelled && generation === initGeneration.current) {
 					setSdkAvailable(false)
+					applyAuthoritativeYandexUserConsent()
 				}
 			} finally {
 				if (!cancelled && generation === initGeneration.current) {
@@ -226,7 +251,7 @@ export function AdsProvider ({ children }: AdsProviderProps) {
 		return () => {
 			cancelled = true
 		}
-	}, [adsAllowed])
+	}, [adsAllowed, yandexUserConsent])
 
 	const recordInteraction = useCallback((amount: number = 1) => {
 		setSession((current) => recordAdsInteraction(current, amount))

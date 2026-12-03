@@ -68,7 +68,8 @@
   "expo": {
     "autolinking": {
       "exclude": [
-        "google-ump-consent"
+        "google-ump-consent",
+        "play-billing-country"
       ]
     }
   }

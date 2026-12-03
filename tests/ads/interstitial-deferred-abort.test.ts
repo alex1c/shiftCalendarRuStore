@@ -25,6 +25,7 @@ describe('P1-4 deferred interstitial abort', () => {
 		applyOptionalSdkPermissionsSync({
 			adsAllowed: true,
 			analyticsAllowed: false,
+			yandexUserConsent: false,
 		})
 		process.env.EXPO_PUBLIC_QA_DEMO_ADS = '1'
 	})

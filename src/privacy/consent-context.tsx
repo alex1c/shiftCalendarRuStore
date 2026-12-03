@@ -112,7 +112,11 @@ function gatesWithoutNewGrants (input: {
 	previousAnalytics: PurposeDecision | null
 	previousAds: PurposeDecision | null
 	requirement: ConsentRequirement
-}): { analyticsAllowed: boolean; adsAllowed: boolean } {
+}): {
+	analyticsAllowed: boolean
+	adsAllowed: boolean
+	yandexUserConsent: boolean
+} {
 	const analyticsAllowed =
 		input.analytics === 'granted' &&
 		input.previousAnalytics === 'granted'
@@ -130,7 +134,12 @@ function gatesWithoutNewGrants (input: {
 			(input.previousAds != null &&
 				input.requirement.regional.serveAdsWhenPersonalizationDenied &&
 				input.ads === 'denied'))
-	return { analyticsAllowed, adsAllowed }
+	// Personalization signal is independent of adsAllowed.
+	const yandexUserConsent = resolveYandexUserConsentForPolicy(
+		input.requirement.regional,
+		input.ads,
+	)
+	return { analyticsAllowed, adsAllowed, yandexUserConsent }
 }
 
 function applyYandexConsentForState (
@@ -169,6 +178,7 @@ function failClosedOptionalSdks (): void {
 	applyOptionalSdkPermissionsSync({
 		analyticsAllowed: false,
 		adsAllowed: false,
+		yandexUserConsent: false,
 	})
 }
 
@@ -328,6 +338,7 @@ export function PrivacyConsentProvider ({
 							nextRequirement,
 						),
 					adsAllowed: ump.decision.adsAllowed,
+					yandexUserConsent: ump.decision.yandexUserConsent,
 				})
 				setReady(true)
 				return
@@ -346,6 +357,10 @@ export function PrivacyConsentProvider ({
 						nextRequirement,
 					),
 					adsAllowed: canEnableAds(adsDecision, nextRequirement),
+					yandexUserConsent: resolveYandexUserConsentForPolicy(
+						nextRequirement.regional,
+						adsDecision,
+					),
 				})
 			} else if (!nextRequirement.requiresExplicitConsent) {
 				setAnalytics('granted')
@@ -355,6 +370,10 @@ export function PrivacyConsentProvider ({
 				applyOptionalSdkPermissionsSync({
 					analyticsAllowed: true,
 					adsAllowed: true,
+					yandexUserConsent: resolveYandexUserConsentForPolicy(
+						nextRequirement.regional,
+						'granted',
+					),
 				})
 			} else {
 				setAnalytics(null)
@@ -397,7 +416,15 @@ export function PrivacyConsentProvider ({
 			} else {
 				applyYandexUserConsentDenied()
 			}
-			applyOptionalSdkPermissionsSync(immediate)
+			if (requirement.usesGoogleUmp) {
+				const umpDecision = resolveUmpAdsDecision(umpSnapshot)
+				applyOptionalSdkPermissionsSync({
+					...immediate,
+					yandexUserConsent: umpDecision.yandexUserConsent,
+				})
+			} else {
+				applyOptionalSdkPermissionsSync(immediate)
+			}
 
 			// Optimistic UI for denials; grants show only after durable success.
 			setAnalytics(
@@ -445,6 +472,12 @@ export function PrivacyConsentProvider ({
 					adsAllowed: requirement.usesGoogleUmp
 						? resolveUmpAdsDecision(umpSnapshot).adsAllowed
 						: canEnableAds(saved.ads, requirement),
+					yandexUserConsent: requirement.usesGoogleUmp
+						? resolveUmpAdsDecision(umpSnapshot).yandexUserConsent
+						: resolveYandexUserConsentForPolicy(
+							requirement.regional,
+							saved.ads,
+						),
 				})
 			} catch {
 				if (generation !== saveGeneration.current) {
@@ -540,6 +573,7 @@ export function PrivacyConsentProvider ({
 			applyOptionalSdkPermissionsSync({
 				analyticsAllowed,
 				adsAllowed: decision.adsAllowed,
+				yandexUserConsent: decision.yandexUserConsent,
 			})
 		} catch {
 			// Keep prior UMP / ads gates; privacy form failure is non-fatal.

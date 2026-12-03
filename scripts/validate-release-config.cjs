@@ -306,7 +306,60 @@ const pkg = JSON.parse(read('package.json'))
 if (!pkg.dependencies || pkg.dependencies['yandex-mobile-ads'] !== '8.7.0') {
 	fail('yandex-mobile-ads must be pinned to 8.7.0')
 }
+const autolinkExclude = Array.isArray(pkg.expo?.autolinking?.exclude)
+	? pkg.expo.autolinking.exclude
+	: []
+if (!autolinkExclude.includes('google-ump-consent')) {
+	fail('package.json must exclude google-ump-consent from Expo autolinking')
+}
+// Tracked default must be RuStore-safe (Billing excluded). Google Play builds
+// temporarily include Billing via prepare-store-native.cjs then restore.
+if (!autolinkExclude.includes('play-billing-country')) {
+	fail(
+		'package.json tracked default must exclude play-billing-country (RuStore-safe). Use prepare-store-native.cjs --store=googleplay before Play prebuild.',
+	)
+}
 ok('Google Play ads channel enabled + native init/location/backup/maven plugins present')
+
+const billingGradle = exists('modules/play-billing-country/android/build.gradle')
+	? read('modules/play-billing-country/android/build.gradle')
+	: ''
+if (!billingGradle.includes('billing:8.')) {
+	fail(
+		'play-billing-country must depend on Play Billing Library 8.x (7.x past Play update deadline)',
+	)
+}
+ok('Play Billing country module pins Billing Library 8.x')
+
+if (storeId === 'googleplay' && exists('android')) {
+	// When a generated tree exists after Play prebuild, Billing must resolve.
+	const settings = exists('android/settings.gradle')
+		? read('android/settings.gradle')
+		: ''
+	const includeHint =
+		settings.includes('play-billing-country') ||
+		exists('android/app/build.gradle')
+	if (!includeHint) {
+		console.log(
+			'  ⚠ android/ present but play-billing-country include not obvious — run prepare-store-native + prebuild for Play before AAB',
+		)
+	}
+}
+if (storeId === 'rustore' && exists('android')) {
+	const depProbePaths = [
+		'android/app/build.gradle',
+		'android/settings.gradle',
+	]
+	const joined = depProbePaths
+		.filter((p) => exists(p))
+		.map((p) => read(p))
+		.join('\n')
+	if (joined.includes('play-billing-country')) {
+		fail(
+			'RuStore android/ tree unexpectedly references play-billing-country — re-run prepare-store-native --store=rustore && expo prebuild --clean',
+		)
+	}
+}
 
 // Production release validation must never allow the internal QA package id or
 // QA compile-time ads overrides to be treated as shippable configuration.

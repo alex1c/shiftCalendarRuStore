@@ -241,6 +241,7 @@ export async function clearAllLocalAppData (): Promise<ClearLocalDataResult> {
 	applyOptionalSdkPermissionsSync({
 		analyticsAllowed: false,
 		adsAllowed: false,
+		yandexUserConsent: false,
 	})
 
 	try {

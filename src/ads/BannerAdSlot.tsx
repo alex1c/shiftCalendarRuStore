@@ -38,6 +38,7 @@ import {
 	type BannerPlacement,
 } from './adsConfig'
 import { createBannerFocusSession } from './bannerFocusSession'
+import { createBannerImpressionGate } from './bannerImpressionGate'
 import { createBannerRetryScheduler } from './bannerRetryScheduler'
 import { useAds } from './AdsProvider'
 import { loadYandexAds } from './yandexAdsNative'
@@ -88,6 +89,7 @@ export function BannerAdSlot ({
 	const { ready, sdkAvailable } = useAds()
 	const sessionRef = useRef(createBannerFocusSession())
 	const retryRef = useRef(createBannerRetryScheduler())
+	const impressionGateRef = useRef(createBannerImpressionGate())
 	const [adSize, setAdSize] = useState<unknown>(null)
 	const [failed, setFailed] = useState(false)
 	const [loaded, setLoaded] = useState(false)
@@ -97,7 +99,6 @@ export function BannerAdSlot ({
 	const adsStillAllowed = areOptionalAdsEnabledForActiveStore()
 	const unitId = adsStillAllowed ? resolveBannerUnitId(placement) : null
 	const [keyboardOpen, setKeyboardOpen] = useState(false)
-	const impressionSentRef = useRef(false)
 	const requestedKeyRef = useRef<number | null>(null)
 
 	const cancelRetry = useCallback(() => {
@@ -135,7 +136,7 @@ export function BannerAdSlot ({
 				retry_attempt: attempt,
 				outcome: 'retry',
 			})
-			impressionSentRef.current = false
+			impressionGateRef.current.reset()
 			requestedKeyRef.current = null
 			setFailed(false)
 			setLoaded(false)
@@ -183,7 +184,7 @@ export function BannerAdSlot ({
 			retryRef.current.resetAttempts()
 			const plan = sessionRef.current.onFocus()
 			if (plan.retriedAfterBlur) {
-				impressionSentRef.current = false
+				impressionGateRef.current.reset()
 				requestedKeyRef.current = null
 				setFailed(false)
 				setLoaded(false)
@@ -382,6 +383,7 @@ export function BannerAdSlot ({
 					retryRef.current.resetAttempts()
 					session.markLoadSucceeded()
 					setLoaded(true)
+					impressionGateRef.current.onLoaded(activeRequestKey)
 					trackEvent(ANALYTICS_EVENTS.bannerLoaded, {
 						store,
 						format: 'banner',
@@ -425,12 +427,13 @@ export function BannerAdSlot ({
 					const session = sessionRef.current
 					if (
 						session.isDisposed() ||
-						session.getRequestKey() !== activeRequestKey ||
-						impressionSentRef.current
+						session.getRequestKey() !== activeRequestKey
 					) {
 						return
 					}
-					impressionSentRef.current = true
+					if (!impressionGateRef.current.onImpression(activeRequestKey)) {
+						return
+					}
 					trackEvent(ANALYTICS_EVENTS.bannerImpression, {
 						store,
 						format: 'banner',

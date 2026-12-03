@@ -1,13 +1,13 @@
 # Phase 9.7 — Final release readiness and documentation freeze
 
-**Branch:** `feature/google-play-adaptation`  
-**Baseline:** Phase 9.6 `553a8ee` / docs tip `3506696` accepted  
+**Branch:** `feature/google-play-adaptation`
+**Baseline:** Phase 9.6 `553a8ee` / docs tip `3506696` accepted
 **Feature freeze:** no new features; no ads architecture redesign; no dependency upgrades
 
 ## Final SHA
 
-**`b9bcca668503d2d0cf80eebec61c723619865853`** (Phase 9.7 docs/QA tip on `feature/google-play-adaptation`).  
-Implementation remains Phase 9.6 `553a8ee`; this phase is documentation + QA + narrowly scoped privacy/Console alignment.  
+**`b9bcca668503d2d0cf80eebec61c723619865853`** (Phase 9.7 docs/QA tip on `feature/google-play-adaptation`).
+Implementation remains Phase 9.6 `553a8ee`; this phase is documentation + QA + narrowly scoped privacy/Console alignment.
 **Landing:** `9ce82e4031d71c21247646071bcf55caf9b0799f` · deploy run `47155964221` **success**.
 
 ## Changed files (app repo)
@@ -23,9 +23,9 @@ Implementation remains Phase 9.6 `553a8ee`; this phase is documentation + QA + n
 
 ## Landing / privacy publication
 
-- Repo `ForestMusicLanding` commit `9ce82e4` — EN/RU Shift Calendar privacy aligned to Phase 9.5/9.6  
-- Deploy workflow: `https://github.com/alex1c/ForestMusicLanding/actions/runs/47155964221`  
-- URLs: `https://forest-music.ru/privacy/shiftcalendar/` · `…/ru.html`  
+- Repo `ForestMusicLanding` commit `9ce82e4` — EN/RU Shift Calendar privacy aligned to Phase 9.5/9.6
+- Deploy workflow: `https://github.com/alex1c/ForestMusicLanding/actions/runs/47155964221`
+- URLs: `https://forest-music.ru/privacy/shiftcalendar/` · `…/ru.html`
 - `app-ads.txt` verified live (`yandex.com, 330008077, DIRECT`)
 
 ## Automated checks
@@ -47,10 +47,10 @@ Highlights: cold start PASS; demo banners PASS; privacy/analytics independence P
 
 ## Remaining confirmed blockers
 
-1. Production signing props + RuStore key continuity (**OWNER ACTION**)  
-2. Play App Signing enrollment (**OWNER ACTION**)  
-3. Signed production AAB (**NOT VERIFIED** / deferred)  
-4. Console Data Safety / AAID / Ads=Yes paste (**OWNER ACTION**)  
+1. Production signing props + RuStore key continuity (**OWNER ACTION**)
+2. Play App Signing enrollment (**OWNER ACTION**)
+3. Signed production AAB (**NOT VERIFIED** / deferred)
+4. Console Data Safety / AAID / Ads=Yes paste (**OWNER ACTION**)
 5. Independent Codex checkpoint (**not started**)
 
 ## Remaining external risks (not automatic blockers)
@@ -62,5 +62,5 @@ release. No speculative monetization/CMP/geography cuts were added in 9.7.
 
 ## Readiness for Codex checkpoint
 
-**Ready for documentation/compliance Codex review** (cite binding sources only for policy Critical/High).  
+**Ready for documentation/compliance Codex review** (cite binding sources only for policy Critical/High).
 **Not ready for publication** until confirmed blockers above clear. No AAB, no main merge, no store publish in this phase.

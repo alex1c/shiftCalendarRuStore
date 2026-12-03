@@ -270,6 +270,7 @@ const optionalSdkSync = require('@/src/privacy/optional-sdk-sync') as {
 	applyOptionalSdkPermissionsSync: (next: {
 		adsAllowed: boolean
 		analyticsAllowed: boolean
+		yandexUserConsent: boolean
 	}) => number
 	resetOptionalSdkSyncForTests: () => void
 }
@@ -277,6 +278,7 @@ optionalSdkSync.resetOptionalSdkSyncForTests()
 optionalSdkSync.applyOptionalSdkPermissionsSync({
 	adsAllowed: true,
 	analyticsAllowed: true,
+	yandexUserConsent: false,
 })
 
 // Native Android boundary only; the real local bridge/discovery coordinator runs.

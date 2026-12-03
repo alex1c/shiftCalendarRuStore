@@ -66,6 +66,7 @@ describe('internal QA build gates', () => {
 		applyOptionalSdkPermissionsSync({
 			adsAllowed: true,
 			analyticsAllowed: false,
+			yandexUserConsent: false,
 		})
 	})
 

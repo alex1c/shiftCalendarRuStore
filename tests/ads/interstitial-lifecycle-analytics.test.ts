@@ -39,6 +39,7 @@ describe('interstitial lifecycle analytics', () => {
 		applyOptionalSdkPermissionsSync({
 			adsAllowed: true,
 			analyticsAllowed: true,
+			yandexUserConsent: false,
 		})
 		jest.spyOn(analytics, 'trackEvent').mockImplementation(() => undefined)
 	})

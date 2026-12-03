@@ -18,5 +18,9 @@ android {
 dependencies {
 	// Official Google Play Billing Library — getBillingConfigAsync only.
 	// https://developer.android.com/google/play/billing/integrate
-	implementation "com.android.billingclient:billing:7.1.1"
+	// Deprecation FAQ: PBL 7 new-app/update deadline 2026-08-31 (ext 2026-11-01).
+	// PBL 8 supported through 2027-08-31 (ext 2027-11-01).
+	// https://developer.android.com/google/play/billing/deprecation-faq
+	// Stable pin: 8.3.0 (release notes 2025-12-23).
+	implementation "com.android.billingclient:billing:8.3.0"
 }

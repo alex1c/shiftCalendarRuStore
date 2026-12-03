@@ -82,6 +82,7 @@ release-artifacts/checksums/
 release-artifacts/*.aab.sha256
 release-artifacts/qa/
 release-artifacts/screenshots/
+.store-native-prepared
 
 # Optional local evidence dumps that are not part of the release pack
 docs/google-play/evidence/phase-4.1/

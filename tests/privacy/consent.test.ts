@@ -406,6 +406,7 @@ describe('optional SDK sync + ads gate', () => {
 		applyOptionalSdkPermissionsSync({
 			adsAllowed: true,
 			analyticsAllowed: true,
+			yandexUserConsent: false,
 		})
 	})
 
@@ -414,6 +415,7 @@ describe('optional SDK sync + ads gate', () => {
 		applyOptionalSdkPermissionsSync({
 			adsAllowed: false,
 			analyticsAllowed: true,
+			yandexUserConsent: false,
 		})
 		expect(getOptionalSdkPermissions().adsAllowed).toBe(false)
 		expect(resolveBannerUnitId('calendar', false)).toBeNull()
@@ -424,6 +426,7 @@ describe('optional SDK sync + ads gate', () => {
 		applyOptionalSdkPermissionsSync({
 			adsAllowed: true,
 			analyticsAllowed: true,
+			yandexUserConsent: false,
 		})
 		expect(resolveBannerUnitId('calendar', false)).toBe('R-M-20020358-7')
 	})
@@ -471,10 +474,12 @@ describe('optional SDK sync + ads gate', () => {
 		const g1 = applyOptionalSdkPermissionsSync({
 			adsAllowed: true,
 			analyticsAllowed: true,
+			yandexUserConsent: false,
 		})
 		const g2 = applyOptionalSdkPermissionsSync({
 			adsAllowed: false,
 			analyticsAllowed: false,
+			yandexUserConsent: false,
 		})
 		expect(g2).toBeGreaterThan(g1)
 		expect(getOptionalSdkSyncGeneration()).toBe(g2)
@@ -494,6 +499,7 @@ describe('analytics consent defense', () => {
 		applyOptionalSdkPermissionsSync({
 			adsAllowed: true,
 			analyticsAllowed: true,
+			yandexUserConsent: false,
 		})
 		__resetAnalyticsForTests()
 	})
@@ -502,6 +508,7 @@ describe('analytics consent defense', () => {
 		applyOptionalSdkPermissionsSync({
 			adsAllowed: true,
 			analyticsAllowed: false,
+			yandexUserConsent: false,
 		})
 		expect(activateAnalytics().ok).toBe(false)
 		trackEvent('app_open')
@@ -512,6 +519,7 @@ describe('analytics consent defense', () => {
 		applyOptionalSdkPermissionsSync({
 			adsAllowed: false,
 			analyticsAllowed: true,
+			yandexUserConsent: false,
 		})
 		setAnalyticsDataSendingEnabled(false)
 		trackEvent('app_open')
@@ -537,6 +545,7 @@ describe('interstitial consent abort', () => {
 		applyOptionalSdkPermissionsSync({
 			adsAllowed: true,
 			analyticsAllowed: true,
+			yandexUserConsent: false,
 		})
 		const { result } = await tryShowInterstitial(
 			warmed,
@@ -598,6 +607,7 @@ describe('local data deletion', () => {
 		applyOptionalSdkPermissionsSync({
 			adsAllowed: true,
 			analyticsAllowed: true,
+			yandexUserConsent: false,
 		})
 	})
 

@@ -23,11 +23,14 @@ import { loadYandexAds } from '@/src/ads/yandexAdsNative'
 
 let lastAppliedAdsConsent: boolean | null = null
 let lastAppliedLocationConsent: boolean | null = null
+/** QA-only last applied setUserConsent — never used in production identity. */
+let qaLastUserConsent: boolean | null = null
 
 /** Resets bridge state for unit tests. */
 export function resetSdkConsentBridgeForTests (): void {
 	lastAppliedAdsConsent = null
 	lastAppliedLocationConsent = null
+	qaLastUserConsent = null
 }
 
 /**
@@ -43,10 +46,16 @@ export function resolveYandexUserConsentFlag (
  * Pushes GDPR-style userConsent into Yandex Mobile Ads.
  * Null / pending / denied all apply false — never treat null as permission.
  * Safe when the native module is unavailable (Jest / incomplete native build).
+ *
+ * @param force When true, re-call the native setter even if the boolean is
+ * unchanged — used after async races so a stale granted cannot stick.
  */
-export function applyYandexUserConsent (ads: PurposeDecision | null): void {
+export function applyYandexUserConsent (
+	ads: PurposeDecision | null,
+	options?: { force?: boolean },
+): void {
 	const enabled = resolveYandexUserConsentFlag(ads)
-	if (lastAppliedAdsConsent === enabled) {
+	if (!options?.force && lastAppliedAdsConsent === enabled) {
 		return
 	}
 	try {
@@ -56,9 +65,57 @@ export function applyYandexUserConsent (ads: PurposeDecision | null): void {
 		}
 		sdk.MobileAds.setUserConsent(enabled)
 		lastAppliedAdsConsent = enabled
+		recordQaConsentDiag(enabled)
 	} catch {
 		/* Native module may be unavailable */
 	}
+}
+
+function isQaConsentDiagEnabled (): boolean {
+	try {
+		// eslint-disable-next-line @typescript-eslint/no-require-imports
+		const identity = require('@/src/config/app-identity') as {
+			resolveAuthoritativeAppVariant?: () => string
+			isProductionAppIdentity?: (v: string) => boolean
+		}
+		const variant = identity.resolveAuthoritativeAppVariant?.() ?? 'development'
+		if (identity.isProductionAppIdentity?.(variant)) {
+			return false
+		}
+		return (
+			variant === 'qa' ||
+			process.env.EXPO_PUBLIC_QA_CONSENT_DIAG === '1'
+		)
+	} catch {
+		return false
+	}
+}
+
+function recordQaConsentDiag (enabled: boolean): void {
+	if (!isQaConsentDiagEnabled()) {
+		return
+	}
+	qaLastUserConsent = enabled
+	// Log only on device/QA runs — never spam Jest stdout.
+	const underJest =
+		typeof process !== 'undefined' &&
+		(process.env.JEST_WORKER_ID != null ||
+			process.env.NODE_ENV === 'test')
+	if (
+		!underJest &&
+		(__DEV__ || process.env.EXPO_PUBLIC_QA_CONSENT_DIAG === '1')
+	) {
+		console.log(`[QAConsentDiag] setUserConsent=${enabled}`)
+	}
+}
+
+/** Test/QA helper — null when diag disabled or never applied. */
+export function getQaLastYandexUserConsentForTests (): boolean | null {
+	return qaLastUserConsent
+}
+
+export function resetQaConsentDiagForTests (): void {
+	qaLastUserConsent = null
 }
 
 /**
