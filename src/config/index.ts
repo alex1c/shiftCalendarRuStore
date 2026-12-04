@@ -22,6 +22,7 @@ export {
 	resolveProductionInterstitialUnitId,
 	yandexAdsGooglePlayProduction,
 	yandexAdsRustoreProduction,
+	RUSTORE_LEGACY_INACTIVE_BANNER_UNITS,
 	RUSTORE_LOGICAL_PLACEMENTS,
 	RUSTORE_LOGICAL_ACTIVE_UNITS,
 	type AdRuntimeVariant,

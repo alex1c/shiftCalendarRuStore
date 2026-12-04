@@ -154,7 +154,7 @@ describe('advertising configuration', () => {
 		expect(STORE_CONFIGS.rustore.optionalAdsEnabled).toBe(true)
 	})
 
-	it('keeps RuStore logical placements on proven -3/-5 until owner mapping', () => {
+	it('applies Phase R1 final RuStore map: banners -3, share -5, launch -13', () => {
 		expect(RUSTORE_LOGICAL_PLACEMENTS).toHaveLength(6)
 		expect(RUSTORE_LOGICAL_ACTIVE_UNITS.RS_BANNER_CALENDAR).toBe(
 			'R-M-20020358-3',
@@ -166,11 +166,25 @@ describe('advertising configuration', () => {
 			'R-M-20020358-5',
 		)
 		expect(RUSTORE_LOGICAL_ACTIVE_UNITS.RS_INTERSTITIAL_LAUNCH).toBe(
-			'R-M-20020358-5',
+			'R-M-20020358-13',
+		)
+		expect(yandexAdsRustoreProduction.interstitialLaunch).toBe(
+			'R-M-20020358-13',
 		)
 		expect(
-			resolveProductionInterstitialUnitId('rustore', 'launch'),
+			resolveProductionInterstitialUnitId('rustore', 'share'),
 		).toBe('R-M-20020358-5')
+		expect(
+			resolveProductionInterstitialUnitId('rustore', 'launch'),
+		).toBe('R-M-20020358-13')
+		// Legacy banners stay inventory-only; active map must not use them.
+		expect(RUSTORE_BANNER_PLACEMENT_UNITS.calendar).toBe(
+			'R-M-20020358-3',
+		)
+		for (const unit of Object.values(RUSTORE_BANNER_PLACEMENT_UNITS)) {
+			expect(unit).toBe('R-M-20020358-3')
+			expect(unit).not.toMatch(/R-M-20020358-[124]$/)
+		}
 		// Must never activate Google Play cabinet IDs on the RuStore map.
 		for (const unit of Object.values(RUSTORE_LOGICAL_ACTIVE_UNITS)) {
 			expect(unit).not.toMatch(/R-M-20020358-1[0-2]|R-M-20020358-[7-9]/)

@@ -30,10 +30,13 @@ export const YANDEX_DEMO_AD_ID_MARKERS = [
 ] as const
 
 /**
- * RuStore production units (cabinet 20020358) — do not invent replacements.
- * Sticky UI maps suitable banners to the proven-working `-3` block.
- * Owner will review `-1…-6` before any new cabinet units (Phase R1).
+ * RuStore production units (cabinet 20020358) — Phase R1 final mapping.
+ *
+ * Active runtime: banners `-3`, share interstitial `-5`, launch interstitial `-13`.
+ * Legacy banner IDs `-1` / `-2` / `-4` remain listed for inventory audits only —
+ * do **not** reactivate them in placement maps.
  * Rewarded `-6` stays reserved — not shown in 1.1.0 UI.
+ * Google Play units `-7…-12` must never appear in RuStore maps.
  */
 export const yandexAdsRustoreProduction = {
 	banners: [
@@ -42,15 +45,24 @@ export const yandexAdsRustoreProduction = {
 		'R-M-20020358-3',
 		'R-M-20020358-4',
 	] as const,
+	/** Share-return interstitial (approved baseline unit). */
 	interstitial: 'R-M-20020358-5',
+	/** Periodic cold-launch interstitial (owner-activated 2026-12-04). */
+	interstitialLaunch: 'R-M-20020358-13',
 	rewarded: 'R-M-20020358-6',
 } as const
 
+/** Legacy RuStore banner IDs — inventory only; never wire into active placements. */
+export const RUSTORE_LEGACY_INACTIVE_BANNER_UNITS = [
+	yandexAdsRustoreProduction.banners[0],
+	yandexAdsRustoreProduction.banners[1],
+	yandexAdsRustoreProduction.banners[3],
+] as const
+
 /**
- * RuStore logical placements (Phase R1) — prepared for a future per-surface map.
- * Active runtime still resolves every banner to `-3` and both interstitial
- * triggers to `-5` until the owner supplies a final verified mapping.
- * Do not point these at unverified / empty cabinet IDs.
+ * RuStore logical placements (Phase R1 final).
+ * Banners share `-3`; share-return uses `-5`; launch uses dedicated `-13`.
+ * Both interstitial triggers still share cooldown + session cap in adsSessionPolicy.
  */
 export const RUSTORE_LOGICAL_PLACEMENTS = [
 	'RS_BANNER_CALENDAR',
@@ -65,7 +77,7 @@ export type RustoreLogicalPlacement =
 	(typeof RUSTORE_LOGICAL_PLACEMENTS)[number]
 
 /**
- * Active RuStore logical → unit map (proven fill only).
+ * Active RuStore logical → unit map (owner-approved 2026-12-04).
  * Google Play units `-7…-12` must never appear here.
  */
 export const RUSTORE_LOGICAL_ACTIVE_UNITS: Record<
@@ -77,7 +89,7 @@ export const RUSTORE_LOGICAL_ACTIVE_UNITS: Record<
 	RS_BANNER_STATS: yandexAdsRustoreProduction.banners[2],
 	RS_BANNER_OTHER: yandexAdsRustoreProduction.banners[2],
 	RS_INTERSTITIAL_SHARE: yandexAdsRustoreProduction.interstitial,
-	RS_INTERSTITIAL_LAUNCH: yandexAdsRustoreProduction.interstitial,
+	RS_INTERSTITIAL_LAUNCH: yandexAdsRustoreProduction.interstitialLaunch,
 }
 
 /**
@@ -145,8 +157,7 @@ export type BannerPlacement =
 
 /**
  * Map calm / browse screens to RuStore production banner blocks.
- * Device QA: only R-M-20020358-3 delivered fill — all sticky placements share it.
- * Aligns with RUSTORE_LOGICAL_ACTIVE_UNITS until the owner finalizes per-surface IDs.
+ * Owner decision: all eligible sticky placements use R-M-20020358-3 only.
  */
 export const RUSTORE_BANNER_PLACEMENT_UNITS: Record<
 	BannerPlacement,
@@ -242,7 +253,7 @@ export function resolveProductionInterstitialUnitId (
 	kind: InterstitialUnitKind = 'share',
 ): string | null {
 	if (storeId === 'rustore') {
-		// Both triggers stay on proven `-5` until owner mapping (no new IDs).
+		// Share → `-5`, launch → `-13`; shared cooldown/session cap elsewhere.
 		return kind === 'launch'
 			? RUSTORE_LOGICAL_ACTIVE_UNITS.RS_INTERSTITIAL_LAUNCH
 			: RUSTORE_LOGICAL_ACTIVE_UNITS.RS_INTERSTITIAL_SHARE

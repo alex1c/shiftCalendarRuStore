@@ -88,6 +88,59 @@ describe('ads interstitial policy', () => {
 		}
 	})
 
+	it('shares global cooldown and session cap across share and launch triggers', async () => {
+		// Phase R1: distinct unit IDs (-5 vs -13) must still share frequency policy.
+		expect(INTERSTITIAL_GLOBAL_COOLDOWN_MS).toBe(90_000)
+		expect(INTERSTITIAL_MAX_PER_SESSION).toBe(5)
+
+		let state = eligibleState(NOW)
+		const share = await tryShowInterstitial(state, 'schedule_share_return', {
+			now: NOW,
+			isDev: true,
+			showNative: async () => undefined,
+		})
+		expect(share.result.shown).toBe(true)
+		state = setPendingLaunchOpportunity(share.state, true)
+
+		const launchDuringCooldown = await tryShowInterstitial(
+			state,
+			'launch_threshold',
+			{
+				now: NOW + 1_000,
+				isDev: true,
+				showNative: async () => undefined,
+			},
+		)
+		expect(launchDuringCooldown.result.shown).toBe(false)
+		if (!launchDuringCooldown.result.shown) {
+			expect(launchDuringCooldown.result.reason).toBe('global_cooldown')
+		}
+
+		// After five shows of either trigger, launch is session-capped.
+		state = eligibleState(NOW)
+		for (let i = 0; i < INTERSTITIAL_MAX_PER_SESSION; i += 1) {
+			state = markInterstitialShown(
+				state,
+				NOW + i * (INTERSTITIAL_GLOBAL_COOLDOWN_MS + 1),
+			)
+		}
+		state = setPendingLaunchOpportunity(state, true)
+		expect(
+			evaluateInterstitialEligibility(
+				state,
+				'launch_threshold',
+				NOW + INTERSTITIAL_MAX_PER_SESSION * INTERSTITIAL_GLOBAL_COOLDOWN_MS,
+			),
+		).toEqual({ allowed: false, reason: 'session_cap' })
+		expect(
+			evaluateInterstitialEligibility(
+				state,
+				'schedule_share_return',
+				NOW + INTERSTITIAL_MAX_PER_SESSION * INTERSTITIAL_GLOBAL_COOLDOWN_MS,
+			),
+		).toEqual({ allowed: false, reason: 'session_cap' })
+	})
+
 	it('rejects legacy statistics_viewed trigger', () => {
 		const state = eligibleState(NOW)
 		const decision = evaluateInterstitialEligibility(

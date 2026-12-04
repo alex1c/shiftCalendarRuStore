@@ -218,6 +218,7 @@ const rustoreAdIds = [
 	'R-M-20020358-4',
 	'R-M-20020358-5',
 	'R-M-20020358-6',
+	'R-M-20020358-13',
 ]
 for (const id of rustoreAdIds) {
 	if (!adsSrc.includes(`'${id}'`)) {
@@ -225,6 +226,42 @@ for (const id of rustoreAdIds) {
 	}
 }
 ok('All RuStore Yandex production block IDs present')
+
+// Phase R1 final active mapping: banners -3, share -5, launch -13.
+if (!adsSrc.includes("interstitialLaunch: 'R-M-20020358-13'")) {
+	fail('RuStore launch interstitial must be R-M-20020358-13')
+}
+const launchMapOk =
+	/RS_INTERSTITIAL_LAUNCH:\s*yandexAdsRustoreProduction\.interstitialLaunch/.test(
+		adsSrc,
+	) || /RS_INTERSTITIAL_LAUNCH:\s*'R-M-20020358-13'/.test(adsSrc)
+if (!launchMapOk) {
+	fail('RuStore RS_INTERSTITIAL_LAUNCH must resolve to R-M-20020358-13')
+}
+const shareMapOk =
+	/RS_INTERSTITIAL_SHARE:\s*yandexAdsRustoreProduction\.interstitial\b/.test(
+		adsSrc,
+	) || /RS_INTERSTITIAL_SHARE:\s*'R-M-20020358-5'/.test(adsSrc)
+if (!shareMapOk) {
+	fail('RuStore RS_INTERSTITIAL_SHARE must resolve to R-M-20020358-5')
+}
+// Active banner placements must not reactivate legacy -1/-2/-4.
+const rustoreBannerMap =
+	adsSrc.match(
+		/export const RUSTORE_BANNER_PLACEMENT_UNITS[\s\S]*?\n\}/,
+	)?.[0] ?? ''
+if (!rustoreBannerMap) {
+	fail('RUSTORE_BANNER_PLACEMENT_UNITS missing')
+}
+for (const legacy of ['R-M-20020358-1', 'R-M-20020358-2', 'R-M-20020358-4']) {
+	if (rustoreBannerMap.includes(`'${legacy}'`)) {
+		fail(`RuStore banner map must not reactivate legacy unit ${legacy}`)
+	}
+}
+if (!rustoreBannerMap.includes('banners[2]')) {
+	fail('RuStore banner map must keep all placements on banners[2] (-3)')
+}
+ok('RuStore Phase R1 active map: banners -3, share -5, launch -13')
 
 const logicalPlacements = [
 	'GP_BANNER_CALENDAR',
