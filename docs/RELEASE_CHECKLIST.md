@@ -1,7 +1,7 @@
 # Release checklist — Мой график смен
 
-Package: `com.calculatorplatform.shiftcalendar`  
-Display name: Мой график смен  
+Package: `com.calculatorplatform.shiftcalendar`
+Display name: Мой график смен
 Developer: ForestMusic
 
 ## Quality gates
@@ -24,7 +24,7 @@ Developer: ForestMusic
 
 ## Store assets
 
-- [ ] Privacy URL live: https://alex1c.github.io/shiftCalendarRuStore/privacy.html
+- [ ] Privacy URL live: https://forest-music.ru/privacy/shiftcalendar/ru.html
 - [ ] Master icon integrated (`assets/icon_gpt.png`)
 - [ ] Launcher icon visual QA on device/AVD
 - [ ] Screenshots 1080×1920 (01–08 per `docs/SCREENSHOT_PLAN.md`)

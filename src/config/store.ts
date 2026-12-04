@@ -24,11 +24,17 @@ export const PUBLISHED_PRIVACY_POLICY_URL =
 export const PLANNED_PRIVACY_POLICY_URL = PUBLISHED_PRIVACY_POLICY_URL
 
 /**
- * Legacy RuStore GitHub Pages privacy URL.
- * Google Play uses the Landing center; RuStore may keep this until channel
- * migration is deliberately flipped by the owner.
+ * Canonical RuStore privacy URL — Russian Landing center (Phase R1).
+ * Prefer the RU page for the RuStore listing; EN index remains for Play.
  */
 export const PUBLISHED_RUSTORE_PRIVACY_POLICY_URL =
+	'https://forest-music.ru/privacy/shiftcalendar/ru.html' as const
+
+/**
+ * @deprecated Legacy GitHub Pages privacy URL kept for redirects / history.
+ * Do not wire new RuStore builds to this URL.
+ */
+export const LEGACY_RUSTORE_GITHUB_PRIVACY_POLICY_URL =
 	'https://alex1c.github.io/shiftCalendarRuStore/privacy.html' as const
 
 export type PrivacyPolicyUrlStatus = 'published' | 'planned'

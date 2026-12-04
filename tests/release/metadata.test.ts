@@ -63,7 +63,9 @@ export function assertExpoReleaseMetadata (expo: typeof appJson.expo): void {
 	expect(expo.extra.developerSite).toBe('https://forest-music.ru')
 	expect(expo.extra.developerContact).toBe('rustore-alex1c@yandex.ru')
 	expect(expo.extra.appMetricaApplicationId).toBe('6355141')
-	expect(expo.extra.privacyPolicyUrl).toContain('privacy.html')
+	expect(expo.extra.privacyPolicyUrl).toBe(
+		'https://forest-music.ru/privacy/shiftcalendar/ru.html',
+	)
 }
 
 /**

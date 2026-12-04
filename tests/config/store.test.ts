@@ -10,6 +10,8 @@ import {
 import {
 	GOOGLE_PLAY_LOGICAL_PLACEMENTS,
 	RUSTORE_BANNER_PLACEMENT_UNITS,
+	RUSTORE_LOGICAL_ACTIVE_UNITS,
+	RUSTORE_LOGICAL_PLACEMENTS,
 	googlePlayProductionAdsConfigured,
 	resolveProductionBannerUnitId,
 	resolveProductionInterstitialUnitId,
@@ -150,6 +152,29 @@ describe('advertising configuration', () => {
 			yandexAdsRustoreProduction.interstitial,
 		)
 		expect(STORE_CONFIGS.rustore.optionalAdsEnabled).toBe(true)
+	})
+
+	it('keeps RuStore logical placements on proven -3/-5 until owner mapping', () => {
+		expect(RUSTORE_LOGICAL_PLACEMENTS).toHaveLength(6)
+		expect(RUSTORE_LOGICAL_ACTIVE_UNITS.RS_BANNER_CALENDAR).toBe(
+			'R-M-20020358-3',
+		)
+		expect(RUSTORE_LOGICAL_ACTIVE_UNITS.RS_BANNER_OTHER).toBe(
+			'R-M-20020358-3',
+		)
+		expect(RUSTORE_LOGICAL_ACTIVE_UNITS.RS_INTERSTITIAL_SHARE).toBe(
+			'R-M-20020358-5',
+		)
+		expect(RUSTORE_LOGICAL_ACTIVE_UNITS.RS_INTERSTITIAL_LAUNCH).toBe(
+			'R-M-20020358-5',
+		)
+		expect(
+			resolveProductionInterstitialUnitId('rustore', 'launch'),
+		).toBe('R-M-20020358-5')
+		// Must never activate Google Play cabinet IDs on the RuStore map.
+		for (const unit of Object.values(RUSTORE_LOGICAL_ACTIVE_UNITS)) {
+			expect(unit).not.toMatch(/R-M-20020358-1[0-2]|R-M-20020358-[7-9]/)
+		}
 	})
 
 	it('configures Google Play cabinet IDs with monetized channel on', () => {

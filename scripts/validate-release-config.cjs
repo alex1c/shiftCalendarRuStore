@@ -19,7 +19,7 @@ const PACKAGE_ID = 'com.calculatorplatform.shiftcalendar'
 const RUSTORE_URL = `https://www.rustore.ru/catalog/app/${PACKAGE_ID}`
 const PLAY_URL = `https://play.google.com/store/apps/details?id=${PACKAGE_ID}`
 const RUSTORE_PRIVACY =
-	'https://alex1c.github.io/shiftCalendarRuStore/privacy.html'
+	'https://forest-music.ru/privacy/shiftcalendar/ru.html'
 const PUBLISHED_PLAY_PRIVACY = 'https://forest-music.ru/privacy/shiftcalendar/'
 const VERSION_NAME = '1.1.0'
 const VERSION_CODE = 4

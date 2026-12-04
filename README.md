@@ -42,8 +42,8 @@ Do not put machine-specific paths into runtime application code.
 - Screenshot plan: `docs/SCREENSHOT_PLAN.md`
 - Release checklist: `docs/RELEASE_CHECKLIST.md`
 
-Expected privacy URL (Pages):  
-https://alex1c.github.io/shiftCalendarRuStore/privacy.html  
+Expected privacy URL (Pages):
+https://forest-music.ru/privacy/shiftcalendar/ru.html
 Status: **PREPARED** (not verified live in this phase).
 
 ## Stack

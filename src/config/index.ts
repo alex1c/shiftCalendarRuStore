@@ -22,9 +22,12 @@ export {
 	resolveProductionInterstitialUnitId,
 	yandexAdsGooglePlayProduction,
 	yandexAdsRustoreProduction,
+	RUSTORE_LOGICAL_PLACEMENTS,
+	RUSTORE_LOGICAL_ACTIVE_UNITS,
 	type AdRuntimeVariant,
 	type BannerPlacement,
 	type GooglePlayLogicalPlacement,
+	type RustoreLogicalPlacement,
 } from './ads'
 export {
 	buildSupportMailtoUrl,

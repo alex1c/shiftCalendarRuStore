@@ -32,6 +32,8 @@ export const YANDEX_DEMO_AD_ID_MARKERS = [
 /**
  * RuStore production units (cabinet 20020358) — do not invent replacements.
  * Sticky UI maps suitable banners to the proven-working `-3` block.
+ * Owner will review `-1…-6` before any new cabinet units (Phase R1).
+ * Rewarded `-6` stays reserved — not shown in 1.1.0 UI.
  */
 export const yandexAdsRustoreProduction = {
 	banners: [
@@ -43,6 +45,40 @@ export const yandexAdsRustoreProduction = {
 	interstitial: 'R-M-20020358-5',
 	rewarded: 'R-M-20020358-6',
 } as const
+
+/**
+ * RuStore logical placements (Phase R1) — prepared for a future per-surface map.
+ * Active runtime still resolves every banner to `-3` and both interstitial
+ * triggers to `-5` until the owner supplies a final verified mapping.
+ * Do not point these at unverified / empty cabinet IDs.
+ */
+export const RUSTORE_LOGICAL_PLACEMENTS = [
+	'RS_BANNER_CALENDAR',
+	'RS_BANNER_TODAY',
+	'RS_BANNER_STATS',
+	'RS_BANNER_OTHER',
+	'RS_INTERSTITIAL_SHARE',
+	'RS_INTERSTITIAL_LAUNCH',
+] as const
+
+export type RustoreLogicalPlacement =
+	(typeof RUSTORE_LOGICAL_PLACEMENTS)[number]
+
+/**
+ * Active RuStore logical → unit map (proven fill only).
+ * Google Play units `-7…-12` must never appear here.
+ */
+export const RUSTORE_LOGICAL_ACTIVE_UNITS: Record<
+	RustoreLogicalPlacement,
+	string
+> = {
+	RS_BANNER_CALENDAR: yandexAdsRustoreProduction.banners[2],
+	RS_BANNER_TODAY: yandexAdsRustoreProduction.banners[2],
+	RS_BANNER_STATS: yandexAdsRustoreProduction.banners[2],
+	RS_BANNER_OTHER: yandexAdsRustoreProduction.banners[2],
+	RS_INTERSTITIAL_SHARE: yandexAdsRustoreProduction.interstitial,
+	RS_INTERSTITIAL_LAUNCH: yandexAdsRustoreProduction.interstitial,
+}
 
 /**
  * Google Play logical placements → real cabinet units (Phase 3).
@@ -110,6 +146,7 @@ export type BannerPlacement =
 /**
  * Map calm / browse screens to RuStore production banner blocks.
  * Device QA: only R-M-20020358-3 delivered fill — all sticky placements share it.
+ * Aligns with RUSTORE_LOGICAL_ACTIVE_UNITS until the owner finalizes per-surface IDs.
  */
 export const RUSTORE_BANNER_PLACEMENT_UNITS: Record<
 	BannerPlacement,
@@ -205,7 +242,10 @@ export function resolveProductionInterstitialUnitId (
 	kind: InterstitialUnitKind = 'share',
 ): string | null {
 	if (storeId === 'rustore') {
-		return yandexAdsRustoreProduction.interstitial
+		// Both triggers stay on proven `-5` until owner mapping (no new IDs).
+		return kind === 'launch'
+			? RUSTORE_LOGICAL_ACTIVE_UNITS.RS_INTERSTITIAL_LAUNCH
+			: RUSTORE_LOGICAL_ACTIVE_UNITS.RS_INTERSTITIAL_SHARE
 	}
 	if (kind === 'launch') {
 		return yandexAdsGooglePlayProduction.GP_INTERSTITIAL_LAUNCH
